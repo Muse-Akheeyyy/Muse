@@ -15,12 +15,14 @@ import com.russhwolf.settings.set
 import io.github.museakheeyyy.muse.shared.api.lyrics.AiProviderPresets
 import io.github.museakheeyyy.muse.shared.auth.hasSupportedYouTubeAuthCookie
 import io.github.museakheeyyy.muse.shared.backup.AutoBackupFrequency
+import io.github.museakheeyyy.muse.shared.constants.ActiveLyricsAboveArtworkKey
 import io.github.museakheeyyy.muse.shared.constants.ActiveLyricsTextPositionKey
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistCacheKey
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistUpdatedAtKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidActiveFontIdKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
+import io.github.museakheeyyy.muse.shared.constants.AndroidAutoSongPlaybackModeKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidAutoTargetPlaylistKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidCustomFontFileKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidCustomFontNameKey
@@ -142,6 +144,7 @@ import io.github.museakheeyyy.muse.shared.constants.ListenTogetherEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.ListenTogetherServerMetadataKey
 import io.github.museakheeyyy.muse.shared.constants.LoudnessLevelKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsActiveByRealTimingKey
+import io.github.museakheeyyy.muse.shared.constants.LyricsAlwaysShowBackgroundLinesKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsNeutralColorKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthSessionKey
@@ -476,6 +479,10 @@ class Settings(
         AndroidAutoPinnedPlaylistPlaybackModeKey,
         AutomotivePinnedPlaylistPlaybackMode.IN_ORDER,
     )
+    var androidAutoSongPlaybackMode by preference(
+        AndroidAutoSongPlaybackModeKey,
+        AutomotiveSongPlaybackMode.QUEUE,
+    )
     var carLightsEnabled by preference(CarLightsEnabledKey, false)
     var carLightsAutoConnect by preference(CarLightsAutoConnectKey, true)
     var carLightsDeviceAddress by preference(CarLightsDeviceAddressKey, "")
@@ -509,9 +516,11 @@ class Settings(
     var lyricsLineSpacing by preference(1.3f)
     var lyricsPlusLighter by preference(LyricsPlusLighterKey, true)
     var lyricsNeutralColor by preference(LyricsNeutralColorKey, false)
+    var lyricsAlwaysShowBackgroundLines by preference(LyricsAlwaysShowBackgroundLinesKey, false)
     var subtitleTextSize by preference(16f)
     var lyricsClickToSeek by preference(true)
     var showLyricsOnPlayer by preference(ShowLyricsOnPlayerKey, false)
+    var activeLyricsAboveArtwork by preference(ActiveLyricsAboveArtworkKey, false)
     var lyricsActiveByRealTiming by preference(LyricsActiveByRealTimingKey, false)
     var lyricsProgressiveBlur by preference(LyricsProgressiveBlurKey, false)
 

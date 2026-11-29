@@ -20,6 +20,7 @@ import io.github.museakheeyyy.muse.shared.db.historyStatisticsTotals
 import io.github.museakheeyyy.muse.shared.db.historyTimeBuckets
 import io.github.museakheeyyy.muse.shared.db.parseHistoryDate
 import io.github.museakheeyyy.muse.shared.db.recentVisibleHistory
+import io.github.museakheeyyy.muse.shared.db.refreshYouTubeHistory
 import io.github.museakheeyyy.muse.shared.db.statisticsSongs
 import io.github.museakheeyyy.muse.shared.db.syncYouTubeHistory
 import io.github.museakheeyyy.muse.shared.db.updateHistoryEntry
@@ -404,6 +405,8 @@ class PlayHistoryRepository(
     }
 
     suspend fun syncFromYouTubeHistory() = withContext(Dispatchers.IO) { database.syncYouTubeHistory(::parseRemoteDate) }
+
+    suspend fun refreshFromYouTubeHistory() = withContext(Dispatchers.IO) { database.refreshYouTubeHistory(::parseRemoteDate) }
 
     private suspend fun <T> query(
         sql: String,

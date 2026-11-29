@@ -34,6 +34,7 @@ import io.github.museakheeyyy.muse.shared.settings.AutomotiveAutoPlaylist
 import io.github.museakheeyyy.muse.shared.settings.AutomotivePinnedPlaylist
 import io.github.museakheeyyy.muse.shared.settings.AutomotivePinnedPlaylistPlaybackMode
 import io.github.museakheeyyy.muse.shared.settings.AutomotivePlaylistSource
+import io.github.museakheeyyy.muse.shared.settings.AutomotiveSongPlaybackMode
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.SongBlockSnapshot
@@ -240,6 +241,7 @@ internal data class AutomotiveSongQueue(
     val startIndex: Int,
     val playlistPage: PlaylistPage? = null,
     val shuffle: Boolean = false,
+    val songPlaybackMode: AutomotiveSongPlaybackMode? = null,
 )
 
 internal suspend fun automotiveLikedSongs(

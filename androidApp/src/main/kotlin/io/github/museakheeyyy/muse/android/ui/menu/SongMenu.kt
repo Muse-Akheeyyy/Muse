@@ -34,6 +34,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.suggested_to_host
 import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherRoomRole
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.editSongMetadata
+import io.github.museakheeyyy.muse.shared.model.isPodcast
 import io.github.museakheeyyy.muse.shared.model.resetSongMetadata
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
@@ -145,7 +146,7 @@ fun SongMenu(
                         Toast.LENGTH_SHORT,
                     ).show()
             },
-            onStartRadio = onStartRadio,
+            onStartRadio = onStartRadio?.takeUnless { song.isPodcast || song.isLocal || song.id.startsWith("local_") },
             onAddToPlaylist = {
                 if (onAddToPlaylist != null) {
                     onAddToPlaylist()

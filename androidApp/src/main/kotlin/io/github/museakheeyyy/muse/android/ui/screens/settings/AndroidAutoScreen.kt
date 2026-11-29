@@ -49,8 +49,13 @@ import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinne
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinned_playlists_count
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinned_playlists_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_play_in_order
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_play_queue
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_play_radio
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_play_single_song
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_playlists_load_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_quick_add_playlist
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_song_playback_mode
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_song_playback_mode_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_title
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_youtube_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.cached_playlist
@@ -71,6 +76,7 @@ import io.github.museakheeyyy.muse.shared.settings.AutomotiveAutoPlaylist
 import io.github.museakheeyyy.muse.shared.settings.AutomotivePinnedPlaylist
 import io.github.museakheeyyy.muse.shared.settings.AutomotivePinnedPlaylistPlaybackMode
 import io.github.museakheeyyy.muse.shared.settings.AutomotivePlaylistSource
+import io.github.museakheeyyy.muse.shared.settings.AutomotiveSongPlaybackMode
 import io.github.museakheeyyy.muse.shared.settings.MAX_AUTOMOTIVE_PINNED_PLAYLISTS
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.getAutomotivePinnedPlaylists
@@ -233,6 +239,20 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
                             Settings.shared.androidAutoPinnedPlaylistPlaybackMode = mode
                             notifyAutomotiveLibraryChanged(context)
                         },
+                    ),
+                    listChooserSettingsItem(
+                        title = stringResource(Res.string.android_auto_song_playback_mode),
+                        description = stringResource(Res.string.android_auto_song_playback_mode_desc),
+                        options = AutomotiveSongPlaybackMode.entries,
+                        selectedOption = Settings.shared.androidAutoSongPlaybackMode,
+                        optionToString = { mode ->
+                            when (mode) {
+                                AutomotiveSongPlaybackMode.QUEUE -> stringResource(Res.string.android_auto_play_queue)
+                                AutomotiveSongPlaybackMode.SINGLE_SONG -> stringResource(Res.string.android_auto_play_single_song)
+                                AutomotiveSongPlaybackMode.RADIO -> stringResource(Res.string.android_auto_play_radio)
+                            }
+                        },
+                        onOptionSelected = { mode -> Settings.shared.androidAutoSongPlaybackMode = mode },
                     ),
                 ),
         )
