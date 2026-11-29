@@ -22,6 +22,7 @@ import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistUpdatedAtKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidActiveFontIdKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
+import io.github.museakheeyyy.muse.shared.constants.AndroidAutoSongPlaybackModeKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidAutoTargetPlaylistKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidCustomFontFileKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidCustomFontNameKey
@@ -477,6 +478,10 @@ class Settings(
     var androidAutoPinnedPlaylistPlaybackMode by preference(
         AndroidAutoPinnedPlaylistPlaybackModeKey,
         AutomotivePinnedPlaylistPlaybackMode.IN_ORDER,
+    )
+    var androidAutoSongPlaybackMode by preference(
+        AndroidAutoSongPlaybackModeKey,
+        AutomotiveSongPlaybackMode.QUEUE,
     )
     var carLightsEnabled by preference(CarLightsEnabledKey, false)
     var carLightsAutoConnect by preference(CarLightsAutoConnectKey, true)
