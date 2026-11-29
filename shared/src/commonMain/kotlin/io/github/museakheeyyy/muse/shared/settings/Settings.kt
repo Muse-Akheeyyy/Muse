@@ -15,6 +15,7 @@ import com.russhwolf.settings.set
 import io.github.museakheeyyy.muse.shared.api.lyrics.AiProviderPresets
 import io.github.museakheeyyy.muse.shared.auth.hasSupportedYouTubeAuthCookie
 import io.github.museakheeyyy.muse.shared.backup.AutoBackupFrequency
+import io.github.museakheeyyy.muse.shared.constants.ActiveLyricsAboveArtworkKey
 import io.github.museakheeyyy.muse.shared.constants.ActiveLyricsTextPositionKey
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistCacheKey
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistUpdatedAtKey
@@ -514,6 +515,7 @@ class Settings(
     var subtitleTextSize by preference(16f)
     var lyricsClickToSeek by preference(true)
     var showLyricsOnPlayer by preference(ShowLyricsOnPlayerKey, false)
+    var activeLyricsAboveArtwork by preference(ActiveLyricsAboveArtworkKey, false)
     var lyricsActiveByRealTiming by preference(LyricsActiveByRealTimingKey, false)
     var lyricsProgressiveBlur by preference(LyricsProgressiveBlurKey, false)
 
