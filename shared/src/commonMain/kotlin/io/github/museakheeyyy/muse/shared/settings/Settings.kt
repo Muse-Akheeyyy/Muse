@@ -142,6 +142,7 @@ import io.github.museakheeyyy.muse.shared.constants.ListenTogetherEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.ListenTogetherServerMetadataKey
 import io.github.museakheeyyy.muse.shared.constants.LoudnessLevelKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsActiveByRealTimingKey
+import io.github.museakheeyyy.muse.shared.constants.LyricsAlwaysShowBackgroundLinesKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsNeutralColorKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthSessionKey
@@ -509,6 +510,7 @@ class Settings(
     var lyricsLineSpacing by preference(1.3f)
     var lyricsPlusLighter by preference(LyricsPlusLighterKey, true)
     var lyricsNeutralColor by preference(LyricsNeutralColorKey, false)
+    var lyricsAlwaysShowBackgroundLines by preference(LyricsAlwaysShowBackgroundLinesKey, false)
     var subtitleTextSize by preference(16f)
     var lyricsClickToSeek by preference(true)
     var showLyricsOnPlayer by preference(ShowLyricsOnPlayerKey, false)
