@@ -189,6 +189,7 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
@@ -215,7 +216,7 @@ fun DesktopWindowScope.CustomTitleBar(
     var showAccountPanel by remember { mutableStateOf(false) }
 
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
-    val isWindowTight = adaptiveInfo.windowSizeClass.minWidthDp < 960
+    val isWindowTight = AdaptiveWidthBreakpoint.of(adaptiveInfo.windowSizeClass.minWidthDp.dp) < AdaptiveWidthBreakpoint.LARGE
     val searchWidth =
         when {
             isWindowTight -> 280.dp
@@ -338,7 +339,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
     val adaptiveInfo =
         currentWindowAdaptiveInfoV2()
-    val isWindowTight = adaptiveInfo.windowSizeClass.minWidthDp < 960
+    val isWindowTight = AdaptiveWidthBreakpoint.of(adaptiveInfo.windowSizeClass.minWidthDp.dp) < AdaptiveWidthBreakpoint.LARGE
 
     val shuffleStateDescription =
         stringResource(if (PlayerState.shuffleEnabled) Res.string.menu_shuffle_on else Res.string.menu_shuffle_off)

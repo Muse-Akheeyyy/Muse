@@ -64,7 +64,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -337,7 +336,7 @@ import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
 import io.github.museakheeyyy.muse.shared.ui.menu.settingsPage
 import io.github.museakheeyyy.muse.shared.ui.mobile.rememberSongsPlaylistAdder
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveFormFactor
-import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveHeightBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.AlbumSeed
 import io.github.museakheeyyy.muse.shared.ui.navigation.DesktopContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalAlbumArtworkSource
@@ -802,7 +801,8 @@ fun MetrolistApp(
         val adaptiveLayout =
             currentAdaptiveLayout(
                 adaptiveFormFactor,
-                Settings.shared.forceBottomNavBar,
+                forceBottomNavBar = Settings.shared.forceBottomNavBar,
+                slimNavBar = Settings.shared.slimNavBar,
             ).withPointerInput(useDesktopLayout)
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
@@ -814,28 +814,14 @@ fun MetrolistApp(
             (useDesktopUi || currentRoute in topLevelRoutes) &&
                 !(currentRoute == Screen.Search && searchResultsVisible)
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
-        val navigationSuiteType =
-            when {
-                adaptiveFormFactor == AdaptiveFormFactor.TOUCH && isLandscape &&
-                    adaptiveLayout.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM && !Settings.shared.forceBottomNavBar -> {
-                    NavigationSuiteType.WideNavigationRailCollapsed
-                }
-
-                adaptiveLayout.navigationSuiteType.isNavigationBar && !Settings.shared.slimNavBar -> {
-                    NavigationSuiteType.NavigationBar
-                }
-
-                else -> {
-                    adaptiveLayout.navigationSuiteType
-                }
-            }
+        val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
         val useFloatingNavBar =
             Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
                 navigationSuiteType.isNavigationBar
         val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
-        val shouldHideMiniPlayerForIme = isLandscape && isImeVisible
+        val shouldHideMiniPlayerForIme = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT && isImeVisible
         val shouldShowMiniPlayer = hasMedia
         val immersiveContent = remember { mutableStateOf(false) }
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme

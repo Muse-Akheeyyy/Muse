@@ -119,8 +119,10 @@ import io.github.museakheeyyy.muse.shared.ui.menu.contextMenuAnchor
 import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
 import io.github.museakheeyyy.muse.shared.ui.menu.onSecondaryClick
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
+import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.theme.gridCellShape
 import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
@@ -458,7 +460,7 @@ private fun PodcastHeader(
         }
     }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-        if (maxWidth < 620.dp) {
+        if (maxWidth.widthBreakpoint == AdaptiveWidthBreakpoint.COMPACT) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     PodcastArtwork(page, Modifier.size(96.dp))

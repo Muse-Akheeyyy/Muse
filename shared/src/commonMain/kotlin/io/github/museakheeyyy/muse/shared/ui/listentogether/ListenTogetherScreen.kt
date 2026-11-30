@@ -258,7 +258,10 @@ import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.Dialog
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptivePanes
+import io.github.museakheeyyy.muse.shared.ui.navigation.hasRoomForTwoPanes
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
+import io.github.museakheeyyy.muse.shared.ui.navigation.rememberHingeSplitState
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsChoice
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageRegistration
@@ -281,11 +284,6 @@ private val GroupShape = RoundedCornerShape(20.dp)
 private val ListenTogetherScreenPadding = 16.dp
 private const val ROOM_CODE_LENGTH = 8
 private val CompactWidth = 360.dp
-
-private fun isTwoPane(
-    width: Dp,
-    height: Dp,
-): Boolean = width >= 840.dp || (width >= 480.dp && width > height)
 
 @Composable
 fun ListenTogetherScreen(
@@ -923,14 +921,16 @@ private fun ListenTogetherCreateJoinScreen(
         onNavigateBack = onNavigateBack,
         title = "",
     ) { paddingValues ->
+        val hingeSplit = rememberHingeSplitState()
         BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .then(hingeSplit.modifier),
         ) {
-            val twoPane = isTwoPane(maxWidth, maxHeight)
+            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || hingeSplit.splitsPanes
             val paneWidth = if (twoPane) maxWidth / 2 else maxWidth
             val compact = paneWidth < CompactWidth
             val listPadding =
@@ -1025,18 +1025,25 @@ private fun ListenTogetherCreateJoinScreen(
             }
 
             if (twoPane) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    DragScrollableColumn(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = listPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) { headerItems() }
-                    DragScrollableColumn(
-                        modifier = Modifier.weight(1f).fillMaxHeight().imePadding(),
-                        contentPadding = listPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) { formItems() }
-                }
+                AdaptivePanes(
+                    firstPane = {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = listPadding,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) { headerItems() }
+                    },
+                    secondPane = {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxSize().imePadding(),
+                            contentPadding = listPadding,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) { formItems() }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    firstPaneWidth = null,
+                    spacing = 0.dp,
+                )
             } else {
                 DragScrollableColumn(
                     modifier = Modifier.fillMaxSize().imePadding(),
@@ -1561,14 +1568,16 @@ private fun ListenTogetherRoomScreen(
             }
         },
     ) { paddingValues ->
+        val hingeSplit = rememberHingeSplitState()
         BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .then(hingeSplit.modifier),
         ) {
-            val twoPane = isTwoPane(maxWidth, maxHeight)
+            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || hingeSplit.splitsPanes
             val listPadding =
                 PaddingValues(
                     start = ListenTogetherScreenPadding,
@@ -1698,24 +1707,31 @@ private fun ListenTogetherRoomScreen(
             }
 
             if (twoPane) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    DragScrollableColumn(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = listPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        codeItems()
-                        playerItems()
-                    }
-                    DragScrollableColumn(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = listPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        peopleItems()
-                        settingsItems()
-                    }
-                }
+                AdaptivePanes(
+                    firstPane = {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = listPadding,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            codeItems()
+                            playerItems()
+                        }
+                    },
+                    secondPane = {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = listPadding,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            peopleItems()
+                            settingsItems()
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    firstPaneWidth = null,
+                    spacing = 0.dp,
+                )
             } else {
                 DragScrollableColumn(
                     modifier = Modifier.fillMaxSize(),

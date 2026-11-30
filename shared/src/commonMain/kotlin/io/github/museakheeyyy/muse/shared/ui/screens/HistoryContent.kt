@@ -115,7 +115,9 @@ import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.SongSelectionMenuSheet
 import io.github.museakheeyyy.muse.shared.ui.menu.historySelectionMenuModel
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
+import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.selection.SelectionTopBar
 import io.github.museakheeyyy.muse.shared.ui.theme.MdSpacing
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
@@ -290,7 +292,7 @@ fun HistoryContent(
 
                 else -> {
                     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                        val isWide = maxWidth >= 600.dp
+                        val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
                         val listState = rememberLazyListState()
                         val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
                         DragScrollableColumn(

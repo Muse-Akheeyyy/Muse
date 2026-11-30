@@ -115,6 +115,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.ExpandableText
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.utils.parseAudienceCount
@@ -541,7 +542,7 @@ fun AboutArtistContent(
                     val showGallery = loading || galleryPhotos.isNotEmpty()
                     if (maxWidth >= WIDE_LAYOUT_WIDTH && showGallery) {
                         val galleryHeight = maxHeight - 32.dp - bottomContentPadding
-                        Row(Modifier.widthIn(max = 1400.dp).fillMaxSize()) {
+                        Row(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize()) {
                             Column(Modifier.width(GALLERY_MAX_WIDTH).padding(vertical = 16.dp)) { Gallery(galleryHeight) }
                             LazyColumn(
                                 Modifier.weight(1f).fillMaxHeight(),
