@@ -1,8 +1,5 @@
 package io.github.museakheeyyy.muse.android.ui.screens.settings
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.runtime.Composable
@@ -16,6 +13,7 @@ import io.github.museakheeyyy.muse.android.LocalListenTogetherManager
 import io.github.museakheeyyy.muse.android.LocalMiniPlayerBottomInset
 import io.github.museakheeyyy.muse.android.utils.CrashLogUploader
 import io.github.museakheeyyy.muse.android.utils.buildListenTogetherDebugReport
+import io.github.museakheeyyy.muse.android.utils.copyToClipboard
 import io.github.museakheeyyy.muse.android.utils.startActivitySafely
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.copied
@@ -142,14 +140,4 @@ fun ListenTogetherLogsScreen(onNavigateBack: () -> Unit) {
         },
         bottomInset = LocalMiniPlayerBottomInset.current,
     )
-}
-
-private fun Context.copyToClipboard(
-    label: String,
-    text: String,
-    copiedMessage: String,
-) {
-    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(this, copiedMessage, Toast.LENGTH_SHORT).show()
 }

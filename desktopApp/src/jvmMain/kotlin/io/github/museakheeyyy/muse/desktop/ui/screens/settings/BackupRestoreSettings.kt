@@ -69,8 +69,6 @@ import io.github.museakheeyyy.muse.shared.db.JdbcSQLiteDriver
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistEntity
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.action_backup
-import io.github.museakheeyyy.muse.shared.generated.resources.action_restore
 import io.github.museakheeyyy.muse.shared.generated.resources.app_data
 import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup
 import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup_daily
@@ -82,15 +80,11 @@ import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup_r
 import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup_restore_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup_restore_empty
 import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup_weekly
-import io.github.museakheeyyy.muse.shared.generated.resources.backup_create_failed
-import io.github.museakheeyyy.muse.shared.generated.resources.backup_create_success
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_created
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_filename_prefix
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_picker_title
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_restore_busy
-import io.github.museakheeyyy.muse.shared.generated.resources.backup_restore_export_desc
-import io.github.museakheeyyy.muse.shared.generated.resources.backup_restore_import_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_sensitive_message
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.close
@@ -103,7 +97,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.foreign_import_des
 import io.github.museakheeyyy.muse.shared.generated.resources.foreign_import_title
 import io.github.museakheeyyy.muse.shared.generated.resources.import_action_choose_file
 import io.github.museakheeyyy.muse.shared.generated.resources.import_action_start
-import io.github.museakheeyyy.muse.shared.generated.resources.import_cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.import_connect_amazon_music_account
 import io.github.museakheeyyy.muse.shared.generated.resources.import_connect_apple_music_account
 import io.github.museakheeyyy.muse.shared.generated.resources.import_connect_deezer_account
@@ -116,21 +109,9 @@ import io.github.museakheeyyy.muse.shared.generated.resources.import_duplicate_p
 import io.github.museakheeyyy.muse.shared.generated.resources.import_duplicate_playlist_title
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_details_summary
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_details_title
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_empty_input
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_empty_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_file_read_failed
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_generic
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_incomplete_source
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_load_failed
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_local_files_require_local_playlist
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_no_library_matches
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_no_tracks_recognized
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_no_tracks_to_import
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_resolution_failed
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_track_limit
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_unsupported_link
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_unsupported_playlist_entries
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_youtube_dedicated_flow
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_amazon_hint
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_amazon_prompt
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_apple_music_hint
@@ -143,7 +124,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_tidal
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_tidal_prompt
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_youtube_hint
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_youtube_link
-import io.github.museakheeyyy.muse.shared.generated.resources.import_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.import_playlists
 import io.github.museakheeyyy.muse.shared.generated.resources.import_playlists_notice
 import io.github.museakheeyyy.muse.shared.generated.resources.import_provider_amazon
@@ -160,9 +140,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.import_provider_ti
 import io.github.museakheeyyy.muse.shared.generated.resources.import_provider_tidal_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.import_provider_youtube
 import io.github.museakheeyyy.muse.shared.generated.resources.import_provider_youtube_desc
-import io.github.museakheeyyy.muse.shared.generated.resources.import_status_fetching_metadata
-import io.github.museakheeyyy.muse.shared.generated.resources.import_status_fetching_tracks
-import io.github.museakheeyyy.muse.shared.generated.resources.import_status_saving_tracks
 import io.github.museakheeyyy.muse.shared.generated.resources.import_tracks_found
 import io.github.museakheeyyy.muse.shared.generated.resources.local_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.menu_paste
@@ -190,6 +167,7 @@ import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportManager
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportStatusManager
 import io.github.museakheeyyy.muse.shared.playlistimport.UnifiedPlaylistImporter
 import io.github.museakheeyyy.muse.shared.playlistimport.UniversalPlaylistParser
+import io.github.museakheeyyy.muse.shared.playlistimport.importErrorMessage
 import io.github.museakheeyyy.muse.shared.playlistimport.readPlaylistText
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
@@ -225,26 +203,6 @@ private enum class DesktopDestinationType {
     LOCAL,
     FAVORITES,
     SYNCED,
-}
-
-private suspend fun resolveImportError(throwable: Throwable?): String {
-    val key = (throwable as? ImportException)?.errorKey ?: (throwable?.cause as? ImportException)?.errorKey
-    return when (key) {
-        ImportErrorKey.EmptyInput -> getString(Res.string.import_error_empty_input)
-        ImportErrorKey.YouTubeDedicatedFlow -> getString(Res.string.import_error_youtube_dedicated_flow)
-        ImportErrorKey.InvalidYouTubeUrl -> getString(Res.string.import_error_empty_playlist)
-        ImportErrorKey.NoTracksRecognized -> getString(Res.string.import_error_no_tracks_recognized)
-        ImportErrorKey.NoTracksToImport -> getString(Res.string.import_error_no_tracks_to_import)
-        ImportErrorKey.ResolutionFailed -> getString(Res.string.import_error_resolution_failed)
-        ImportErrorKey.IncompleteSource -> getString(Res.string.import_error_incomplete_source)
-        ImportErrorKey.NoLibraryMatches -> getString(Res.string.import_error_no_library_matches)
-        ImportErrorKey.UnsupportedPlaylistEntries -> getString(Res.string.import_error_unsupported_playlist_entries)
-        ImportErrorKey.LocalFilesRequireLocalPlaylist -> getString(Res.string.import_error_local_files_require_local_playlist)
-        ImportErrorKey.FileReadFailed -> getString(Res.string.import_error_file_read_failed)
-        ImportErrorKey.TooManyTracks -> getString(Res.string.import_error_track_limit, PlaylistImportManager.MAX_PLAYLIST_TRACKS)
-        ImportErrorKey.Generic -> getString(Res.string.import_error_generic)
-        null -> throwable?.message ?: getString(Res.string.import_error_unsupported_link)
-    }
 }
 
 @Composable
@@ -494,13 +452,13 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 errorDetails = summary to completed.unresolvedTracks
                             }
                         }.onFailure { err ->
-                            val failMsg = resolveImportError(err)
+                            val failMsg = importErrorMessage(err)
                             PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, err))
                             errorDetails = failMsg to emptyList()
                         }
                 } catch (e: Exception) {
                     if (e !is CancellationException) {
-                        val failMsg = resolveImportError(e)
+                        val failMsg = importErrorMessage(e)
                         PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, e))
                         errorDetails = failMsg to emptyList()
                     }
@@ -590,7 +548,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             showDestinationPicker = true
                             PlaylistImportStatusManager.clear(statusId)
                         }.onFailure { err ->
-                            val msg = resolveImportError(err)
+                            val msg = importErrorMessage(err)
                             PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(msg, err))
                             errorDetails = msg to emptyList()
                         }
@@ -599,7 +557,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 PlaylistImportStatusManager.finishCancellation(statusId, e)
                 throw e
             } catch (e: Exception) {
-                val msg = resolveImportError(e)
+                val msg = importErrorMessage(e)
                 PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(msg, e))
                 errorDetails = msg to emptyList()
             } finally {
@@ -1202,7 +1160,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         result.onSuccess { pendingImportData = it }.onFailure { error ->
                             pendingImportData = null
                             showDestinationPicker = false
-                            errorDetails = resolveImportError(error) to emptyList()
+                            errorDetails = importErrorMessage(error) to emptyList()
                         }
                     }
                 },

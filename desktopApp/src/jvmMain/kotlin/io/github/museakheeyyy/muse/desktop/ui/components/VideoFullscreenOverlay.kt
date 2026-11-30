@@ -104,8 +104,8 @@ import io.github.museakheeyyy.muse.shared.playback.PendingSeekPosition
 import io.github.museakheeyyy.muse.shared.settings.PlayerType
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.LiveBadge
-import io.github.museakheeyyy.muse.shared.ui.components.PlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerLikeShareButtons
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerPrimaryControls
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
@@ -882,7 +882,7 @@ private fun FullscreenVideoControls(
                     modifier = Modifier.weight(1.15f),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    PlayerConnectedButtonGroup(
+                    DesktopPlayerConnectedButtonGroup(
                         onQueueClick = {
                             onUserInteract()
                             onQueueClick()

@@ -13,8 +13,6 @@ import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import io.github.museakheeyyy.muse.desktop.deviceconnect.DesktopDeviceConnect
-import io.github.museakheeyyy.muse.desktop.history.HistoryEntry
-import io.github.museakheeyyy.muse.desktop.history.HistoryStat
 import io.github.museakheeyyy.muse.desktop.playback.PlaybackErrorReporter
 import io.github.museakheeyyy.muse.desktop.state.app.AppState
 import io.github.museakheeyyy.muse.desktop.state.app.UiState
@@ -48,10 +46,6 @@ import io.github.museakheeyyy.muse.shared.discord.DiscordRpcManager
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.error_audio_output_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.music_video_unavailable
-import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_age_restricted
-import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_explicit_sign_in
-import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_explicit_signed_in
-import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_network
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_no_music_video
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_track_not_found
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_track_unavailable
@@ -70,7 +64,6 @@ import io.github.museakheeyyy.muse.shared.model.isPodcast
 import io.github.museakheeyyy.muse.shared.model.isVideoSong
 import io.github.museakheeyyy.muse.shared.model.moveSelection
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
-import io.github.museakheeyyy.muse.shared.model.varyRadioRecommendations
 import io.github.museakheeyyy.muse.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
 import io.github.museakheeyyy.muse.shared.playback.MusicPlayer
 import io.github.museakheeyyy.muse.shared.playback.MusicQueue
@@ -273,9 +266,6 @@ internal class DesktopAttestationRecoveryTracker(
 ) {
     private val refreshTimes = mutableMapOf<AttestationRecoveryScope, Long>()
 
-    internal val trackedRefreshCount: Int
-        get() = refreshTimes.size
-
     fun action(
         category: PlaybackFailureCategory,
         scope: AttestationRecoveryScope?,
@@ -360,19 +350,6 @@ internal fun canUseDesktopVideoResource(
 ): Boolean =
     song != null && resource != null &&
         (!synchronizedPlayback || (song.isVideoSong && (resource.musicVideoId ?: resource.videoId) == song.id))
-
-internal fun directPlaybackQueue(
-    target: SongItem,
-    radioSongs: List<SongItem>,
-    isBlocked: (SongItem) -> Boolean,
-): List<SongItem> =
-    listOf(target) +
-        varyRadioRecommendations(
-            radioSongs
-                .filterNot { it.id == target.id || isBlocked(it) }
-                .distinctBy(SongItem::id),
-            classic = Settings.shared.classicRecommendations,
-        )
 
 internal fun retainedAnimatedCoverUrl(
     previousSongId: String?,

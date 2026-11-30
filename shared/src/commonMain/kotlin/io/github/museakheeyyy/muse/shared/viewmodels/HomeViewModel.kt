@@ -1,6 +1,5 @@
 package io.github.museakheeyyy.muse.shared.viewmodels
 
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.innertubex.InnerTube
 import io.github.museakheeyyy.muse.shared.auth.AuthManager
@@ -22,7 +21,6 @@ import io.github.museakheeyyy.muse.shared.model.HomePageData
 import io.github.museakheeyyy.muse.shared.model.HomeSection
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
-import io.github.museakheeyyy.muse.shared.model.SearchFilter
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.UserPlaylist
 import io.github.museakheeyyy.muse.shared.model.YTItem
@@ -51,7 +49,6 @@ import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.utils.getCurrentTimeMillis
 import io.github.museakheeyyy.muse.shared.utils.withArtworkCacheRevision
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -75,7 +72,6 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -239,7 +235,6 @@ internal suspend fun <T> homeRequestResult(
 class HomeViewModel(
     private val database: MusicDatabase,
     private val scope: CoroutineScope,
-    private val httpClient: HttpClient = GlobalYouTube.client,
     var likedSongsName: String,
 ) {
     val shelfCache = HomeShelfCache()

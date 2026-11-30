@@ -973,10 +973,6 @@ fun FrameWindowScope.WindowsMiniPlayerWindowFrame(
     }
 
     val paddingInset = remember { MutableWindowInsets() }
-    val maxButtonRect = remember { mutableStateOf(Rect.Zero) }
-    val minButtonRect = remember { mutableStateOf(Rect.Zero) }
-    val closeButtonRect = remember { mutableStateOf(Rect.Zero) }
-    val captionBarRect = remember { mutableStateOf(Rect.Zero) }
     val layoutHitTestOwner = rememberLayoutHitTestOwner()
     val contentPaddingInset = remember { MutableWindowInsets() }
 

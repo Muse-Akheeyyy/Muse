@@ -8,15 +8,9 @@ package io.github.museakheeyyy.muse.android.widget
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
-import io.github.museakheeyyy.muse.android.App
-import io.github.museakheeyyy.muse.android.playback.MusicService
-import io.github.museakheeyyy.muse.android.utils.launchAsync
-import kotlinx.coroutines.CancellationException
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import timber.log.Timber
 
 class TurntableWidgetReceiver :
     AppWidgetProvider(),
@@ -44,29 +38,7 @@ class TurntableWidgetReceiver :
     private fun requestWidgetRefresh(
         context: Context,
         appWidgetIds: IntArray,
-    ) {
-        launchAsync {
-            try {
-                (context.applicationContext as App).startup.await()
-                if (MusicService.isRunning) {
-                    requestServiceSnapshot(context)
-                } else {
-                    widgetManager.updateIdleTurntableWidgets(appWidgetIds)
-                    if (MusicService.isRunning) requestServiceSnapshot(context)
-                }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Timber.e(error, "Failed to refresh turntable widgets")
-            }
-        }
-    }
-
-    private fun requestServiceSnapshot(context: Context) {
-        context.startService(
-            Intent(context, MusicService::class.java).setAction(MusicWidgetReceiver.ACTION_UPDATE_WIDGET),
-        )
-    }
+    ) = refreshPlayerWidgets(context, "turntable") { widgetManager.updateIdleTurntableWidgets(appWidgetIds) }
 
     companion object {
         const val ACTION_TURNTABLE_PLAY_PAUSE = "io.github.museakheeyyy.muse.widget.TURNTABLE_PLAY_PAUSE"

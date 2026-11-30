@@ -7,7 +7,6 @@ import io.github.museakheeyyy.muse.shared.api.scrobbleStatusDisposition
 import io.github.museakheeyyy.muse.shared.network.readTextLimited
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.utils.md5Hex
-import io.github.museakheeyyy.muse.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.request.forms.submitForm
@@ -162,7 +161,6 @@ object LastFM {
     private const val TOP_TITLES_LIMIT = 50
     private const val MIN_SHARED_TITLES = 2
     private const val MAX_SCRAPED_MATCHES = 100
-    private const val TAG = "LastFM"
     private var apiKey: String = ""
     private var secret: String = ""
     var sessionKey: String? = null

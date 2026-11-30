@@ -10,7 +10,6 @@ import io.github.museakheeyyy.muse.shared.db.entities.HistorySnapshot
 import io.github.museakheeyyy.muse.shared.model.AlbumTiny
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.model.SongItem
-import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -523,17 +522,6 @@ internal fun HistoryRow.toStoredHistoryRow(): StoredHistoryRow {
             },
         albumId = if (hasSnapshot) row.snapshotAlbumId else row.catalogAlbumId,
     )
-}
-
-fun List<StoredHistoryRow>.visibleHistory(): List<StoredHistoryRow> {
-    val blockedSongIds = BlockedContent.songIds()
-    val names = BlockedContent.artists().map { it.name.trim() }.filter(String::isNotBlank)
-    return filter { row ->
-        row.songId !in blockedSongIds &&
-            names.none { name ->
-                (row.artistNames ?: listOf(row.artists)).any { it.trim().equals(name, ignoreCase = true) }
-            }
-    }
 }
 
 data class HistoryCursor(
