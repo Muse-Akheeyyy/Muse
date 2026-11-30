@@ -2,11 +2,11 @@ package io.github.museakheeyyy.muse.android.utils
 
 import android.content.ContentValues
 import android.content.Context
-import android.media.ExifInterface
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.exifinterface.media.ExifInterface
 import io.github.museakheeyyy.muse.shared.viewmodels.ArtistPhoto
 import io.github.museakheeyyy.muse.shared.viewmodels.downloadArtistPhoto
 import kotlinx.coroutines.Dispatchers

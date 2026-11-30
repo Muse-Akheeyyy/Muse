@@ -130,7 +130,7 @@ internal class MdnsDiscoverySession<A, T : Closeable>(
                 if (failure == null) {
                     failure = cause
                 } else if (failure !== cause) {
-                    failure?.addSuppressed(cause)
+                    failure.addSuppressed(cause)
                 }
             }
         }
