@@ -1,9 +1,6 @@
 package io.github.museakheeyyy.muse.desktop.ui.screens
 
-import io.github.museakheeyyy.muse.desktop.history.AlbumStat
 import io.github.museakheeyyy.muse.shared.db.HistoryArtistStatistic
-import io.github.museakheeyyy.muse.shared.model.AlbumItem
-import io.github.museakheeyyy.muse.shared.ui.statistics.matchingStatisticsAlbum
 
 internal fun statisticsArtistName(id: String): String =
     id
@@ -34,5 +31,3 @@ internal fun statisticsArtistProfileId(
     statistic: HistoryArtistStatistic?,
     cachedId: String?,
 ): String? = statistic?.id ?: cachedId
-
-internal fun List<AlbumItem>.matchingStatisticsAlbum(album: AlbumStat): AlbumItem? = matchingStatisticsAlbum(album.name, album.artists)

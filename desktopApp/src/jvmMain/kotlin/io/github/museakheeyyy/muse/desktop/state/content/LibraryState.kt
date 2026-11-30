@@ -12,7 +12,6 @@ import io.github.museakheeyyy.muse.desktop.state.app.AppState
 import io.github.museakheeyyy.muse.desktop.state.app.DesktopNavigation
 import io.github.museakheeyyy.muse.desktop.storage.DownloadManager
 import io.github.museakheeyyy.muse.desktop.storage.DownloadedFile
-import io.github.museakheeyyy.muse.shared.settings.LibraryViewType
 import io.github.museakheeyyy.muse.shared.settings.NavItem
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.desktopDefaultOpenTab
@@ -62,11 +61,6 @@ object LibraryState {
 
     var libraryViewType by mutableStateOf(Settings.shared.libraryViewType)
         private set
-
-    fun updateLibraryViewType(type: LibraryViewType) {
-        libraryViewType = type
-        Settings.shared.libraryViewType = type
-    }
 
     var sidebarNavItems by mutableStateOf(Settings.shared.desktopSidebarNavItems())
 

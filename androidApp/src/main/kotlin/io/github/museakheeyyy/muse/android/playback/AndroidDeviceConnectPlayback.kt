@@ -1,6 +1,5 @@
 package io.github.museakheeyyy.muse.android.playback
 
-import android.content.Context
 import android.os.SystemClock
 import io.github.museakheeyyy.muse.android.deviceconnect.AndroidDeviceConnect
 import io.github.museakheeyyy.muse.android.deviceconnect.canUseDeviceConnectTrack
@@ -44,7 +43,6 @@ internal fun shouldClearPersistedPlaybackForControllerState(
 }
 
 internal class AndroidDeviceConnectPlayback(
-    private val context: Context,
     private val player: AndroidPlaybackPlayer,
     private val queue: AndroidQueueCoordinator,
     private val video: AndroidVideoModeController,

@@ -17,18 +17,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,7 +52,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.museakheeyyy.muse.desktop.deviceconnect.DesktopDeviceConnect
 import io.github.museakheeyyy.muse.desktop.state.app.AppState
 import io.github.museakheeyyy.muse.desktop.state.app.UiState
 import io.github.museakheeyyy.muse.desktop.state.content.ArtistState
@@ -68,7 +61,6 @@ import io.github.museakheeyyy.muse.desktop.state.playback.LyricsState
 import io.github.museakheeyyy.muse.desktop.state.playback.PlayerState
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.cd_playback_position
-import io.github.museakheeyyy.muse.shared.generated.resources.more
 import io.github.museakheeyyy.muse.shared.generated.resources.next
 import io.github.museakheeyyy.muse.shared.generated.resources.not_playing
 import io.github.museakheeyyy.muse.shared.generated.resources.pause
@@ -81,18 +73,16 @@ import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.settings.PlayerBackgroundStyle
 import io.github.museakheeyyy.muse.shared.settings.PlayerType
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.LiveBadge
-import io.github.museakheeyyy.muse.shared.ui.components.PlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerLikeShareButtons
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerPrimaryControls
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControls
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControlsText
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
-import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.cursorContextMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
-import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.player.PlayerArtistLine
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
@@ -366,7 +356,7 @@ fun PlayerCoreContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PlayerConnectedButtonGroup(
+                DesktopPlayerConnectedButtonGroup(
                     modifier = Modifier.weight(1f),
                     sectioned = true,
                     touchTarget = 40.dp,

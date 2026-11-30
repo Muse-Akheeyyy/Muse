@@ -5,9 +5,6 @@
 
 package io.github.museakheeyyy.muse.android.ui.screens.settings
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import io.github.museakheeyyy.muse.android.LocalMiniPlayerBottomInset
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.ui.screens.rememberDeviceConnectSettingsHost
+import io.github.museakheeyyy.muse.android.utils.copyToClipboard
 import io.github.museakheeyyy.muse.shared.discord.DiscordRpcManager
 import io.github.museakheeyyy.muse.shared.discord.openDiscordUrl
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
@@ -95,14 +93,4 @@ fun IntegrationsScreen(
                 carLightsContent = { onBack -> CarLightsScreen(onNavigateBack = onBack) },
             ),
     )
-}
-
-private fun Context.copyToClipboard(
-    label: String,
-    text: String,
-    copiedMessage: String,
-) {
-    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(this, copiedMessage, Toast.LENGTH_SHORT).show()
 }

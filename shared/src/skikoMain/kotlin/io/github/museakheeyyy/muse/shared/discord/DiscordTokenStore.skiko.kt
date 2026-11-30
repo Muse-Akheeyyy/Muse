@@ -3,7 +3,7 @@ package io.github.museakheeyyy.muse.shared.discord
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.utils.MetrolistClock
-import platform.Foundation.NSUUID
+import kotlin.uuid.Uuid
 
 actual object DiscordTokenStore {
     private const val TAG = "DiscordSvc"
@@ -22,11 +22,6 @@ actual object DiscordTokenStore {
         Logger.d(TAG, "tokenStore: stored (accessToken length=${accessToken.length})")
     }
 
-    actual fun storeAccessToken(accessToken: String) {
-        s.discordAccessToken = accessToken
-        Logger.d(TAG, "tokenStore: access token updated")
-    }
-
     actual fun retrieve(): String? = s.discordAccessToken.takeIf { it.isNotEmpty() }
 
     actual fun getRefreshToken(): String? = s.discordRefreshToken.takeIf { it.isNotEmpty() }
@@ -36,7 +31,7 @@ actual object DiscordTokenStore {
     actual fun getDeviceVendorId(): String? {
         var id = s.discordDeviceVendorId
         if (id.isEmpty()) {
-            id = NSUUID().UUIDString
+            id = Uuid.random().toString()
             s.discordDeviceVendorId = id
         }
         return id
@@ -45,7 +40,7 @@ actual object DiscordTokenStore {
     actual fun getClientUuid(): String? {
         var id = s.discordClientUuid
         if (id.isEmpty()) {
-            id = NSUUID().UUIDString
+            id = Uuid.random().toString()
             s.discordClientUuid = id
         }
         return id

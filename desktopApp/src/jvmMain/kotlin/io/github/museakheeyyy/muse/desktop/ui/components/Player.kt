@@ -18,12 +18,10 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -51,9 +49,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -63,14 +59,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -109,7 +102,6 @@ import io.github.museakheeyyy.muse.desktop.state.playback.LyricsState
 import io.github.museakheeyyy.muse.desktop.state.playback.PlayerState
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.close
 import io.github.museakheeyyy.muse.shared.generated.resources.expand
 import io.github.museakheeyyy.muse.shared.generated.resources.loading
@@ -119,11 +111,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.next
 import io.github.museakheeyyy.muse.shared.generated.resources.not_playing
 import io.github.museakheeyyy.muse.shared.generated.resources.pause
 import io.github.museakheeyyy.muse.shared.generated.resources.play
-import io.github.museakheeyyy.muse.shared.generated.resources.play_pause
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_reconnecting
 import io.github.museakheeyyy.muse.shared.generated.resources.previous
-import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer
-import io.github.museakheeyyy.muse.shared.generated.resources.start
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.isLive
 import io.github.museakheeyyy.muse.shared.playback.SleepTimerState
@@ -132,8 +121,8 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.SliderStyle
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
+import io.github.museakheeyyy.muse.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.LiveBadge
-import io.github.museakheeyyy.muse.shared.ui.components.PlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerLikeShareButtons
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerPrimaryControls
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
@@ -147,7 +136,6 @@ import io.github.museakheeyyy.muse.shared.ui.menu.cursorContextMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
 import io.github.museakheeyyy.muse.shared.ui.navigation.blockInput
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
-import io.github.museakheeyyy.muse.shared.ui.playback.retainPlaybackKeyFocus
 import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
@@ -155,7 +143,6 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import io.github.museakheeyyy.muse.shared.ui.components.SleepTimerDialog as SharedSleepTimerDialog
 
@@ -1103,7 +1090,7 @@ fun StandardBottomPlayer(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        PlayerConnectedButtonGroup(
+                        DesktopPlayerConnectedButtonGroup(
                             onQueueClick = UiState::togglePersistentPlayerDrawer,
                             onLyricsClick = {
                                 LyricsState.toggleLyricsDrawer()

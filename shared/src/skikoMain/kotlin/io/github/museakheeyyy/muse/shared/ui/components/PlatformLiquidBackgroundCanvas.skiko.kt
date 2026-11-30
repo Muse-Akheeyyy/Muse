@@ -22,17 +22,23 @@ import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.toBitmap
+import io.github.museakheeyyy.muse.shared.ui.utils.softwareRendering
+import io.github.museakheeyyy.muse.shared.utils.isDesktop
+import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.Paint
 import org.jetbrains.skia.PaintMode
+import org.jetbrains.skia.Picture
+import org.jetbrains.skia.PictureRecorder
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.Surface
 import org.jetbrains.skia.impl.use
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -46,7 +52,7 @@ import org.jetbrains.skia.ColorMatrix as SkiaColorMatrix
 private const val SCRIM_COLOR_1 = 0x80000000.toInt()
 private const val SCRIM_COLOR_2 = 0x0DFFFFFF
 
-private class IosArtImageSlot : AutoCloseable {
+private class ArtImageSlot : AutoCloseable {
     private var art: LayerArt? = null
     private var image: Image? = null
 
@@ -91,7 +97,7 @@ private class IosArtImageSlot : AutoCloseable {
     }
 }
 
-private class IosLiquidBlurCache(
+private class LiquidBlurCache(
     val width: Int,
     val height: Int,
     val blurRadius: Float,
@@ -227,10 +233,10 @@ private class IosLiquidBlurCache(
     }
 }
 
-private class IosLiquidRenderer : RememberObserver {
-    private var cache: IosLiquidBlurCache? = null
-    private val activeSlot = IosArtImageSlot()
-    private val previousSlot = IosArtImageSlot()
+private class LiquidRenderer : RememberObserver {
+    private var cache: LiquidBlurCache? = null
+    private val activeSlot = ArtImageSlot()
+    private val previousSlot = ArtImageSlot()
     private val shader = ArtworkShaderRenderer()
 
     fun draw(
@@ -244,7 +250,9 @@ private class IosLiquidRenderer : RememberObserver {
         val height = scope.size.height
         if (width <= 0f || height <= 0f) return
 
-        if (activeSlot
+        // Software rasterisation runs the shader per window pixel (about 95 ms at 1080x720); the 128 px cache draws the same layers in about 3 ms.
+        if (!softwareRendering &&
+            activeSlot
                 .resolve(
                     activeArt,
                 )?.let { shader.draw(scope, it, previousSlot.resolve(previousArt), crossfadeAlpha, rotationTimeMs) } ==
@@ -271,7 +279,7 @@ private class IosLiquidRenderer : RememberObserver {
         var current = cache
         if (current == null || current.width != scaledW || current.height != scaledH || current.blurRadius != blurRadius) {
             current?.close()
-            current = IosLiquidBlurCache(scaledW, scaledH, blurRadius)
+            current = LiquidBlurCache(scaledW, scaledH, blurRadius)
             cache = current
         }
 
@@ -325,7 +333,7 @@ internal actual fun PlatformLiquidBackgroundCanvas(
     rotationTimeMs: () -> Long,
     isLightTheme: Boolean,
 ) {
-    val renderer = remember { IosLiquidRenderer() }
+    val renderer = remember { LiquidRenderer() }
     Canvas(
         modifier =
             modifier.fillMaxSize().drawWithContent {
@@ -365,6 +373,11 @@ private class ArtworkShaderRenderer : RememberObserver {
     private val builder = effect?.let { RuntimeShaderBuilder(it) }
     private val paint = Paint()
     private val textures = mutableListOf<Pair<TextureKey, BlurredTexture>>()
+    private var snapshot: Image? = null
+    private var picture: Picture? = null
+    private var snapshotSource: Image? = null
+    private var snapshotPrevious: Image? = null
+    private var snapshotKey: List<Any?>? = null
     var available by mutableStateOf(builder != null)
         private set
 
@@ -447,11 +460,71 @@ private class ArtworkShaderRenderer : RememberObserver {
         time: Long,
         style: ArtworkBackdropStyle? = null,
     ): Boolean {
+        if (builder == null || !available || scope.size.width <= 0f || scope.size.height <= 0f) return false
+        val w = scope.size.width
+        val h = scope.size.height
+        if (!isDesktop) {
+            return drawShader(w, h, active, previous, alpha, time, style) { shaderPaint ->
+                scope.drawIntoCanvas { it.skiaCanvas.drawRect(Rect.makeWH(w, h), shaderPaint) }
+            }
+        }
+        // Window repaints such as seek bar ticks replay the last snapshot; the shader reruns only when this key changes.
+        val key = listOf(w, h, style, alpha, time, softwareRendering)
+        if (snapshotSource !== active || snapshotPrevious !== previous || snapshotKey != key) {
+            releaseSnapshot()
+            if (softwareRendering) {
+                Surface.makeRasterN32Premul(ceil(w).toInt(), ceil(h).toInt()).use { surface ->
+                    val drawn = drawShader(w, h, active, previous, alpha, time, style) { surface.canvas.drawRect(Rect.makeWH(w, h), it) }
+                    if (!drawn) return false
+                    snapshot = surface.makeImageSnapshot()
+                }
+            } else {
+                // Skia's GPU backend renders a picture shader into a texture once and reuses it by picture ID.
+                // shortcut: Skia caps that texture at 4 MP, so larger windows get a bilinear upscale of the blurred output.
+                PictureRecorder().use { recorder ->
+                    val canvas = recorder.beginRecording(Rect.makeWH(w, h))
+                    val drawn = drawShader(w, h, active, previous, alpha, time, style) { canvas.drawRect(Rect.makeWH(w, h), it) }
+                    if (!drawn) return false
+                    picture = recorder.finishRecordingAsPicture()
+                }
+            }
+            snapshotSource = active
+            snapshotPrevious = previous
+            snapshotKey = key
+        }
+        scope.drawIntoCanvas { canvas ->
+            snapshot?.let { canvas.skiaCanvas.drawImage(it, 0f, 0f) }
+            picture?.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, FilterMode.LINEAR)?.use { shader ->
+                paint.shader = shader
+                canvas.skiaCanvas.drawRect(Rect.makeWH(w, h), paint)
+                paint.shader = null
+            }
+        }
+        return true
+    }
+
+    private fun releaseSnapshot() {
+        snapshot?.close()
+        snapshot = null
+        picture?.close()
+        picture = null
+        snapshotSource = null
+        snapshotPrevious = null
+        snapshotKey = null
+    }
+
+    private inline fun drawShader(
+        w: Float,
+        h: Float,
+        active: Image,
+        previous: Image?,
+        alpha: Float,
+        time: Long,
+        style: ArtworkBackdropStyle?,
+        drawRect: (Paint) -> Unit,
+    ): Boolean {
         val builder = builder ?: return false
-        if (!available || scope.size.width <= 0f || scope.size.height <= 0f) return false
         return try {
-            val w = scope.size.width
-            val h = scope.size.height
             val ratio = active.width.toFloat() / active.height
             val crop = artworkCrop(w, h, ratio, style ?: ArtworkBackdropStyle(0f))
             val radius = if (style == null) 11 else artworkBlurBucket(style.blurRadiusPx, crop[3])
@@ -472,7 +545,7 @@ private class ArtworkShaderRenderer : RememberObserver {
             builder.uniform("mirror", (style?.mirrorSeam ?: 0f) * h, (style?.mirrorFadeStart ?: 0f) * h)
             builder.makeShader().use { shader ->
                 paint.shader = shader
-                scope.drawIntoCanvas { it.skiaCanvas.drawRect(Rect.makeWH(w, h), paint) }
+                drawRect(paint)
                 paint.shader = null
             }
             true
@@ -489,6 +562,7 @@ private class ArtworkShaderRenderer : RememberObserver {
     override fun onAbandoned() = close()
 
     private fun close() {
+        releaseSnapshot()
         textures.forEach { it.second.close() }
         textures.clear()
         paint.close()

@@ -32,8 +32,6 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -129,20 +127,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.import_duplicate_p
 import io.github.museakheeyyy.muse.shared.generated.resources.import_duplicate_playlist_skip
 import io.github.museakheeyyy.muse.shared.generated.resources.import_duplicate_playlist_title
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_details_title
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_empty_input
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_empty_playlist
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_file_read_failed
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_generic
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_incomplete_source
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_local_files_require_local_playlist
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_no_library_matches
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_no_tracks_recognized
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_no_tracks_to_import
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_resolution_failed
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_track_limit
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_unsupported_link
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_unsupported_playlist_entries
-import io.github.museakheeyyy.muse.shared.generated.resources.import_error_youtube_dedicated_flow
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_amazon_hint
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_amazon_prompt
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_apple_music_hint
@@ -155,7 +140,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_tidal
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_tidal_prompt
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_youtube_hint
 import io.github.museakheeyyy.muse.shared.generated.resources.import_paste_youtube_link
-import io.github.museakheeyyy.muse.shared.generated.resources.import_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.import_playlists
 import io.github.museakheeyyy.muse.shared.generated.resources.import_playlists_notice
 import io.github.museakheeyyy.muse.shared.generated.resources.import_provider_amazon
@@ -216,6 +200,7 @@ import io.github.museakheeyyy.muse.shared.playlistimport.ImportedPlaylistData
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportManager
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportStatusManager
 import io.github.museakheeyyy.muse.shared.playlistimport.UnifiedPlaylistImporter
+import io.github.museakheeyyy.muse.shared.playlistimport.importErrorMessage
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.spotifyimport.SpotifyImportManager
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
@@ -276,26 +261,6 @@ private data class ApplePlaylistPreparation(
     val token: String,
     val playlists: List<PlaylistMeta>,
 )
-
-private suspend fun resolveImportError(throwable: Throwable?): String {
-    val key = (throwable as? ImportException)?.errorKey ?: (throwable?.cause as? ImportException)?.errorKey
-    return when (key) {
-        ImportErrorKey.EmptyInput -> getString(Res.string.import_error_empty_input)
-        ImportErrorKey.YouTubeDedicatedFlow -> getString(Res.string.import_error_youtube_dedicated_flow)
-        ImportErrorKey.InvalidYouTubeUrl -> getString(Res.string.import_error_empty_playlist)
-        ImportErrorKey.NoTracksRecognized -> getString(Res.string.import_error_no_tracks_recognized)
-        ImportErrorKey.NoTracksToImport -> getString(Res.string.import_error_no_tracks_to_import)
-        ImportErrorKey.ResolutionFailed -> getString(Res.string.import_error_resolution_failed)
-        ImportErrorKey.IncompleteSource -> getString(Res.string.import_error_incomplete_source)
-        ImportErrorKey.NoLibraryMatches -> getString(Res.string.import_error_no_library_matches)
-        ImportErrorKey.UnsupportedPlaylistEntries -> getString(Res.string.import_error_unsupported_playlist_entries)
-        ImportErrorKey.LocalFilesRequireLocalPlaylist -> getString(Res.string.import_error_local_files_require_local_playlist)
-        ImportErrorKey.FileReadFailed -> getString(Res.string.import_error_file_read_failed)
-        ImportErrorKey.TooManyTracks -> getString(Res.string.import_error_track_limit, PlaylistImportManager.MAX_PLAYLIST_TRACKS)
-        ImportErrorKey.Generic -> getString(Res.string.import_error_generic)
-        null -> throwable?.message ?: getString(Res.string.import_error_unsupported_link)
-    }
-}
 
 @Composable
 @Suppress("FunctionName")
@@ -456,7 +421,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         result.exceptionOrNull()?.let { error ->
             scope.launch {
                 onFailure(error)
-                if (showError) errorDetails = resolveImportError(error) to emptyList()
+                if (showError) errorDetails = importErrorMessage(error) to emptyList()
             }
         }
     }
@@ -611,7 +576,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 AndroidPlaylistImportTransfer
                     .start(context, playlistImportManager, data, targetTitle, destination)
                     .onFailure { error ->
-                        val message = resolveImportError(error)
+                        val message = importErrorMessage(error)
                         errorDetails = message to emptyList()
                     }
             } finally {
@@ -632,7 +597,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 clearRetainedPreparationResult()
                 AndroidPlaylistImportTransfer
                     .startBatch(context, playlistImportManager, imports)
-                    .onFailure { error -> errorDetails = resolveImportError(error) to emptyList() }
+                    .onFailure { error -> errorDetails = importErrorMessage(error) to emptyList() }
             } finally {
                 isBusy = false
             }
@@ -768,7 +733,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             showAmazonLogin = false
             outcome.result.exceptionOrNull()?.let { error ->
                 Timber.e(error, "Playlist import preparation failed")
-                errorDetails = resolveImportError(error) to emptyList()
+                errorDetails = importErrorMessage(error) to emptyList()
                 return@collect
             }
             pendingImportData = null
@@ -778,7 +743,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 PlaylistImportPreparationType.IMPORT_DATA -> {
                     val data = outcome.result.getOrThrow() as ImportedPlaylistData
                     if (data.tracks.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-                        errorDetails = resolveImportError(ImportException(ImportErrorKey.TooManyTracks)) to emptyList()
+                        errorDetails = importErrorMessage(ImportException(ImportErrorKey.TooManyTracks)) to emptyList()
                     } else if (data.csv == null && data.tracks.isEmpty()) {
                         errorDetails = getString(Res.string.import_error_empty_playlist) to emptyList()
                     } else {
@@ -831,7 +796,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     @Suppress("UNCHECKED_CAST")
                     val loaded = outcome.result.getOrThrow() as List<SpotifyImportManager.LoadedPlaylist>
                     if (loaded.sumOf { it.tracks.size } > PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-                        errorDetails = resolveImportError(ImportException(ImportErrorKey.TooManyTracks)) to emptyList()
+                        errorDetails = importErrorMessage(ImportException(ImportErrorKey.TooManyTracks)) to emptyList()
                         return@collect
                     }
                     if (loadedAppleMusicPlaylists !== loaded) appleMusicPreviewSelectedUri = loaded.firstOrNull()?.uri
@@ -1178,7 +1143,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                 pendingImportData = null
                                 showDestinationPicker = false
                                 clearRetainedPreparationResult()
-                                errorDetails = resolveImportError(error) to emptyList()
+                                errorDetails = importErrorMessage(error) to emptyList()
                             }
                     }
                 },
@@ -1372,7 +1337,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         ) {
                             items(unimported) { track ->
                                 Text(
-                                    text = "• ${track.artist.ifBlank { unknownText }} -\u00a0${track.title}",
+                                    text = "╬ô├ç├│ ${track.artist.ifBlank { unknownText }} -\u00a0${track.title}",
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.padding(vertical = 2.dp),
                                 )
@@ -1461,7 +1426,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         showError = false,
                     ) { error ->
                         isSpotifyAuthenticating = false
-                        spotifyAuthenticationError = resolveImportError(error)
+                        spotifyAuthenticationError = importErrorMessage(error)
                     }
                 }
             },
@@ -1761,7 +1726,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         showError = false,
                     ) { error ->
                         isDeezerAuthenticating = false
-                        deezerAuthenticationError = resolveImportError(error)
+                        deezerAuthenticationError = importErrorMessage(error)
                     }
                 }
             },
@@ -1830,7 +1795,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         showError = false,
                     ) { error ->
                         isTidalAuthenticating = false
-                        tidalAuthenticationError = resolveImportError(error)
+                        tidalAuthenticationError = importErrorMessage(error)
                     }
                 }
             },
@@ -1899,7 +1864,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         showError = false,
                     ) { error ->
                         isAmazonAuthenticating = false
-                        amazonAuthenticationError = resolveImportError(error)
+                        amazonAuthenticationError = importErrorMessage(error)
                     }
                 }
             },

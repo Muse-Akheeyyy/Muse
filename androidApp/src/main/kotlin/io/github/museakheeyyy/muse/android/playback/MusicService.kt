@@ -63,7 +63,6 @@ import io.github.museakheeyyy.muse.android.listentogether.AndroidListenTogetherM
 import io.github.museakheeyyy.muse.android.models.PersistPlayerState
 import io.github.museakheeyyy.muse.android.models.PlaybackPersistenceWriter
 import io.github.museakheeyyy.muse.android.models.decodePersistPlayerState
-import io.github.museakheeyyy.muse.android.models.playbackPersistenceJson
 import io.github.museakheeyyy.muse.android.utils.isAndroidTv
 import io.github.museakheeyyy.muse.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import io.github.museakheeyyy.muse.android.widget.MetrolistWidgetManager
@@ -126,6 +125,7 @@ import io.github.museakheeyyy.muse.shared.playback.TokenlessStreamRenewal
 import io.github.museakheeyyy.muse.shared.playback.asManuallyAddedQueueItem
 import io.github.museakheeyyy.muse.shared.playback.enqueueOrStartQueue
 import io.github.museakheeyyy.muse.shared.playback.findPlaybackHttpStatusCode
+import io.github.museakheeyyy.muse.shared.playback.isMediaTransportFailure
 import io.github.museakheeyyy.muse.shared.playback.observePlaybackCheckpoints
 import io.github.museakheeyyy.muse.shared.playback.shouldSkipAfterPlaybackFailure
 import io.github.museakheeyyy.muse.shared.playback.sponsorblock.observeSponsorBlockSkipping
@@ -183,7 +183,6 @@ import org.jetbrains.compose.resources.getString
 import org.koin.android.ext.android.inject
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
-import java.io.IOException
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeoutException
@@ -268,7 +267,6 @@ class MusicService :
         private const val HEALTHY_PLAYBACK_THRESHOLD_MS = 30_000L
         private const val MAX_HEALTHY_REQUEST_HISTORY = 64
         private const val MAX_CONSECUTIVE_FAILURE_SKIPS = 3
-        private const val MAX_RADIO_CONTINUATION_PAGES = 10
 
         internal val running = MutableStateFlow(false)
 
@@ -645,7 +643,6 @@ class MusicService :
         queueCoordinator.transitions = transitions
         videoMode =
             AndroidVideoModeController(
-                context = this,
                 player = player,
                 scope = serviceScope,
                 musicVideoResolver = musicVideoResolver,
@@ -684,7 +681,6 @@ class MusicService :
         listeningHistory = AndroidListeningHistory(player, serviceScope, getKoin().get<PlayHistoryRepository>()::recordLocalPlay)
         syncPlayback =
             AndroidDeviceConnectPlayback(
-                context = this,
                 player = player,
                 queue = queueCoordinator,
                 video = videoMode,
@@ -2440,17 +2436,6 @@ class MusicService :
                         videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
                     )
             )
-
-    private fun Throwable.isMediaTransportFailure(): Boolean {
-        if (findSabrProtocolException() != null) return true
-        val visited = mutableSetOf<Throwable>()
-        var current: Throwable? = this
-        while (current != null && visited.add(current)) {
-            if (current is IOException) return true
-            current = current.cause
-        }
-        return false
-    }
 
     private fun createLikeButton(): CommandButton {
         val song = player.currentSong.value

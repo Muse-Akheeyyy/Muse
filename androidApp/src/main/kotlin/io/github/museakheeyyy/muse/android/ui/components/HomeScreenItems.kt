@@ -5,56 +5,25 @@
 
 package io.github.museakheeyyy.muse.android.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.museakheeyyy.muse.android.playback.PlayerConnection
 import io.github.museakheeyyy.muse.android.ui.utils.playSong
-import io.github.museakheeyyy.muse.shared.constants.GridCaptionSafeSpace
-import io.github.museakheeyyy.muse.shared.constants.ThumbnailCornerRadius
-import io.github.museakheeyyy.muse.shared.constants.currentGridThumbnailHeight
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.artist
-import io.github.museakheeyyy.muse.shared.generated.resources.browse
-import io.github.museakheeyyy.muse.shared.generated.resources.episode
 import io.github.museakheeyyy.muse.shared.generated.resources.explicit
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_downloaded
-import io.github.museakheeyyy.muse.shared.generated.resources.playlist
-import io.github.museakheeyyy.muse.shared.generated.resources.podcast
 import io.github.museakheeyyy.muse.shared.generated.resources.saved_to_library
 import io.github.museakheeyyy.muse.shared.generated.resources.song_liked
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
@@ -65,30 +34,11 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
-import io.github.museakheeyyy.muse.shared.model.displayThumbnailUrl
-import io.github.museakheeyyy.muse.shared.model.thumbnailAspectRatio
 import io.github.museakheeyyy.muse.shared.model.toSongItem
-import io.github.museakheeyyy.muse.shared.settings.ArtistNameAliases
-import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
-import io.github.museakheeyyy.muse.shared.settings.displayTitle
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
-import io.github.museakheeyyy.muse.shared.ui.components.AlbumPlayButton
-import io.github.museakheeyyy.muse.shared.ui.components.AutoPlaylistThumbnail
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
-import io.github.museakheeyyy.muse.shared.ui.components.EpisodePlayedIndicator
-import io.github.museakheeyyy.muse.shared.ui.components.PlaylistCoverImage
-import io.github.museakheeyyy.muse.shared.ui.components.SongThumbnailPlayOverlay
-import io.github.museakheeyyy.muse.shared.ui.components.focusedItemBorder
-import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
-import io.github.museakheeyyy.muse.shared.ui.components.isAutoPlaylistIcon
-import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.icons.SongStatusIcons
-import io.github.museakheeyyy.muse.shared.ui.menu.artworkMenuActions
-import io.github.museakheeyyy.muse.shared.ui.theme.gridCellInset
-import io.github.museakheeyyy.muse.shared.ui.theme.gridCellShape
-import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
-import io.github.museakheeyyy.muse.shared.ui.utils.artistArtworkShape
 import kotlinx.coroutines.CoroutineScope
 import org.jetbrains.compose.resources.stringResource
 
@@ -169,25 +119,6 @@ fun SongMetadataRow(
 }
 
 @Composable
-private fun ItemMetadataRow(
-    item: YTItem,
-    text: String,
-    modifier: Modifier = Modifier,
-    textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodySmall,
-) {
-    if (item is SongItem) {
-        SongMetadataRow(item, modifier = modifier, textStyle = textStyle)
-    } else {
-        MetadataRow(
-            text = text,
-            modifier = modifier,
-            textStyle = textStyle,
-            statusBadges = { ItemStatusBadges(item) },
-        )
-    }
-}
-
-@Composable
 private fun MetadataRow(
     text: String,
     modifier: Modifier = Modifier,
@@ -207,15 +138,6 @@ private fun MetadataRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-@Composable
-private fun ItemStatusBadges(item: YTItem) {
-    when (item) {
-        is SongItem -> SongStatusBadges(item)
-        is AlbumItem -> if (item.isExplicit) ExplicitBadge()
-        else -> Unit
     }
 }
 
@@ -258,157 +180,5 @@ private fun SongStatusBadges(
         if (song.isExplicit) {
             ExplicitBadge()
         }
-    }
-}
-
-@Composable
-fun YtGridItem(
-    item: YTItem,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    imageSize: Dp = currentGridThumbnailHeight(),
-    imageShape: Shape? = null,
-    contentPadding: Dp = 0.dp,
-    subtitleOverride: String? = null,
-    fillWidth: Boolean = false,
-    useInternalClip: Boolean = true,
-    onShowMenu: ((SongItem) -> Unit)? = null,
-    onLongClick: (() -> Unit)? = null,
-    isCurrent: Boolean = false,
-    isPlaying: Boolean = false,
-    onAlbumPlay: (() -> Unit)? = null,
-) {
-    val onMenuClick = (item as? SongItem)?.let { song -> onShowMenu?.let { show -> { show(song) } } } ?: onLongClick
-    val inset = gridCellInset()
-    val artworkSize = (imageSize - inset * 2).coerceAtLeast(0.dp)
-    val shape =
-        imageShape
-            ?: when (item) {
-                is ArtistItem -> artistArtworkShape(item.id)
-                is PodcastItem -> CircleShape
-                else -> RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 4.dp))
-            }
-
-    Column(
-        modifier =
-            modifier
-                .clip(gridCellShape())
-                .focusedItemBorder(gridCellShape())
-                .artworkMenuActions(onMenuClick)
-                .then(
-                    if (onClick != null || onMenuClick != null) {
-                        Modifier.combinedClickable(
-                            onClick = { if (!item.isUnavailable) onClick?.invoke() },
-                            onLongClick =
-                                onLongClick ?: onMenuClick,
-                        )
-                    } else {
-                        Modifier
-                    },
-                ).padding(inset)
-                .padding(contentPadding),
-    ) {
-        Box(
-            modifier = if (fillWidth) Modifier.fillMaxWidth().aspectRatio(1f) else Modifier.size(artworkSize),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box {
-                if (item is PlaylistItem) {
-                    val base = if (fillWidth) Modifier.fillMaxWidth().aspectRatio(1f) else Modifier.size(artworkSize)
-                    val imageModifier = if (useInternalClip) base.clipToBounds().clip(shape) else base.clipToBounds()
-                    PlaylistCoverImage(
-                        playlist = item,
-                        modifier = imageModifier.shadow(8.dp, shape, clip = false),
-                    )
-                } else if (item.thumbnail.isAutoPlaylistIcon()) {
-                    val base = if (fillWidth) Modifier.fillMaxWidth().aspectRatio(1f) else Modifier.size(artworkSize)
-                    AutoPlaylistThumbnail(
-                        iconIdentifier = item.thumbnail,
-                        modifier = base.shadow(8.dp, shape),
-                        shape = shape,
-                    )
-                } else if (item.thumbnail != null) {
-                    val aspectRatio = item.thumbnailAspectRatio
-                    val base =
-                        if (fillWidth) {
-                            Modifier.fillMaxWidth().aspectRatio(aspectRatio)
-                        } else {
-                            Modifier.width(artworkSize).aspectRatio(aspectRatio)
-                        }
-                    val imageModifier = if (useInternalClip) base.clipToBounds().clip(shape) else base.clipToBounds()
-
-                    AsyncImage(
-                        url = item.displayThumbnailUrl,
-                        contentDescription = null,
-                        modifier = imageModifier.shadow(8.dp, shape, clip = false),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-
-                if (item is SongItem && !Settings.shared.uiEnhancements) {
-                    SongThumbnailPlayOverlay(
-                        isActive = isCurrent,
-                        isPlaying = isPlaying,
-                        shape = shape,
-                    )
-                }
-                if (item is AlbumItem && onAlbumPlay != null) {
-                    AlbumPlayButton(
-                        visible = !isCurrent,
-                        onClick = onAlbumPlay,
-                    )
-                }
-            }
-            if (item is EpisodeItem) {
-                EpisodePlayedIndicator(
-                    item.id,
-                    item.duration,
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f))
-                        .padding(4.dp),
-                    serverProgressPercent = item.playbackProgressPercent,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = item.displayTitle,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-        }
-
-        val subtitle =
-            subtitleOverride
-                ?: when (item) {
-                    is SongItem -> item.artists.joinToString { it.displayName }
-                    is AlbumItem -> item.artists.joinToString { it.displayName }
-                    is ArtistItem -> stringResource(Res.string.artist)
-                    is PlaylistItem -> item.author?.let { ArtistNameAliases.resolve(null, it) } ?: stringResource(Res.string.playlist)
-                    is PodcastItem -> stringResource(Res.string.podcast)
-                    is EpisodeItem -> stringResource(Res.string.episode)
-                    is BrowseItem -> item.subtitle ?: stringResource(Res.string.browse)
-                }
-
-        if (subtitle.isNotEmpty()) {
-            ItemMetadataRow(
-                item = item,
-                text = subtitle,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        Spacer(modifier = Modifier.height(GridCaptionSafeSpace))
     }
 }
