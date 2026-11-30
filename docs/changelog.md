@@ -1,3 +1,12 @@
+---v1.0.7
+# Muse 1.0.7
+Syncs the app with upstream through 30 November.
+
+## Highlights
+- Dependency and toolchain updates, including Gradle 9.9.2 and Android Gradle Plugin 9.5.3
+- Shared Skia code for desktop and iOS replaces duplicated platform implementations
+- Navigation and pane layouts use Material 3 window breakpoints
+
 ---v1.0.6
 # Muse 1.0.6
 ## Highlights
