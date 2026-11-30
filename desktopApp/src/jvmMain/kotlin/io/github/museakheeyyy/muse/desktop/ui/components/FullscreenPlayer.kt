@@ -99,6 +99,8 @@ import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicato
 import io.github.museakheeyyy.muse.shared.ui.components.LiquidBackground
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsContrastScrim
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
+import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.player.PlayerGradientBackground
 import io.github.museakheeyyy.muse.shared.ui.theme.getGradientColors
 import io.github.museakheeyyy.muse.shared.ui.utils.ArtworkBlurStyle
@@ -228,14 +230,11 @@ fun FullscreenPlayerView(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(captionInsets),
         ) {
             val availableWidth = maxWidth
-            val widthClass = currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp
             val preferredWidth =
-                if (widthClass < 600) {
-                    320.dp
-                } else if (widthClass < 840) {
-                    360.dp
-                } else {
-                    420.dp
+                when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
+                    AdaptiveWidthBreakpoint.COMPACT -> 320.dp
+                    AdaptiveWidthBreakpoint.MEDIUM -> 360.dp
+                    else -> 420.dp
                 }
             val queueDrawerOpen = UiState.showPersistentPlayerDrawer
             SideEffect {
@@ -243,7 +242,7 @@ fun FullscreenPlayerView(
                     UiState.playerPanels.canShowBoth = availableWidth - preferredWidth > 900.dp
                 }
             }
-            val dockQueue = availableWidth >= 760.dp
+            val dockQueue = availableWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
             val queueDrawerWidth =
                 if (queueDrawerOpen) {
                     minOf(preferredWidth, if (dockQueue) availableWidth - 480.dp else availableWidth)

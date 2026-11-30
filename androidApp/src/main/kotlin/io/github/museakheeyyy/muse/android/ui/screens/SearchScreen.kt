@@ -126,6 +126,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberSongWithAlbum
+import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.Navigator
 import io.github.museakheeyyy.muse.shared.ui.navigation.PredictiveNavigationContent
 import io.github.museakheeyyy.muse.shared.ui.navigation.Screen
@@ -428,7 +429,7 @@ fun SearchScreen(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .widthIn(max = 1400.dp)
+                            .widthIn(max = ContentMaxWidth)
                             .windowInsetsPadding(WindowInsets.statusBars)
                             .then(
                                 if (isResultsPage) {

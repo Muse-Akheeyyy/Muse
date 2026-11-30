@@ -84,6 +84,7 @@ import io.github.museakheeyyy.muse.shared.ui.listentogether.ListenTogetherGlobal
 import io.github.museakheeyyy.muse.shared.ui.menu.ContentUndoHintsSnackbar
 import io.github.museakheeyyy.muse.shared.ui.menu.HiddenHomeItemsSnackbar
 import io.github.museakheeyyy.muse.shared.ui.menu.settingsPage
+import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalNavigator
 import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationTransition
 import io.github.museakheeyyy.muse.shared.ui.navigation.Screen
@@ -217,7 +218,7 @@ fun AppContentHost(
 
                     Screen.Library, Screen.Statistics, Screen.ListenTogether -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                            Box(Modifier.widthIn(max = 1400.dp).fillMaxSize()) {
+                            Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize()) {
                                 when (destination) {
                                     Screen.Library -> {
                                         LibraryScreen(

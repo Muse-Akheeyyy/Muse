@@ -90,7 +90,9 @@ import io.github.museakheeyyy.muse.shared.generated.resources.pause
 import io.github.museakheeyyy.muse.shared.generated.resources.play
 import io.github.museakheeyyy.muse.shared.ui.components.GroupedListItem
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.PredictiveNavigationContent
+import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
 
@@ -188,7 +190,7 @@ private fun OnboardingPageLayout(
             WelcomeBackdrop(paused, onFinished = { onPausedChange(true) })
         }
         BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            val wide = maxWidth >= 840.dp && maxWidth > maxHeight
+            val wide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED && maxWidth > maxHeight
             val gutter = if (wide) 56.dp else 24.dp
             val stageWidth = minOf(maxWidth, 600.dp)
             val availableHeight = maxHeight

@@ -54,9 +54,11 @@ import io.github.museakheeyyy.muse.shared.generated.resources.close
 import io.github.museakheeyyy.muse.shared.generated.resources.device_connect_picker_title
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.components.ConnectedDevicesContent
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.acceptsInput
 import io.github.museakheeyyy.muse.shared.ui.navigation.blockInput
 import io.github.museakheeyyy.muse.shared.ui.navigation.rememberNavigationMotion
+import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -223,8 +225,8 @@ private fun DeviceConnectPanelSurface(
 }
 
 internal fun deviceConnectSideSheetWidth(windowWidth: Dp): Dp =
-    when {
-        windowWidth < 600.dp -> 300.dp
-        windowWidth < 960.dp -> 320.dp
+    when (windowWidth.widthBreakpoint) {
+        AdaptiveWidthBreakpoint.COMPACT -> 300.dp
+        AdaptiveWidthBreakpoint.MEDIUM -> 320.dp
         else -> 400.dp
     }
