@@ -440,7 +440,6 @@ fun FrameWindowScope.WindowsWindowFrame(
                 update = { buttons -> nativeCall("Update") { WindowsThumbnailToolbar.updateButtons(hwnd, buttons) } },
                 unregister = {
                     nativeCall("Unregister") { WindowsThumbnailToolbar.unregister(hwnd) }
-                    Unit
                 },
             )
         }
