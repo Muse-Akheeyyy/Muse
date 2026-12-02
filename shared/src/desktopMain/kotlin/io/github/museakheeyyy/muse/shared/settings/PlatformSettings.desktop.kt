@@ -6,6 +6,8 @@
 package io.github.museakheeyyy.muse.shared.settings
 
 import com.sun.jna.platform.win32.Crypt32Util
+import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionDataSyncIdKey
+import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionIdKey
 import io.github.museakheeyyy.muse.shared.constants.DiscordPendingAuthSessionKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthSessionKey
@@ -64,6 +66,8 @@ private val secretKeys =
         "innerTubeCookie",
         "visitorData",
         "dataSyncId",
+        DelegatedSessionIdKey,
+        DelegatedSessionDataSyncIdKey,
         "innerTubeAuthUser",
         "lastFmSession",
         "spotifySession",

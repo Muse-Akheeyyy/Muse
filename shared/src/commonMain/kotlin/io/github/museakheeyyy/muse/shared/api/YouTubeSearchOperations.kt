@@ -9,6 +9,8 @@ import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseItem
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.runText
 import io.github.museakheeyyy.muse.shared.api.YouTubeSearchParser.parseCardShelfItem
 import io.github.museakheeyyy.muse.shared.api.YouTubeSearchParser.parseSearchResponse
+import io.github.museakheeyyy.muse.shared.auth.isDelegationInstallationOf
+import io.github.museakheeyyy.muse.shared.auth.isVisitorPublicationOf
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
@@ -31,7 +33,9 @@ import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.ktor.client.request.get
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -452,10 +456,21 @@ internal class YouTubeSearchOperations(
         val session = innerTube.sessionSnapshot()
         if (!innerTube.hasSapCookieAuth(session)) return
         val requestTube = innerTube.createIsolatedSession(true)
-        requestTube.replaceSession(session.cookie, session.visitorData, session.dataSyncId, session.authUser, session.useLoginForBrowse)
+        requestTube.replaceSession(
+            session.cookie,
+            session.visitorData,
+            session.dataSyncId,
+            session.authUser,
+            session.useLoginForBrowse,
+            session.delegatedSessionId,
+        )
 
-        fun ensureSession() {
-            if (innerTube.sessionSnapshot() != session) throw CancellationException("InnerTube session changed")
+        suspend fun ensureSession() {
+            currentCoroutineContext().ensureActive()
+            val current = innerTube.sessionSnapshot()
+            if (current != session && !current.isDelegationInstallationOf(session) && !current.isVisitorPublicationOf(session)) {
+                throw CancellationException("InnerTube session changed")
+            }
         }
         try {
             val requestOperations = YouTubeSearchOperations(requestTube)

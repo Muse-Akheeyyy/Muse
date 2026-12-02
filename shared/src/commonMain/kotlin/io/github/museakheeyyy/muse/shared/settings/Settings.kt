@@ -72,6 +72,8 @@ import io.github.museakheeyyy.muse.shared.constants.ClassicRecommendationsKey
 import io.github.museakheeyyy.muse.shared.constants.CollectionCoversKey
 import io.github.museakheeyyy.muse.shared.constants.DatabaseLikesRecoveryVersionKey
 import io.github.museakheeyyy.muse.shared.constants.DefaultOpenTabKey
+import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionDataSyncIdKey
+import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionIdKey
 import io.github.museakheeyyy.muse.shared.constants.DeletedPlaylistIdsJsonKey
 import io.github.museakheeyyy.muse.shared.constants.DensityScaleKey
 import io.github.museakheeyyy.muse.shared.constants.DesktopRenderBackendKey
@@ -327,6 +329,10 @@ class Settings(
     var supportPromptLaunchThreshold by preference(SupportPromptLaunchThresholdKey, 0)
     var visitorData by preference("")
     var dataSyncId by preference("")
+
+    // Brand-account page id, valid only while delegatedSessionDataSyncId equals dataSyncId; blank for a personal account.
+    var delegatedSessionId by preference(DelegatedSessionIdKey, "")
+    var delegatedSessionDataSyncId by preference(DelegatedSessionDataSyncIdKey, "")
     var innerTubeAuthUser by preference("0")
     var accountName by preference("")
     var accountEmail by preference("")
