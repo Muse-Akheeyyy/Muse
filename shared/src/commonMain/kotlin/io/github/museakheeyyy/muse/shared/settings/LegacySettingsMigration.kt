@@ -12,6 +12,7 @@ import io.github.museakheeyyy.muse.shared.constants.DownloadedCollectionSortKey
 import io.github.museakheeyyy.muse.shared.constants.EnableLandscapeScalingKey
 import io.github.museakheeyyy.muse.shared.constants.ForceBottomNavBarKey
 import io.github.museakheeyyy.muse.shared.constants.LoudnessLevelKey
+import io.github.museakheeyyy.muse.shared.constants.ResumeOnOpenModeKey
 import io.github.museakheeyyy.muse.shared.constants.YouTubeCanvasModeKey
 import io.github.museakheeyyy.muse.shared.constants.YouTubeCanvasQualityKey
 import io.github.museakheeyyy.muse.shared.model.CollectionSort
@@ -171,6 +172,7 @@ private val enumTypes =
         "playerType" to PlayerType.entries.map { it.name },
         "miniPlayerType" to MiniPlayerType.entries.map { it.name },
         "keepScreenOnMode" to KeepScreenOnMode.entries.map { it.name },
+        ResumeOnOpenModeKey to ResumeOnOpenMode.entries.map { it.name },
         AnimatedCoverResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         AppleMusicArtistVideoResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         YouTubeCanvasQualityKey to MusicVideoQuality.entries.map { it.name },

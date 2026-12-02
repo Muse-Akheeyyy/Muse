@@ -182,6 +182,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.action_login
 import io.github.museakheeyyy.muse.shared.generated.resources.action_not_now
 import io.github.museakheeyyy.muse.shared.generated.resources.app_name
 import io.github.museakheeyyy.muse.shared.generated.resources.close
+import io.github.museakheeyyy.muse.shared.generated.resources.continue_playback_message
+import io.github.museakheeyyy.muse.shared.generated.resources.continue_playback_title
 import io.github.museakheeyyy.muse.shared.generated.resources.copy
 import io.github.museakheeyyy.muse.shared.generated.resources.desktop_display_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.desktop_omarchy_unsupported
@@ -191,6 +193,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_exp
 import io.github.museakheeyyy.muse.shared.generated.resources.learn_more
 import io.github.museakheeyyy.muse.shared.generated.resources.liked_songs
 import io.github.museakheeyyy.muse.shared.generated.resources.ok
+import io.github.museakheeyyy.muse.shared.generated.resources.play
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_error
 import io.github.museakheeyyy.muse.shared.generated.resources.technical_information
 import io.github.museakheeyyy.muse.shared.generated.resources.window_title_now_playing
@@ -563,6 +566,34 @@ private fun DesktopWindowScope.AppContent(
                                 }
                             }
                         },
+                )
+            }
+            PopupVisibility(visible = PlayerState.showContinuePlaybackPrompt) {
+                AlertDialog(
+                    onDismissRequest = { PlayerState.dismissContinuePlaybackPrompt() },
+                    title = { Text(stringResource(Res.string.continue_playback_title)) },
+                    text = {
+                        Text(stringResource(Res.string.continue_playback_message, PlayerState.currentTrack?.title.orEmpty()))
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                PlayerState.showContinuePlaybackPrompt = false
+                                PlayerState.play()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.play))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { PlayerState.dismissContinuePlaybackPrompt() },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.action_not_now))
+                        }
+                    },
                 )
             }
             DesktopShortcutLayer(
@@ -1113,12 +1144,19 @@ private fun runDesktopApp(args: Array<String>) {
         fetchAnonymousVisitorData()
 
         AuthState.loadSession()
+        PlayerState.onDependenciesReady()
+        if (!settings.credentialsPending || (!isLinux && !OsUtil.isMac)) {
+            PlayerState.onSessionReady()
+        }
         if (isLinux || OsUtil.isMac) {
             applicationScope.launch(Dispatchers.IO) {
                 var retryDelayMs = 1_000L
                 while (true) {
                     when (recoverDesktopCredentials()) {
                         null -> {
+                            if (!settings.credentialsPending) {
+                                withContext(Dispatchers.Main) { PlayerState.onSessionReady() }
+                            }
                             if (!isLinux) break
                             retryDelayMs = 1_000L
                         }
@@ -1138,6 +1176,9 @@ private fun runDesktopApp(args: Array<String>) {
                                 )
                                 AuthState.loadSession()
                                 fetchAnonymousVisitorData()
+                                if (!settings.credentialsPending) {
+                                    PlayerState.onSessionReady()
+                                }
                             }
                             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
                             retryDelayMs = 1_000L
