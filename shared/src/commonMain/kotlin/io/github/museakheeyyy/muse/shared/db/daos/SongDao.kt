@@ -198,11 +198,8 @@ interface SongDao {
     @Query("DELETE FROM album_artist_map WHERE albumId = :albumId")
     suspend fun clearAlbumArtists(albumId: String)
 
-    @Transaction
-    @Query(
-        "SELECT song.* FROM song_artist_map JOIN song ON song_artist_map.songId = song.id WHERE artistId = :artistId AND inLibrary IS NOT NULL ORDER BY inLibrary",
-    )
-    fun artistSongsByCreateDateAsc(artistId: String): Flow<List<Song>>
+    @Query("DELETE FROM song_artist_map WHERE songId IN (:songIds)")
+    suspend fun clearSongArtists(songIds: List<String>)
 
     @Transaction
     @Query(

@@ -902,9 +902,9 @@ internal fun InlineLyricsLine(
             else -> TextAlign.Left
         }
 
-    val bodyFontFamily = MaterialTheme.typography.bodyLarge.fontFamily
+    val bodyStyle = MaterialTheme.typography.bodyLarge
     val mainStyle =
-        remember(lyricsTextSize, lyricsLineSpacing, hasJoiningScript, visualAlignment, isRtlContent, bodyFontFamily) {
+        remember(lyricsTextSize, lyricsLineSpacing, hasJoiningScript, visualAlignment, isRtlContent, bodyStyle) {
             TextStyle(
                 fontSize = lyricsTextSize.sp,
                 fontWeight = FontWeight.Bold,
@@ -912,7 +912,8 @@ internal fun InlineLyricsLine(
                 letterSpacing = if (hasJoiningScript) 0.sp else (-0.5).sp,
                 textAlign = visualAlignment,
                 textDirection = if (isRtlContent) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr,
-                fontFamily = bodyFontFamily,
+                fontFamily = bodyStyle.fontFamily,
+                localeList = bodyStyle.localeList,
                 fontFeatureSettings = "liga 0",
                 textMotion = TextMotion.Animated,
                 lineHeightStyle =

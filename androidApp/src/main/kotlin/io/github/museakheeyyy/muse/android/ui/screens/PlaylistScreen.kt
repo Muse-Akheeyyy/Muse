@@ -656,7 +656,12 @@ fun PlaylistScreen(
     Scaffold(
         modifier = Modifier.imePadding().nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = miniPlayerInset),
+            )
+        },
         topBar = {
             if (selection.active) {
                 selectionBar()
@@ -806,7 +811,7 @@ fun PlaylistScreen(
                     },
                     onTrackMenuClick = { song, _ -> selectedSongForMenu = song },
                     onTrackLongClick = { song ->
-                        if (!reorderMode) selection.begin(occurrenceKey(song))
+                        if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
                     },
                     listState = listState,
                     contentPadding =
