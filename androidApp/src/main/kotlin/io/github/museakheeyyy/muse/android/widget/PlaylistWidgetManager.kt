@@ -29,6 +29,7 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.toBitmap
+import io.github.museakheeyyy.muse.android.App
 import io.github.museakheeyyy.muse.android.MainActivity
 import io.github.museakheeyyy.muse.android.R
 import io.github.museakheeyyy.muse.android.playback.mediaArtworkUri
@@ -100,6 +101,10 @@ class PlaylistWidgetManager(
 
     @Synchronized
     fun updateObservation() {
+        if (!(context.applicationContext as App).onboardingManager.isComplete) {
+            stopObservation()
+            return
+        }
         val manager = AppWidgetManager.getInstance(context)
         val widgetIds = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
         quickPickCapacity.value =
