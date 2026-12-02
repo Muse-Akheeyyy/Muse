@@ -513,7 +513,7 @@ fun PlaylistScreen(
                 }
             },
             onTrackLongClick = { song ->
-                if (!reorderMode) selection.begin(occurrenceKey(song))
+                if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
             },
             trackTrailingContent = { song, _ ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
