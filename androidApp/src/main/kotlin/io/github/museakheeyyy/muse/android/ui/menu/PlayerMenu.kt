@@ -85,6 +85,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.queued_song
 import io.github.museakheeyyy.muse.shared.generated.resources.remove_download
 import io.github.museakheeyyy.muse.shared.generated.resources.removed_dislike
 import io.github.museakheeyyy.muse.shared.generated.resources.removed_download
+import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer
 import io.github.museakheeyyy.muse.shared.generated.resources.song_details
 import io.github.museakheeyyy.muse.shared.generated.resources.suggested_to_host
 import io.github.museakheeyyy.muse.shared.generated.resources.system_equalizer_unavailable
@@ -94,6 +95,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.unknown_artist
 import io.github.museakheeyyy.muse.shared.generated.resources.volume
 import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherRoomRole
 import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
+import io.github.museakheeyyy.muse.shared.playback.LocalPlayerSession
 import io.github.museakheeyyy.muse.shared.settings.MusicVideoQuality
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
@@ -104,6 +106,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuActionGroup
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuPrimaryActions
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
+import io.github.museakheeyyy.muse.shared.ui.components.SleepTimerDialog
 import io.github.museakheeyyy.muse.shared.ui.components.TempoPitchControls
 import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.equalizer.EqualizerDialog
@@ -187,6 +190,23 @@ fun PlayerMenu(
     val menuSheetState = rememberModalSheetState()
     var showPlaybackSpeed by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
+    val playerSession = LocalPlayerSession.current
+    var showSleepTimer by remember { mutableStateOf(false) }
+    if (playerSession != null) {
+        PopupVisibility(visible = showSleepTimer) {
+            val timerState by playerSession.sleepTimerState.collectAsState()
+            SleepTimerDialog(
+                state = timerState,
+                onDismiss = {
+                    showSleepTimer = false
+                    onDismiss()
+                },
+                onStart = playerSession::startSleepTimer,
+                onStopAfterCurrentSong = playerSession::stopAfterCurrentSong,
+                onCancelTimer = playerSession::cancelSleepTimer,
+            )
+        }
+    }
     if (showEqualizer) {
         EqualizerDialog(
             onDismiss = { if (isTv) showEqualizer = false else onDismiss() },
@@ -567,6 +587,13 @@ fun PlayerMenu(
                                                 }
                                             }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
+                                            playerSession?.takeUnless { isGuest }?.let {
+                                                PlayerMenuAction(
+                                                    icon = MetrolistIcons.Outlined.Bedtime,
+                                                    title = stringResource(Res.string.sleep_timer),
+                                                    onClick = { showSleepTimer = true },
+                                                )
+                                            },
                                         ),
                                 )
                             }

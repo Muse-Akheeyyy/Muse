@@ -16,6 +16,7 @@ import io.github.museakheeyyy.muse.shared.viewmodels.PlayerPlatformServices
 import io.github.museakheeyyy.muse.shared.youtube.extraction.models.toContentHints
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import platform.UIKit.UIPasteboard
 import platform.UIKit.UIViewController
 
 internal class IosPlayerPlatformServices(
@@ -40,8 +41,9 @@ internal class IosPlayerPlatformServices(
         IosNativeFiles.shareText(presenter, text)
     }
 
-    override fun copyText(text: String) {
-        platform.UIKit.UIPasteboard.generalPasteboard.string = text
+    override fun copyText(text: String): Boolean {
+        UIPasteboard.generalPasteboard.string = text
+        return true
     }
 
     override suspend fun spotifyCanvas(
