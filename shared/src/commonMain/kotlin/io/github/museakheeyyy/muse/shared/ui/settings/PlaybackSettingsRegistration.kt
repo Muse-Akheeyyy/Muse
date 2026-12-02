@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import io.github.museakheeyyy.muse.shared.generated.resources.*
 import io.github.museakheeyyy.muse.shared.settings.KeepScreenOnMode
 import io.github.museakheeyyy.muse.shared.settings.LoudnessLevel
+import io.github.museakheeyyy.muse.shared.settings.ResumeOnOpenMode
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.utils.formatPlaybackPitch
@@ -306,12 +307,20 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 checked = settings.persistentQueue,
             ) { settings.persistentQueue = it }
             if (settings.persistentQueue) {
-                switch(
-                    id = "promptContinuePlayback",
-                    title = stringResource(Res.string.prompt_continue_playback),
+                val resumeChoices =
+                    listOf(
+                        SettingsChoice(ResumeOnOpenMode.NOTHING.name, stringResource(Res.string.resume_on_open_nothing)),
+                        SettingsChoice(ResumeOnOpenMode.CONTINUE.name, stringResource(Res.string.resume_on_open_continue)),
+                        SettingsChoice(ResumeOnOpenMode.ASK.name, stringResource(Res.string.prompt_continue_playback)),
+                    )
+                choice(
+                    id = "resumeOnOpenMode",
+                    title = stringResource(Res.string.resume_on_open_title),
+                    valueLabel = resumeChoices.first { it.id == settings.resumeOnOpenMode.name }.label,
+                    choices = resumeChoices,
+                    selectedChoiceId = settings.resumeOnOpenMode.name,
                     description = stringResource(Res.string.settings_resume_prompt_summary),
-                    checked = settings.promptContinuePlayback,
-                ) { settings.promptContinuePlayback = it }
+                ) { settings.resumeOnOpenMode = ResumeOnOpenMode.valueOf(it) }
             }
             switch(
                 id = "persistentShuffle",

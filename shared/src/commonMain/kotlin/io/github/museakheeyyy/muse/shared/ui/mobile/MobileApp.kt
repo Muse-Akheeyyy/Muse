@@ -186,6 +186,7 @@ import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportProgressC
 import io.github.museakheeyyy.muse.shared.repository.LyricsRepository
 import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleSessions
 import io.github.museakheeyyy.muse.shared.settings.MiniPlayerType
+import io.github.museakheeyyy.muse.shared.settings.ResumeOnOpenMode
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.defaultOpenTabRoot
 import io.github.museakheeyyy.muse.shared.settings.displayName
@@ -565,7 +566,7 @@ fun MobileApp(
     }
 
     val shouldOfferContinuePlayback =
-        Settings.shared.promptContinuePlayback && Settings.shared.pendingContinuePlayback
+        Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.ASK && Settings.shared.pendingContinuePlayback
     var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
     var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
 

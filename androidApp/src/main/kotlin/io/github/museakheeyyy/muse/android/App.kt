@@ -71,6 +71,7 @@ import io.github.museakheeyyy.muse.shared.discord.observeDiscordInitialization
 import io.github.museakheeyyy.muse.shared.equalizer.EqualizerProfiles
 import io.github.museakheeyyy.muse.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
+import io.github.museakheeyyy.muse.shared.settings.ResumeOnOpenMode
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
@@ -401,7 +402,7 @@ class App :
                 migrationApplied = applied,
             )
         ) {
-            Settings.shared.promptContinuePlayback = true
+            Settings.shared.resumeOnOpenMode = ResumeOnOpenMode.ASK
             preferences.edit { putBoolean("tv_continue_playback_default_v1", true) }
         }
     }
