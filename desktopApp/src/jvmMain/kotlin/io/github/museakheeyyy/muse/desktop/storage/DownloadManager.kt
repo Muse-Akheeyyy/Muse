@@ -24,6 +24,7 @@ import io.github.museakheeyyy.muse.shared.playback.downloadSabrAudio
 import io.github.museakheeyyy.muse.shared.repository.LyricsRepository
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
+import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.storage.DownloadedPlaylists
 import io.github.museakheeyyy.muse.shared.utils.XdgUtils
 import io.github.museakheeyyy.muse.shared.youtube.extraction.models.toContentHints
@@ -52,6 +53,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -288,6 +290,11 @@ object DownloadManager {
                 .filter { entry ->
                     isValidSongId(entry.songId) && availableDownloadAudio(entry) != null
                 }.associate { it.songId to DownloadState.DOWNLOADED }
+        scope.launch {
+            SongLikeState.newLikes.collect { song ->
+                if (Settings.shared.autoDownloadOnLike) download(song)
+            }
+        }
         scope.launch {
             database?.let {
                 restoreDownloadedSongs(it, loaded.filter { entry -> isDownloaded(entry.songId) })
