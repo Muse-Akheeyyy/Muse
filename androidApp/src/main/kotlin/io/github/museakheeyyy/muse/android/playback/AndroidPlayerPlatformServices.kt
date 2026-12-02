@@ -6,12 +6,14 @@ import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.widget.Toast
 import androidx.media3.datasource.DefaultHttpDataSource
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import com.metrolist.innertubex.extraction.ContentHints
+import io.github.museakheeyyy.muse.android.R
 import io.github.museakheeyyy.muse.android.ui.player.CanvasCache
 import io.github.museakheeyyy.muse.android.ui.player.canvasCacheIdentity
 import io.github.museakheeyyy.muse.android.ui.player.prepareCanvasClips
@@ -82,9 +84,15 @@ class AndroidPlayerPlatformServices(
         context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    override fun copyText(text: String) {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-        clipboard.setPrimaryClip(ClipData.newPlainText("Metrolist", text))
+    override fun copyText(text: String): Boolean {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return false
+        return try {
+            clipboard.setPrimaryClip(ClipData.newPlainText("Metrolist", text))
+            true
+        } catch (_: SecurityException) {
+            Toast.makeText(context, R.string.clipboard_copy_failed, Toast.LENGTH_SHORT).show()
+            false
+        }
     }
 
     override suspend fun spotifyCanvas(
