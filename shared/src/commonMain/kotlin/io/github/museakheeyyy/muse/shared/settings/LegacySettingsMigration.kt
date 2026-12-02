@@ -1,5 +1,7 @@
 package io.github.museakheeyyy.muse.shared.settings
 
+import io.github.museakheeyyy.muse.shared.constants.AlbumFilter
+import io.github.museakheeyyy.muse.shared.constants.AlbumFilterKey
 import io.github.museakheeyyy.muse.shared.constants.AnimatedArtworkCacheSizeKey
 import io.github.museakheeyyy.muse.shared.constants.AnimatedCoverCacheSizeKey
 import io.github.museakheeyyy.muse.shared.constants.AnimatedCoverResolutionKey
@@ -164,6 +166,7 @@ private val enumTypes =
         "libraryViewType" to LibraryViewType.entries.map { it.name },
         "libraryFilter" to LibraryFilterType.entries.map { it.name },
         "libraryContentSort" to LibraryContentSort.entries.map { it.name },
+        AlbumFilterKey to AlbumFilter.entries.map { it.name },
         "playlistSongSort" to PlaylistSongSort.entries.map { it.name },
         "playlistSongSortDirection" to SortDirection.entries.map { it.name },
         DownloadedCollectionSortKey to CollectionSort.entries.map { it.name },

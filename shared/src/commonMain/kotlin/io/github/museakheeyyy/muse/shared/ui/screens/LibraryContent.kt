@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.museakheeyyy.muse.shared.constants.AlbumFilter
 import io.github.museakheeyyy.muse.shared.constants.GridRowSpacing
 import io.github.museakheeyyy.muse.shared.constants.GridScreenPadding
 import io.github.museakheeyyy.muse.shared.constants.GridTileSpacing
@@ -88,7 +89,10 @@ import io.github.museakheeyyy.muse.shared.constants.gridTileColumns
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.display_density
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_downloaded
+import io.github.museakheeyyy.muse.shared.generated.resources.filter_library
+import io.github.museakheeyyy.muse.shared.generated.resources.library_albums_liked_empty
 import io.github.museakheeyyy.muse.shared.generated.resources.library_load_failed
+import io.github.museakheeyyy.muse.shared.generated.resources.liked
 import io.github.museakheeyyy.muse.shared.generated.resources.playlist_direction_ascending
 import io.github.museakheeyyy.muse.shared.generated.resources.playlist_direction_descending
 import io.github.museakheeyyy.muse.shared.generated.resources.song_count
@@ -262,6 +266,7 @@ fun LibraryContent(
     onSearchDescendingChange: (Boolean) -> Unit = {},
     onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     presentation: LibraryPresentation = remember { LibraryPresentation() },
+    albumItems: List<AlbumItem>? = null,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -277,10 +282,15 @@ fun LibraryContent(
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
+    val contentItems = albumItems?.takeIf { effectiveFilter == LibraryFilter.ALBUMS } ?: items
+    val showsLikedAlbums = effectiveFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
     val orderableItems =
-        remember(items, effectiveSortType) {
+        remember(items, contentItems, effectiveSortType) {
             if (effectiveSortType == LibrarySortType.MANUAL) {
-                items.filterNot { it is EpisodeItem || (it is SongItem && it.isPodcast) }
+                // Keep every library key available so moving an album preserves the other items' saved positions.
+                (items + contentItems)
+                    .distinctBy { HiddenLibraryItem.from(it).key }
+                    .filterNot { it is EpisodeItem || (it is SongItem && it.isPodcast) }
             } else {
                 emptyList()
             }
@@ -295,7 +305,7 @@ fun LibraryContent(
         }
     val presentationInput =
         remember(
-            items,
+            contentItems,
             effectiveFilter,
             hiddenItemKeys,
             effectiveSortType,
@@ -307,7 +317,7 @@ fun LibraryContent(
             artistAliases,
         ) {
             LibraryPresentationInput(
-                items,
+                contentItems,
                 effectiveFilter,
                 hiddenItemKeys,
                 effectiveSortType,
@@ -548,7 +558,19 @@ fun LibraryContent(
                                         }
                                     } else {
                                         Text(
-                                            if (searchQuery.isNotBlank()) text.searchNoResults else text.empty,
+                                            when {
+                                                searchQuery.isNotBlank() -> {
+                                                    text.searchNoResults
+                                                }
+
+                                                showsLikedAlbums -> {
+                                                    stringResource(Res.string.library_albums_liked_empty)
+                                                }
+
+                                                else -> {
+                                                    text.empty
+                                                }
+                                            },
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                         )
@@ -687,6 +709,23 @@ private fun LibraryHeader(
             modifier = Modifier.padding(top = 1.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
         )
+        if (selectedFilter == LibraryFilter.ALBUMS) {
+            ChipShelf(
+                options = AlbumFilter.entries,
+                selectedOption = Settings.shared.albumFilter,
+                onSelectionChange = { filter -> filter?.let { Settings.shared.albumFilter = it } },
+                label = {
+                    stringResource(
+                        when (it) {
+                            AlbumFilter.LIKED -> Res.string.liked
+                            AlbumFilter.LIBRARY -> Res.string.filter_library
+                        },
+                    )
+                },
+                selectionRequired = true,
+                contentPadding = PaddingValues(horizontal = 2.dp),
+            )
+        }
         Row(
             // LazyVerticalGrid supplies unbounded height, which can inflate expressive buttons under release optimizations.
             Modifier.fillMaxWidth().height(SplitButtonDefaults.MediumContainerHeight),

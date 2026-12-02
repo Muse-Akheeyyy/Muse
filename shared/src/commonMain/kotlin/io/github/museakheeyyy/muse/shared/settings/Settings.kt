@@ -19,6 +19,8 @@ import io.github.museakheeyyy.muse.shared.constants.ActiveLyricsAboveArtworkKey
 import io.github.museakheeyyy.muse.shared.constants.ActiveLyricsTextPositionKey
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistCacheKey
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistUpdatedAtKey
+import io.github.museakheeyyy.muse.shared.constants.AlbumFilter
+import io.github.museakheeyyy.muse.shared.constants.AlbumFilterKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidActiveFontIdKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
 import io.github.museakheeyyy.muse.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
@@ -818,6 +820,7 @@ class Settings(
         { name, value -> settings.putInt(name, value.storedValue) },
     )
     var libraryContentSort by preference(LibraryContentSort.RECENTLY_ADDED)
+    var albumFilter by preference(AlbumFilterKey, AlbumFilter.LIKED)
     var libraryManualOrder by preference(LibraryManualOrderKey, "")
     var playlistPickerSort by preference(PlaylistPickerSortKey, PlaylistPickerSort.LIBRARY)
     var playlistPickerSortDirection by preference(PlaylistPickerSortDirectionKey, SortDirection.ASCENDING)
