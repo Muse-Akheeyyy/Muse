@@ -42,7 +42,7 @@ import io.github.museakheeyyy.muse.desktop.ui.components.PodcastContextMenu
 import io.github.museakheeyyy.muse.desktop.ui.components.RetryableError
 import io.github.museakheeyyy.muse.desktop.ui.components.SongContextMenu
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.home_unavailable
+import io.github.museakheeyyy.muse.shared.generated.resources.home_load_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.pin_to_speed_dial
 import io.github.museakheeyyy.muse.shared.generated.resources.refetch
 import io.github.museakheeyyy.muse.shared.generated.resources.refetch_desc
@@ -63,6 +63,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.DesktopHorizontalScrollC
 import io.github.museakheeyyy.muse.shared.ui.components.HomeLoadingPlaceholder
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.localizedYouTubeRequestError
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaContextMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.contextMenuAnchor
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
@@ -91,8 +92,9 @@ fun HomeScreen() {
         return
     }
 
-    if (uiState.error != null && uiState.hasNoHomeContent()) {
-        RetryableError(stringResource(Res.string.home_unavailable), HomeState::refresh)
+    val homeError = uiState.error?.localizedYouTubeRequestError(Res.string.home_load_failed)
+    if (homeError != null && uiState.hasNoHomeContent()) {
+        RetryableError(homeError, HomeState::refresh)
         return
     }
 
@@ -173,10 +175,10 @@ fun HomeScreen() {
                     item(key = "home_loading") {
                         HomeLoadingPlaceholder(Modifier.fillMaxWidth().height(600.dp), horizontalShelves)
                     }
-                } else if (!uiState.error.isNullOrBlank() && uiState.hasNoHomeContent()) {
+                } else if (!homeError.isNullOrBlank() && uiState.hasNoHomeContent()) {
                     item(key = "home_error") {
                         Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(homeContentText().homeUnavailable)
+                            Text(homeError)
                             TextButton(onClick = HomeState::refresh, shapes = ButtonDefaults.shapes()) {
                                 Text(homeContentText().tryAgain)
                             }

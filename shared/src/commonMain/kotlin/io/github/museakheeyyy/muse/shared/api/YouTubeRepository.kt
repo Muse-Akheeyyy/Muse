@@ -1804,7 +1804,7 @@ class YouTubeRepository(
             } else {
                 null
             }
-        if (remote != null) return remote
+        if (remote != null && !remote.onlineSearchFailed) return remote
         val local = searchOffline(query)
         return SearchSummaryPage(
             listOf(
@@ -1814,6 +1814,7 @@ class YouTubeRepository(
                 SearchSummary(getString(Res.string.playlists), local.filterIsInstance<PlaylistItem>()),
             ).filter { it.items.isNotEmpty() },
             onlineSearchFailed = wasConnected,
+            onlineSearchError = remote?.onlineSearchError,
         )
     }
 
@@ -1882,7 +1883,7 @@ class YouTubeRepository(
             } else {
                 null
             }
-        if (remote != null) return remote
+        if (remote != null && !remote.onlineSearchFailed) return remote
         check(continuation == null) { "Search continuation failed" }
         val local =
             searchOffline(query).filter {
@@ -1896,7 +1897,7 @@ class YouTubeRepository(
                     SearchFilter.PODCAST, SearchFilter.PROFILE -> false
                 }
             }
-        return SearchResultPage(local, onlineSearchFailed = wasConnected)
+        return SearchResultPage(local, onlineSearchFailed = wasConnected, onlineSearchError = remote?.onlineSearchError)
     }
 
     suspend fun getNewPodcastEpisodes(): List<SongItem> =

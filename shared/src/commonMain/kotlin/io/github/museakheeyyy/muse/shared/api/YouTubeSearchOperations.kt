@@ -29,6 +29,7 @@ import io.github.museakheeyyy.muse.shared.model.filterEpisodeSearchResults
 import io.github.museakheeyyy.muse.shared.model.isVideoSong
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.SongBlockSnapshot
+import io.github.museakheeyyy.muse.shared.ui.toYouTubeRequestError
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.ktor.client.request.get
 import io.ktor.http.isSuccess
@@ -274,7 +275,11 @@ internal class YouTubeSearchOperations(
                 throw e
             } catch (e: Exception) {
                 Logger.e("YouTubeSearch", "Search summary failed", e)
-                null
+                SearchSummaryPage(
+                    emptyList(),
+                    onlineSearchFailed = true,
+                    onlineSearchError = e.toYouTubeRequestError(),
+                )
             }
         }
 
@@ -671,6 +676,10 @@ internal class YouTubeSearchOperations(
             throw e
         } catch (error: Exception) {
             if (throwOnFailure) throw error
-            null
+            SearchResultPage(
+                emptyList(),
+                onlineSearchFailed = true,
+                onlineSearchError = error.toYouTubeRequestError(),
+            )
         }
 }

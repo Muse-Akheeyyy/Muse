@@ -24,6 +24,7 @@ import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.UserPlaylist
 import io.github.museakheeyyy.muse.shared.model.YTItem
+import io.github.museakheeyyy.muse.shared.model.YouTubeRequestError
 import io.github.museakheeyyy.muse.shared.model.artworkExplicitness
 import io.github.museakheeyyy.muse.shared.model.canonicalHomeItemId
 import io.github.museakheeyyy.muse.shared.model.filterPodcastChips
@@ -45,6 +46,7 @@ import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.ui.components.AUTO_PLAYLIST_ICON_LIKED
 import io.github.museakheeyyy.muse.shared.ui.screens.HomeShelfCache
+import io.github.museakheeyyy.muse.shared.ui.toYouTubeRequestError
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.utils.getCurrentTimeMillis
 import io.github.museakheeyyy.muse.shared.utils.withArtworkCacheRevision
@@ -1068,6 +1070,7 @@ class HomeViewModel(
                             )
                         }
                     } catch (e: Exception) {
+                        val errorMessage = e.toYouTubeRequestError()
                         quickPicksRebuildMutex.withLock {
                             if (generation != contentLoadGeneration ||
                                 sessionKey != GlobalYouTube.innerTube.sessionSnapshot().homeCacheSessionKey()
@@ -1102,7 +1105,7 @@ class HomeViewModel(
                                             primaryContinuation = primaryContinuation,
                                             primaryContentPublished = true,
                                         ),
-                                    error = e.message.orEmpty(),
+                                    error = errorMessage,
                                 )
                             val failedState =
                                 currentState.copy(
@@ -1122,7 +1125,7 @@ class HomeViewModel(
                                                 primaryContentPublished = primaryContentPublished,
                                             )
                                         },
-                                    error = e.message.orEmpty(),
+                                    error = errorMessage,
                                 )
                             _uiState.value = failedState
                             if (!isFiltered) {
@@ -2053,7 +2056,7 @@ class HomeViewModel(
         val isAllContentPending: Boolean = false,
         val isLoadingMore: Boolean = false,
         val loadMoreError: Boolean = false,
-        val error: String? = null,
+        @Transient val error: YouTubeRequestError? = null,
         val selectedFilter: String? = null,
         val selectedChip: Chip? = null,
         val chips: List<Chip> = emptyList(),
