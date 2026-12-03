@@ -24,6 +24,8 @@ import io.github.museakheeyyy.muse.android.carlights.CarLightDevice
 import io.github.museakheeyyy.muse.android.carlights.CarLights
 import io.github.museakheeyyy.muse.android.carlights.CarLightsController
 import io.github.museakheeyyy.muse.android.carlights.CarLightsLink
+import io.github.museakheeyyy.muse.android.utils.launchSafely
+import io.github.museakheeyyy.muse.android.utils.startActivitySafely
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.car_lights_auto_connect
 import io.github.museakheeyyy.muse.shared.generated.resources.car_lights_auto_connect_description
@@ -113,7 +115,7 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
 
     fun requestPermissions() {
         if (permissionBlocked) {
-            context.startActivity(
+            context.startActivitySafely(
                 Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
             )
         } else {
@@ -170,14 +172,19 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.car_lights_turn_on_bluetooth),
                         description = stringResource(Res.string.car_lights_bluetooth_off),
-                        onClick = { enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
+                        onClick = { enableBluetoothLauncher.launchSafely(context, Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
                     )
             } else if (!locationOn) {
                 masterItems +=
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.car_lights_turn_on_location),
                         description = stringResource(Res.string.car_lights_location_off),
-                        onClick = { enableBluetoothLauncher.launch(Intent(AndroidSettings.ACTION_LOCATION_SOURCE_SETTINGS)) },
+                        onClick = {
+                            enableBluetoothLauncher.launchSafely(
+                                context,
+                                Intent(AndroidSettings.ACTION_LOCATION_SOURCE_SETTINGS),
+                            )
+                        },
                     )
             }
         }

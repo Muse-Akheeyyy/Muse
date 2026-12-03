@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.museakheeyyy.muse.shared.model.WordTimestamp
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LYRICS_LINE_HORIZONTAL_PADDING
-import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
@@ -214,7 +213,7 @@ internal fun ExpressiveWordAnimation(
         if (isActiveLine) {
             exitOpacity.snapTo(1f)
         } else if (exitOpacity.value > 0f) {
-            withContext(FixedMotionDurationScale) {
+            withLyricsMotion {
                 exitOpacity.animateTo(0f, tween(500))
             }
         }

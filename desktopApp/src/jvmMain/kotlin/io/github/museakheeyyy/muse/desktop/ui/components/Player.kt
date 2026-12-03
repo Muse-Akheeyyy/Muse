@@ -141,6 +141,8 @@ import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
 import kotlin.math.abs
@@ -537,7 +539,13 @@ fun StandardBottomPlayer(
     colorScheme: ColorScheme,
     toggleWindowFullscreen: () -> Unit,
 ) {
-    val castState by PlayerState.castManager.state.collectAsState()
+    val castConnection =
+        remember {
+            PlayerState.castManager.state
+                .map { it.isConnected }
+                .distinctUntilChanged()
+        }
+    val isCasting by castConnection.collectAsState(PlayerState.castManager.state.value.isConnected)
     val deviceConnectState by DesktopDeviceConnect.manager.remote.state
         .collectAsState()
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
@@ -1124,7 +1132,7 @@ fun StandardBottomPlayer(
                                 } else {
                                     null
                                 },
-                            isCasting = castState.isConnected,
+                            isCasting = isCasting,
                             onDeviceConnectClick = UiState::toggleDeviceConnectPanel,
                             isDeviceConnectActive =
                                 UiState.showDeviceConnectPanel || deviceConnectState.sessionId != null,

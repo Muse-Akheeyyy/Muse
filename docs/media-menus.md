@@ -8,6 +8,8 @@ Shared definitions live in `shared/src/commonMain/kotlin/io/github/museakheeyyy/
 
 Android queue ordering uses `QueueMediaMenuModel.kt` and `QueueMenuSheetContent.kt`. iOS uses shared mobile song menus; desktop queue hosts supply occurrence-specific callbacks. The Swift host mounts `MobileApp`, whose item and player menus live in common code; it defines no separate media menus. TV queue controls also live in common code with their remote-control interaction model. Lyrics editors, artwork-card overflow entry points and account menus are separate from these models.
 
+Android and iOS use the shared lyrics menu. Android supplies web search, a new AI translation action and copy feedback, and keeps its adaptive TV sheet host. Menu rows share haptics, TV focus and popup anchoring.
+
 ## Capabilities
 
 Unavailable episodes remain visible for management and sharing. Disable playback, queue insertion and new downloads while keeping removal of existing downloads.
@@ -58,6 +60,8 @@ Playlist pages show one cover. Shared mobile playlists use the same sort, direct
 Album and playlist pages have no playback FABs. Editable playlists have an Add song FAB. It collapses its label on forward scrolling and hides near the list end or during search. It uses the host's player and navigation padding and stays inside the desktop content pane.
 
 Back, More and cover editing sit in the top bar. Like and Remove from library are also in the top-bar menu, and desktop header right-click opens that menu. Search sits at the right end of the sort row, aligned with the artwork and title card. Download, download progress, removal, editing and other collection actions are in the menus.
+
+Saving a cover change on an editable YouTube Music playlist asks whether to apply it only in Metrolist on this device or sync it with YouTube Music. Only the synced option requires a Google account verified with a phone number. Read-only and signed-out playlists offer local cover editing through the playlist menu. Removing a local override keeps the YouTube cover. Cover-only edits do not send a rename or description request, and success feedback appears after the selected operation completes.
 
 Collection margins are 16 dp in single-column layouts and 24 dp at the outer edges of the wide layout. Background loading stays top-centered without shifting the header or tracks.
 

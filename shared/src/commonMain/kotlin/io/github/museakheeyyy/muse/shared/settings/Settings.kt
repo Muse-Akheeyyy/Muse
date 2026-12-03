@@ -174,6 +174,7 @@ import io.github.museakheeyyy.muse.shared.constants.PlaybackClientStatsLaunchesK
 import io.github.museakheeyyy.muse.shared.constants.PlaybackPitchKey
 import io.github.museakheeyyy.muse.shared.constants.PlaybackSpeedKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerActionsAtBottomKey
+import io.github.museakheeyyy.muse.shared.constants.PlayerBottomButtonsKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerConfigRemoteEtagKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerConfigRemoteSourceUrlKey
 import io.github.museakheeyyy.muse.shared.constants.PlaylistCollectionSortingsKey
@@ -269,6 +270,7 @@ class Settings(
 
     private fun migrateInitialSettings() {
         migrateLegacySettings(settings)
+        migratePaletteStyleToDynamic(settings)
         migrateAnimatedArtworkCacheSettings(settings)
         settings.getFloatOrNull(SliderTrackThicknessDpKey)?.let { thickness ->
             if (thickness !in 2f..10f) settings.putFloat(SliderTrackThicknessDpKey, thickness.coerceIn(2f, 10f))
@@ -372,7 +374,7 @@ class Settings(
     var themeMode by preference(ThemeMode.AUTO)
     var autoPureBlack by preference(AutoPureBlackKey, false)
     var selectedThemeColor by preference(0L)
-    var themePaletteStyle by preference(ThemePaletteStyle.TONAL_SPOT)
+    var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
     var matugenTheme by preference(MatugenThemeKey, false)
 
     var appFont by preference(FontOption.SYSTEM)
@@ -448,6 +450,13 @@ class Settings(
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
     var useRoundedRectPlayButton by preference(false)
     var playerActionsAtBottom by preference(PlayerActionsAtBottomKey, false)
+    var playerBottomButtons by preference(
+        PlayerBottomButtonsKey,
+        PlayerBottomButtons.Default,
+        SettingType.STRING,
+        { key, default -> PlayerBottomButtons.decode(settings.getString(key, default.encode())) },
+        { key, value -> settings.putString(key, value.encode()) },
+    )
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
     var immersivePlayer by preference(false)
@@ -546,7 +555,7 @@ class Settings(
     var lyricsProviderOrder by preference(LyricsProvider.userConfigurable.joinToString(",") { it.name })
     var lyricsEnabledProviders by preference("")
     var lyricsYoutubeCaptionsEnabled by preference(LyricsYoutubeCaptionsEnabledKey, true)
-    var preferWordSyncedLyrics by preference(PreferWordSyncedLyricsKey, false)
+    var preferWordSyncedLyrics by preference(PreferWordSyncedLyricsKey, true)
     var canvasContentOrder by preference(CanvasContentOrderKey, "YOUTUBE_MUSIC_VIDEO,SPOTIFY_CANVAS,APPLE_MUSIC")
     var canvasEnabledSources by preference(CanvasEnabledSourcesKey, "")
     var lyricsShowTranslations by preference(false)

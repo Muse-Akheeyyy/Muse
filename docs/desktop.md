@@ -10,6 +10,12 @@ Desktop account buttons keep their avatar visible while the popup transforms. Po
 
 Linux backup, restore and playlist-file imports keep FileKit when the XDG file-chooser portal is available, so Flatpak can grant access to files outside its sandbox. When the portal is unavailable, Swing and AWT fallback dialogs run on the Swing event dispatch thread. Onboarding restore uses the same picker. Other platforms keep FileKit. File reads and backup work run off the UI thread.
 
+## Player state
+
+The desktop queue caches metadata, row labels and total duration until queue entries, metadata or artist aliases change. Like and download selectors publish only IDs in the queue or its suggestions. Flag updates reuse unchanged rows; skipping and selecting tracks reuse the cached presentation.
+
+`DesktopPlaybackController.position` exposes backend position samples separately from `presentationState`. The full `state` combines them only for active collectors, and its synchronous `value` and `replayCache` reads attach the latest position. Callers that need `positionMs` or `canSkipPrevious` must keep using the full state or the position flow. Wrapped uses presentation updates while its soundtrack is disabled and the full state while it needs to detect changes to paused playback. Player and lyrics cast selectors observe connection and buffering flags without observing cast position.
+
 ## Fullscreen player
 
 The fullscreen player's exit button restores the previous window placement and closes the expanded player. F and Escape keep the expanded player open when leaving native fullscreen. Artwork and video use the same expanded-player state, so switching between them keeps the window fullscreen. The video controls include a video button to return to artwork.
@@ -20,7 +26,7 @@ On Linux and macOS, restoring a maximized window first clears native fullscreen,
 
 Windows paints behind the maximized frame insets and applies the theme background to the AWT and Skiko backing components during startup and normal use.
 
-Windows caption hit testing takes its own snapshot of Compose scene layers. Native window callbacks must not use Compose's reusable layer-copy cache, because rendering can traverse that cache at the same time. Popup order, focused-popup blocking and passive popup-source observers keep their existing hit-test behavior.
+Windows caption hit testing takes its own snapshot of Compose scene layers and reads their `boundsInWindow` property to locate dialog controls under the caption. Native window callbacks must not use Compose's reusable layer-copy cache, because rendering can traverse that cache at the same time. Popup order, focused-popup blocking and passive popup-source observers keep their existing hit-test behavior. On Windows, open Edit lyrics in normal, expanded-player and fullscreen windows, then close it with the back arrow and Escape. The arrow must close the editor without dragging or maximizing the window.
 
 Connected action groups use the shared Material shapes and spacing, with fixed corners during press and selection. The fullscreen artwork player's action buttons are 40 dp tall, and its transport buttons share one height. Overflow sizing includes minimum touch targets and the gap before the overflow button so the last visible action has the trailing corners. The bottom volume button stays round beside overflow, with a 12 dp gap before the volume segment.
 
@@ -42,9 +48,15 @@ The [Nucleus JNI implementation](https://github.com/NucleusFramework/Nucleus/blo
 
 With logging enabled, `WindowsWindow` records native minimize and restore sizes and whether restore reaches the EDT.
 
+## System media controls
+
+Linux MPRIS publishes position anchors once per second while playing. Playback, seek, rate and track changes still publish immediately. [MPRIS clients extrapolate position from Rate](https://specifications.freedesktop.org/mpris/latest/Player_Interface.html#Signal:Seeked), so paused playback needs no periodic anchors.
+
 ## System tray
 
 On Linux and Windows, Muse uses `ComposeNativeTray` to integrate with native system notification areas (StatusNotifierItem/D-Bus on Linux and Shell_NotifyIcon on Windows). Left-clicking the tray icon toggles window visibility when `desktopTrayToggleOnClick` is enabled, and right-clicking opens the tray context menu.
+
+The native tray uses the packaged PNG on Linux and ICO on Windows through the library's file-path overload. Its Painter overload queries the native theme detector again, which can crash the tray after the startup observer has caught a native linkage failure. The app keeps the configured theme and the last detected system appearance when that observer is unavailable.
 
 On macOS, Muse uses Compose Multiplatform's stock `Tray` backed by OpenJDK's `java.awt.SystemTray` (`CTrayIcon`) to avoid AWT/AppKit event loop deadlocks. On macOS, left-clicking opens the native status bar menu, and right-clicking triggers the window toggle action when `desktopTrayToggleOnClick` is enabled. Template rendering is explicitly enabled via the `apple.awt.enableTemplateImages` system property so macOS automatically adapts icon contrast to the menu bar appearance. Native macOS images register `CTrayIcon` and `CMenuItem` callbacks for JNI accessibility.
 
@@ -61,6 +73,8 @@ PipeWire and PulseAudio hosts need their distribution's ALSA integration. On Arc
 For microcuts, export the playback event log immediately. Output-underrun records describe the buffer and time between writes; they do not identify the cause by themselves.
 
 At the end of a track, desktop waits for the remaining PCM buffer duration plus 250 ms. Pausing suspends this wait. If a mixer never reports an empty buffer, the track still completes so normal and gapless playback can advance.
+
+Music-video buffering follows audio-buffer changes and decoded frame timestamps, sampled at whole media seconds, without a polling timer. Hidden video clears the buffer indicator. The stall watchdog arms only while visible video expects frames and audio is playing, after loading or seeking completes. Pausing cancels its deadline; resuming or completing a seek starts a fresh deadline. It waits until the last frame's eight-second deadline, or sixteen seconds before the first frame, before checking for recovery.
 
 Crossfade starts the prepared next player muted while the outgoing track keeps playing. Both gains follow the outgoing playback clock, with user volume, normalization and sleep-timer gain applied to each track. Pausing stops both players and holds the fade. The next track becomes current when the fade completes or the outgoing track ends; promotion then closes the outgoing player. Cancelling the fade stops the incoming player and restores the outgoing gain. Same-album gapless playback skips the fade.
 
@@ -102,7 +116,7 @@ The output path follows `XDG_CONFIG_HOME` on every platform, like `settings.prop
 
 ## Display density
 
-Linux JVM and native launchers preserve `XCURSOR_THEME` and `XCURSOR_SIZE`. In KDE sessions they read Plasma's `kcminputrc` through `kreadconfig6` or `kreadconfig5`, without applying GNOME cursor defaults. Missing or automatic cursor sizes stay unset for the toolkit to resolve.
+Linux JVM and native launchers preserve `XCURSOR_THEME` and `XCURSOR_SIZE`. They prefer a positive `Xcursor.size` X resource before querying the desktop's cursor size. In KDE sessions they read Plasma's `kcminputrc` through `kreadconfig6` or `kreadconfig5`, without applying GNOME cursor defaults. Missing or automatic cursor sizes stay unset for the toolkit to resolve.
 
 Appearance's Display density scales text, icons and controls on top of the system scale. Desktop uses the same 55% to 200% presets and saved preference as Android. Changes apply live to the main window, mini player, Compose dialogs and popups. Library grid columns controls only the library column count.
 
@@ -111,6 +125,8 @@ Linux uses X11 or Xwayland when `DISPLAY` is set. When `WAYLAND_DISPLAY` or `$XD
 Scale setup runs before AWT window identity, URL-handler registration and Swing dispatcher initialization. In Wayland sessions under Xwayland, scale detection checks the compositor before toolkit environment variables, so a neutral `GDK_SCALE=1` cannot hide KDE's fractional output scale. Without compositor tools, detection uses `QT_SCALE_FACTOR`, the product of `GDK_SCALE` and `GDK_DPI_SCALE`, `XDG_SCALE`, Xft DPI from `xrdb -query`, or `[KScreen] ScaleFactor` in `kdeglobals`. Configuration follows `XDG_CONFIG_HOME`. X11 sessions also use these fallbacks.
 
 KDE's Xwayland clients use one global scale, the largest output scale. When `[KScreen] XwaylandClientsScale=false`, KWin scales legacy windows itself, so Muse leaves client density at 100% before applying the user's preset. See [KWin's Xwayland scale selection](https://github.com/KDE/kwin/blob/master/src/workspace.cpp). GNOME, Hyprland and Sway use per-monitor correction and monitor refresh. Native Wayland (Tao), Windows and macOS use the toolkit's density before applying the user's preset.
+
+Visible Xwayland windows check the cached monitor scale every 200 ms during a move or resize and for one second after the last bounds change. Settled windows check every three seconds to catch compositor changes without AWT events. Existing monitor refresh requests and the thirty-second monitor-probe fallback remain active while a window is visible; hidden windows stop both scale checks and monitor probes.
 
 Disable Wayland scale fix bypasses Linux's automatic scale probes and per-window correction in Wayland sessions. It requires a restart because startup also configures the JVM and Skiko scale. It does not disable the user's Display density preset. X11 system-scale changes require a restart; Wayland monitor changes refresh while the app runs.
 
@@ -242,7 +258,7 @@ After that frame, consent-controlled Sentry on stable releases, enabled Discord 
 
 Windows protects credentials with DPAPI. macOS uses AES-GCM with a Keychain key. An unavailable Keychain is retried; never replace an existing encrypted file with plaintext. Authentication failure preserves a unique encrypted backup. Only the original key can decrypt it.
 
-Linux reads and writes Secret Service through libsecret. Missing tools, locked collections, timeouts and failed reads leave recovery pending. They do not imply sign-out. The account menu explains that a running, unlocked keyring and the package providing `secret-tool` are needed instead of showing an indefinite loading indicator. Recovery retries automatically without restart. macOS shows an unlock message while its Keychain is unavailable.
+Linux uses the credential backend selected by libsecret. Inside Flatpak, the Secret portal can select an encrypted app keyring file. Reads, writes and verification use that backend without querying the host Secret Service. When libsecret selects Secret Service, duplicate selection and collection locking checks still apply. Missing tools, locked collections, timeouts and failed reads leave recovery pending. They do not imply sign-out. The account menu explains that a running, unlocked keyring and the package providing `secret-tool` are needed instead of showing an indefinite loading indicator. Recovery retries automatically without restart. macOS shows an unlock message while its Keychain is unavailable.
 
 Linux records pending mutations in owner-only `secrets.properties` before acknowledging them. The journal keeps values and deletion markers through restart. Keyring I/O stays outside the settings lock. Remove the journal only after writing and reading back matching values. Truncated writes and unreadable duplicates must leave it intact. Store the keyring payload as one prefixed Base64 line, because some Secret Service providers keep only the first line of a secret. Unprefixed multi-line items from older builds are still read.
 
@@ -250,7 +266,7 @@ Select the newest readable matching keyring item. Unlock a locked match if it co
 
 ### Isolated Linux credential verification
 
-`scripts/verify_linux_credentials.py` runs production settings code in fresh JVMs against a throwaway Secret Service. It uses fake credentials and temporary profile directories. Requirements are `dbus-run-session`, `dbus-send`, `secret-tool`, `gnome-keyring-daemon`, Python with PyGObject and the project JDK.
+`scripts/verify_linux_credentials.py` runs production settings code in isolated JVMs against a throwaway Secret Service and portal. It uses fake credentials and temporary profile directories. Requirements are `dbus-run-session`, `dbus-send`, `dbus-monitor`, `stdbuf`, `secret-tool`, `gnome-keyring-daemon`, Python with PyGObject and the project JDK.
 
 Create `/tmp/credential-probe.init.gradle` to export the test runtime classpath:
 
@@ -273,13 +289,17 @@ Set `GRADLE` to the Gradle command, such as `./gradlew`, then run:
 python3 scripts/verify_linux_credentials.py --classpath-file /tmp/credential-probe.classpath --java "$JAVA_HOME/bin/java"
 ```
 
-A successful run prints `PASS isolated Secret Service`. KDE Wallet, macOS Keychain and Windows DPAPI need checks on their platforms.
+A successful run prints `PASS isolated Secret Service` and `PASS isolated Secret portal`. The Secret Service probe monitors `Session.Close` calls for session cleanup and checks credential recovery in a JVM kept alive across a daemon restart. The portal probe uses libsecret's shared Snap/Flatpak backend selection with a synthetic portal and no host keyring. It checks persistence through the file backend, updates, removal, clear, interrupted saves, stalled portal discovery and JVM restarts. Packaged Flatpak and Native Image remain unverified. KDE Wallet, macOS Keychain and Windows DPAPI need checks on their platforms.
 
 ## Render backend
 
 The hidden desktop Devtools page has a Render backend setting and a Restart app action. Auto keeps the platform defaults, including OpenGL on Linux and Metal on macOS. Launchers and Gradle run tasks leave `SKIKO_RENDER_API` unset unless the user supplies it, so their defaults do not block the preference. Direct3D appears only on Windows, Metal only on macOS, and OpenGL is hidden on Windows ARM64. Software is available on each desktop platform. Skiko maps `SOFTWARE` to `SOFTWARE_COMPAT` on macOS and `SOFTWARE_FAST` elsewhere. In Linux playback measurements, COMPAT costs about three times the CPU per frame because it copies each frame through Java2D.
 
 The preference takes effect on restart, before AWT and Skiko initialize. An explicit `SKIKO_RENDER_API` or `-Dskiko.renderApi` takes priority. Skiko uses its own fallback when a selected renderer cannot initialize. With logging enabled, the first painted window logs the requested and actual APIs as `Skiko render API: requested=... actual=...`. Include that line when reporting backend comparisons.
+
+Skiko's GPU resource-cache budget defaults to 64 MiB per context (`skiko.gpu.resourceCacheLimit=64m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
+
+Native Wayland uses Nucleus's separate cache policy. The pinned `3.0.0-dev-202611222143` hardcodes `GPU_RESOURCE_CACHE_LIMIT_BYTES` to 256 MiB per context in `GpuResourceCache.kt`; context creation, resize purges and idle purges restore that value independently of Skiko's property. Nucleus has no persistent budget setting. Its public borrowed-context API exposes Skia's setter, but registering a consumer disables idle purging and resize purges still restore 256 MiB. Upstream must expose a configurable budget and use it for context creation and every purge restoration before Metrolist can apply 64 MiB there.
 
 ## Logs and profiling
 
@@ -292,6 +312,8 @@ The logger buffers writes. Export or normal shutdown flushes them; native termin
 Packaged JVMs write fatal HotSpot reports as `hs_err_pid<PID>.log` in the log directory. A termination outside HotSpot's fatal handler may produce no file.
 
 Desktop playback installs FFmpeg's native log callback. Warnings and errors go to both `app.log` and the playback event log; the file logger flushes these records immediately. FFmpeg runs inside the JVM, so it has no separate process exit code or stderr pipe. Unexpected demuxer errors and video decoder errors include the native return code. Desktop tempo and pitch processing uses float samples and combines both settings into one `atempo` ratio; it skips WSOLA when the ratio is one, as in varispeed. FFmpeg decodes video into Skia bitmap storage. Video teardown joins decoder threads and uses draw locking; keep both, along with padded scaler rows.
+
+Each video decoder reuses three bitmap holders for drawing, the published frame and the next decode. Hardware downloads, seeking, resizing and BGRA fallback conversion share the same serial producer. Drawing copies the mutable planes under the holder lock, and recorded draws retain those images after holder reuse. Animated covers apply their first nonzero viewport size before playback preparation; later size changes wait 320 ms to avoid repeated reallocations during resizing.
 
 Animated covers keep one decoder at a time per artwork slot. Track changes wait for the previous load, decoder and draw to finish before creating the next cover player. Failed loads or ended playback clear the animated frame so static artwork remains visible. Cover cancellation aborts pending downloads and waits for native cleanup off the UI thread.
 

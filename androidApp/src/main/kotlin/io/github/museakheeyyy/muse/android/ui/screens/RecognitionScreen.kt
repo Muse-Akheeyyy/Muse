@@ -132,6 +132,7 @@ import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.recognition.MusicRecognitionService
 import io.github.museakheeyyy.muse.android.recognition.RecognitionWidgetService
 import io.github.museakheeyyy.muse.android.ui.screens.settings.SettingsSubScreen
+import io.github.museakheeyyy.muse.android.utils.startActivitySafely
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.entities.RecognitionHistory
 import io.github.museakheeyyy.muse.shared.db.entities.toSongItem
@@ -271,7 +272,7 @@ fun RecognitionScreen(
                     if (canRequestAgain) {
                         permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     } else {
-                        context.startActivity(
+                        context.startActivitySafely(
                             Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()),
                         )
                     }

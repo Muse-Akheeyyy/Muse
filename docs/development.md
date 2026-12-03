@@ -110,6 +110,8 @@ The `taskbar` command refreshes Windows' four 75 px ICO glyphs under `desktopApp
 
 Android's standard and retained-root navigation hosts scope Playlist, Album, Artist, Browse and About Artist ViewModels, and the built-in history playlist's HistoryViewModel, to their entries. Back keeps their stores and saved UI state for Forward. New navigation discards forward history and clears abandoned stores after outgoing content leaves composition. Root and player ViewModels use the activity scope. Forward history saves each route's source tab across recreation. Discarding a detail entry cancels loading and collectors. Playlist and history edits, artist subscriptions and automatic download preparation run in the application scope; their result callbacks stop when the ViewModel clears. Clearing a playlist entry commits its pending drag reorder. Queued downloads belong to the download manager.
 
+New album routes save the album ID and artwork source. The unused gallery field stays readable for existing saved routes.
+
 The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha05, `NavDisplay` still drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
 
 Desktop uses the same navigator with a separate page host. Neither desktop nor iOS calls `toEntries`. iOS artist, album and browse loaders belong to live back-stack entries, so Back reuses loaded pages; popping an entry cancels its work, and session or content-locale changes replace retained detail state. Desktop reuses a retained album only when its ID and session match; explicit refresh reloads it.
@@ -236,6 +238,8 @@ Verify Android Auto changes on a head unit or the Desktop Head Unit.
 
 ## Account
 
+Tapping the version in the account menu or account popup copies a support summary in English. It includes the app version, OS build, device model, sign-in and integration status, saved crash count and Devtools playback override. It contains no account names or credentials. An unreadable crash store is reported as unavailable.
+
 Android YouTube sign-in keeps trusted HTTPS redirects and popup handoffs inside its login WebView. Untrusted hosts and external schemes such as `intent://` and `market://` are blocked. Verify sign-in with Chrome and YouTube Music installed.
 
 Switch Channel waits for an explicit choice before saving credentials. Multiple discovered channels use the app's channel picker. With zero or one channel, or after a discovery failure, the login browser stays open: choose the channel in YouTube Music, then press **Complete sign-in**. Canceling leaves the stored session unchanged.
@@ -254,7 +258,7 @@ Speed Dial tiles resolve song titles through `SongMetadataState`, so metadata ed
 
 Artist and podcast menus offer Hide from Home. It removes them from Home shelves and Speed Dial suggestions, along with tracks and albums whose primary artist is hidden and episodes of hidden podcasts. Explicit Speed Dial pins stay visible. Search, library and account state are unaffected. Privacy settings list hidden items, and settings backups include them.
 
-Android Home's top app bar links to History, which is also in the account menu.
+Android Home and Library top app bars link to History, so the Android account menu omits it. Desktop layouts hide that action when History is in the sidebar. iOS has no History top bar action and keeps History in the account menu.
 
 History shows the latest eligible play per song. Select all uses displayed rows across pages. Deletion removes only those plays, so an older play of the same song can appear afterward. The search field stays visible while a query is active, including empty, loading and failed results; the no-history state applies only to an empty history without a query.
 
@@ -334,7 +338,11 @@ Android accepts TTF and OTF imports from document providers regardless of their 
 
 ### Lookup
 
-Automatic lookup uses the first usable source in the configured provider order, even when a later source has richer timing. With Prefer word-synced lyrics (off by default), lookup continues until it finds word timing, keeping provider order within each timing type and falling back to line-synced or plain lyrics. User edits and explicit source choices always take priority. Cached automatic results are used offline only while their provider is enabled and cannot outrank an earlier provider. Changing the source order reloads the current song's lyrics.
+Prefer word-synced lyrics is on by default. Automatic lookup searches enabled Lyprio, lrc.red and LRCLIB in that order, then the remaining enabled providers in their configured order. It displays usable lyrics as soon as they arrive, including plain text and line timing, while continuing to search for word timing. The first word-synced result stops all further provider lookups. If none has word timing, lookup keeps the best result, preferring line timing over plain text and provider order for ties.
+
+This primary order also applies to live-lyrics videos. `preferVideoProviders` moves caption and YouTube sources ahead of only the remaining providers, after Lyprio, lrc.red and LRCLIB.
+
+Automatic lrc.red and LRCLIB lookups each make one attempt, without retrying failed requests or broadening their metadata query. Turning off Prefer word-synced lyrics allows lookup to stop at line timing. User edits and explicit source choices always take priority. Cached automatic results are used offline only while their provider is enabled. Changing the source order reloads the current song's lyrics.
 
 Automatic searches wait for Lyprio within its 50-second timeout before trying lower providers. If a completed Lyprio search returns nothing, it retries once with the picker's full provider set within the same budget. Errors and cancellation are not cached as misses. The final selection is cached after the search completes, including refetches. Video-specific sources used for retiming also follow provider priority.
 
@@ -348,7 +356,7 @@ While the shared network state reports no connection, lookup returns saved lyric
 
 **Clear fetched lyrics** in Lyrics > Sources deletes saved provider results so the next play fetches them again. It keeps User lyrics and drafts, protected 13.x lyrics, sources picked for a song, and per-song offsets.
 
-Shared lyrics HTTP reads retry a 503 twice with 500 ms and 1 s backoff, honoring Retry-After within a five-second budget.
+Shared lyrics HTTP reads retry a 503 twice with 500 ms and 1 s backoff, honoring Retry-After within a five-second budget. Automatic lrc.red and LRCLIB lookups use one attempt instead.
 
 Lyprio fetches remove a leading title-and-artist header only when the whole line matches the requested metadata, separated by a spaced hyphen, en dash or em dash in either order, and another nonblank line follows. Matching ignores case and repeated whitespace.
 
@@ -484,7 +492,7 @@ Queue transitions and preloading prefer downloaded or cached audio, matching man
 
 ## Android music widgets
 
-The music player defaults to 4x2 cells with a 250x110 dp fallback and a 2:1 preview. Shorter placements keep metadata beside the four controls when possible and drop the cover first; smaller ones use the controls-only and square variants. A three-column placement can shrink to 180 dp and uses artwork, metadata, Like and Play/Pause with 48 dp touch targets. Wider short placements retain the four controls and the action label. Short rows use icon controls when scaled metadata does not fit; at the default font scale, compact and wide rows switch to controls-only below 56 dp. The compact row layouts use 4 dp top and bottom padding to fit that cutoff. Layout selection uses available dp and font scale, with size-specific RemoteViews on Android 12+ and portrait/landscape layouts before that. Keep existing widget IDs and actions valid.
+The music player defaults to 4x2 cells with a 250x110 dp fallback and a 2:1 preview. Shorter placements keep metadata beside the four controls when possible and drop the cover first; smaller ones use the controls-only and square variants. A three-column placement can shrink to 180 dp and uses artwork, metadata, Like and Play/Pause with 48 dp touch targets. Wider short placements retain the four controls and the action label. Short rows use icon controls when scaled metadata does not fit; at the default font scale, compact and wide rows switch to controls-only below 40 dp and drop the progress bar, then the artist line, when the row is too short for them. Compact rows narrower than 190 dp hide Previous and Next and keep metadata and Play/Pause, with artwork when the width allows it. Layout selection uses available dp and font scale, with size-specific RemoteViews on Android 12+ and portrait/landscape layouts before that. Keep existing widget IDs and actions valid.
 
 Turntable requests a fixed 2x2 placement with 110 dp minimums and draws artwork and controls in a centered square. Recognizer requests 4x1 cells with a 250x40 dp fallback; its card wraps its content so taller hosts do not stretch it, and narrow hosts get the mic-only variant.
 

@@ -164,6 +164,8 @@ import io.github.museakheeyyy.muse.shared.ui.utils.artistArtworkShape
 import io.github.museakheeyyy.muse.shared.ui.utils.artworkBlur
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.forLazyRow
+import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.supportsNativeBlur
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.monthlyAudienceText
@@ -459,9 +461,11 @@ private fun SearchEmptyState(
                             )
                         } else {
                             val recentSearchState = rememberLazyListState()
+                            val recentSearchFling = rememberGalleryFlingBehavior()
                             LazyRow(
                                 state = recentSearchState,
-                                modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState),
+                                flingBehavior = recentSearchFling.forLazyRow(),
+                                modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
                                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                             ) {

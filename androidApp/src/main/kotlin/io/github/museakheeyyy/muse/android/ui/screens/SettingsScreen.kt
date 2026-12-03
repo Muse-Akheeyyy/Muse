@@ -69,6 +69,8 @@ import io.github.museakheeyyy.muse.android.utils.AppIcon
 import io.github.museakheeyyy.muse.android.utils.IconUtils
 import io.github.museakheeyyy.muse.android.utils.QuickFontManager
 import io.github.museakheeyyy.muse.android.utils.SentryManager
+import io.github.museakheeyyy.muse.android.utils.launchSafely
+import io.github.museakheeyyy.muse.android.utils.startActivitySafely
 import io.github.museakheeyyy.muse.android.viewmodels.HomeViewModel
 import io.github.museakheeyyy.muse.android.viewmodels.SearchViewModel
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
@@ -248,7 +250,7 @@ fun SettingsScreen(
                 title = stringResource(Res.string.app_font_choose),
                 description = if (hasCustomFont) SharedPreferences.shared.androidCustomFontName else importCustomFontLabel,
                 onClick = {
-                    fontPicker.launch(arrayOf("*/*"))
+                    fontPicker.launchSafely(context, arrayOf("*/*"))
                 },
             ),
         )
@@ -336,6 +338,7 @@ fun SettingsScreen(
         buildSet {
             add(SettingsPageId.FONTS)
             add(SettingsPageId.PLAYER_STYLE)
+            add(SettingsPageId.PLAYER_BUTTONS)
             add(SettingsPageId.PLAYER_ARTWORK)
             add(SettingsPageId.MINI_PLAYER_STYLE)
             add(SettingsPageId.LYRICS_SOURCES)
@@ -375,7 +378,7 @@ fun SettingsScreen(
             }
         }
         val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
-        if (fallback.resolveActivity(context.packageManager) != null) context.startActivity(fallback)
+        context.startActivitySafely(fallback)
     }
 
     Box(Modifier.fillMaxSize()) {

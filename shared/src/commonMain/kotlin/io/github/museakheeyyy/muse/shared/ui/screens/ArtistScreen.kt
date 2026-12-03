@@ -199,6 +199,7 @@ import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.highResolutionArtworkUrl
 import io.github.museakheeyyy.muse.shared.utils.isPullToRefreshSupported
@@ -1411,8 +1412,8 @@ private fun ArtistSectionContent(
         )
     } else if (isLibrary) {
         val carouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 }
-        // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-        val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(carouselState)
+        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
         HorizontalMultiBrowseCarousel(
             state = carouselState,
             flingBehavior = carouselFling,
@@ -1507,8 +1508,8 @@ private fun ArtistSectionContent(
                 CarouselItemSize
             }
         val carouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 }
-        // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-        val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(carouselState)
+        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
         HorizontalMultiBrowseCarousel(
             state = carouselState,
             flingBehavior = carouselFling,

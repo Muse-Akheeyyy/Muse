@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.window.WindowState
@@ -14,6 +15,7 @@ import io.github.museakheeyyy.muse.desktop.state.app.UiState
 import io.github.museakheeyyy.muse.desktop.state.playback.ListenTogetherState
 import io.github.museakheeyyy.muse.desktop.state.playback.PlayerState
 import io.github.museakheeyyy.muse.desktop.window.DesktopApplicationScope
+import io.github.museakheeyyy.muse.desktop.window.IconResources
 import io.github.museakheeyyy.muse.desktop.window.runOnDesktopUiThread
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.tray_by
@@ -44,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.awt.Desktop
 import java.awt.Frame
 import java.awt.Window
+import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Tray as StockTray
 import dev.nucleusframework.composenativetray.tray.api.Tray as NativeTray
@@ -283,8 +286,17 @@ object ComposeTrayManager {
                 )
             }
         } else {
+            // The Painter overload queries the native theme detector even for this static icon.
+            val iconPath =
+                remember {
+                    if (OsUtil.isWindows) {
+                        IconResources.toTempFile("logo.ico")
+                    } else {
+                        IconResources.toTempFile("logo.png", ".png")
+                    }
+                }
             NativeTray(
-                icon = icon,
+                iconPath = File(iconPath).toURI().toString(),
                 tooltip = tooltip,
                 primaryAction = onTrayAction,
                 menuContent = {

@@ -10,6 +10,8 @@ Apple Music animated covers match versioned tracks against their full catalog ti
 
 Spotify Canvas tries tracks from the requested album first, then other releases that pass the same title, artist and duration checks. This lets an EP or album track use a Canvas available on its single. Each Spotify track ID is queried at most once per lookup.
 
+Desktop tries enabled Spotify Canvas and Apple Music providers in the configured source order and stops at the first result. A miss or provider failure starts the next lookup; cancellation stops the request. This avoids unused fallback requests on a preferred-provider hit, while misses wait for the preferred lookup before trying the fallback. Desktop asks Apple Music for the square result without resolving a separate tall variant. Existing complete Apple cache entries remain reusable; square-only results use separate cache keys so they cannot suppress tall artwork for other callers. Android keeps its existing lookup flow and square/tall resolution.
+
 Artwork lookups reject title, artist or album fields longer than 4,096 characters before normalization. Album suffix parsing is iterative and does not use recursive regular-expression matching.
 
 The portrait full-screen artwork continuation starts before a wide thumbnail's bottom edge. Its preview and detailed blur keep their fades, with no uncovered band between the image and continuation. Zero-width or zero-height viewports skip artwork rendering until both dimensions are positive.
@@ -18,13 +20,13 @@ Android mini-player video crops to its artwork slot. Expanded-player video fits 
 
 Android full-player artwork uses software bitmaps so Compose and image decoding can share pixels. Export code copies hardware images when a software canvas requires it.
 
-Official YouTube artwork hosts keep system DNS results, including VPN mappings; arbitrary artwork hosts still require public addresses. HTTPS certificate checks and response-size limits remain in place.
+Official YouTube artwork hosts keep system DNS results, including VPN mappings; arbitrary artwork hosts still require public addresses. Android and desktop share the network interceptor that requires HTTPS on port 443, rejects URL credentials and limits artwork responses to 12 MiB. HTTPS certificate checks remain in place.
 
 Notification requests decode at 512 px but fetch the canonical source when they use its disk-cache key, so full-player requests do not reuse a smaller encoded cover. Online requests refresh undersized images left under larger cache keys by earlier notification loads; offline requests and failed online refreshes retain their cached fallback. Refreshes replace the saved disk bytes only after the new response decodes, so an invalid HTTP 200 response cannot destroy a valid offline cover. Successful image decodes record their source in memory and disk metadata. A source that remains small then reuses its verified cache across loads and restarts instead of refreshing again.
 
 Dimension-based recovery requires positive image dimensions. Prefetch requests keep cached bytes without attempting that recovery. Cache lookups preserve explicit precision and bitmap limits, including iOS now-playing artwork at 600 px.
 
-Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
+Android, desktop and iOS use the same artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
 
 When skipping in the expanded player, keep the displayed track and decoded cover until the next cover or mini-player preview is ready. First open shows metadata immediately. Failed or missing covers advance to the new track without keeping old metadata. Keep the background fades and crossfade the title and artist together. Android's pause control follows playback intent between tracks, including a pause requested during loading.
 
@@ -108,6 +110,12 @@ Lyrics and player lyric captions disable standard font ligatures so letters such
 Scrolling Add buttons keep trailing padding outside the animated label so expansion and collapse keep an inset. Their width, label fade and scroll-driven slide animate.
 
 Expressive and Braccato active lines request wall-clock frames only while playing. Their positions are snapshot state, so a paused line still redraws after a seek. Animation visibility is separate from playback ownership. Pausing or hiding a view must not alter the queue or playback clock. Test line changes, word timing, scrolling, selection and returning from a covered player with the affected style.
+
+Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On desktop, it also delays each animation frame to the 16 ms grid that the smooth lyrics position uses. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
+
+Progressive lyrics blur creates its boundary animations only while blur is supported, enabled and visible, outside manual scrolling and selection. Its 350 ms transitions use `withLyricsMotion`, and the platform modifiers read the boundaries during layer updates instead of composition.
+
+Romanized word wipes reuse padded glyph masks and cache their gradient by colors and band width. Moving the band translates the mask overlay; it does not rebuild the gradient. Masks are rasterized on first use and retained with the line layout. Main-text wipes keep their existing joining-script rendering.
 
 Player lyric captions have a separate alignment setting, centered by default. They reserve two line heights and center shorter text vertically. Keep the text crossfade without a size transform and measure the full content height so incoming lines, translations and romanization remain visible.
 

@@ -9,8 +9,10 @@ import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.browseParams
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.continuationToken
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.pageTitle
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseItem
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.primarySectionList
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.processShelfToSections
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.runText
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.secondarySectionList
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.sectionListRenderer
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.shelfNavigationEndpoint
 import io.github.museakheeyyy.muse.shared.model.BrowseItem
@@ -171,34 +173,8 @@ internal class YouTubeBrowseOperations(
                         onAuthenticationRejected = onAuthenticationRejected,
                     )
 
-                val contents = response.contents
-                val primarySectionList =
-                    contents
-                        ?.singleColumnBrowseResultsRenderer
-                        ?.let { it["tabs"]?.jsonArray?.getOrNull(0)?.jsonObject }
-                        ?.get("tabRenderer")
-                        ?.jsonObject
-                        ?.get("content")
-                        ?.jsonObject
-                        ?.get("sectionListRenderer")
-                        ?.jsonObject
-                        ?: contents
-                            ?.twoColumnBrowseResultsRenderer
-                            ?.let { it["tabs"]?.jsonArray?.getOrNull(0)?.jsonObject }
-                            ?.get("tabRenderer")
-                            ?.jsonObject
-                            ?.get("content")
-                            ?.jsonObject
-                            ?.get("sectionListRenderer")
-                            ?.jsonObject
-                        ?: contents?.sectionListRenderer
-                val secondarySectionList =
-                    contents
-                        ?.twoColumnBrowseResultsRenderer
-                        ?.get("secondaryContents")
-                        ?.jsonObject
-                        ?.get("sectionListRenderer")
-                        ?.jsonObject
+                val primarySectionList = response.primarySectionList()
+                val secondarySectionList = response.secondarySectionList()
                 val sections =
                     processBrowseSections(
                         listOfNotNull(primarySectionList, secondarySectionList)

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +68,7 @@ import io.github.museakheeyyy.muse.shared.ui.localizedYouTubeRequestError
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaContextMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.contextMenuAnchor
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
+import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.Screen
 import io.github.museakheeyyy.muse.shared.ui.screens.HomeContent
 import io.github.museakheeyyy.muse.shared.ui.screens.homeContentText
@@ -160,14 +162,18 @@ fun HomeScreen() {
                 if (uiState.chips.isNotEmpty()) {
                     item(key = "chips") {
                         val scrollState = rememberScrollState()
-                        DesktopHorizontalScrollControls(scrollState) {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = uiState.selectedChip,
-                                onSelectionChange = HomeState::toggleChip,
-                                label = { it.title },
-                                scrollState = scrollState,
-                            )
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                            Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                                DesktopHorizontalScrollControls(scrollState) {
+                                    ChipShelf(
+                                        options = uiState.chips,
+                                        selectedOption = uiState.selectedChip,
+                                        onSelectionChange = HomeState::toggleChip,
+                                        label = { it.title },
+                                        scrollState = scrollState,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

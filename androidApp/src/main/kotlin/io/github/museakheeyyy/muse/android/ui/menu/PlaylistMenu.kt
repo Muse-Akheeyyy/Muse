@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
+import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.localizedBuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaDownloadState
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuSheetContent
@@ -23,6 +24,7 @@ fun PlaylistMenu(
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
     onRename: (() -> Unit)? = null,
+    additionalActions: List<PlayerMenuAction> = emptyList(),
     onDelete: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
@@ -55,6 +57,7 @@ fun PlaylistMenu(
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = onExport,
             onRename = onRename,
+            additionalActions = additionalActions,
             onDelete = onDelete,
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !download.isConfirming() }) {

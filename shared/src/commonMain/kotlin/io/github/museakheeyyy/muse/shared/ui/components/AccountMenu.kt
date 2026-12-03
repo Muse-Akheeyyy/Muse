@@ -70,6 +70,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.account_login_with_token
 import io.github.museakheeyyy.muse.shared.generated.resources.account_login_with_token_hint
 import io.github.museakheeyyy.muse.shared.generated.resources.account_logout_confirm
+import io.github.museakheeyyy.muse.shared.generated.resources.account_logout_message
 import io.github.museakheeyyy.muse.shared.generated.resources.account_menu_license
 import io.github.museakheeyyy.muse.shared.generated.resources.account_menu_title
 import io.github.museakheeyyy.muse.shared.generated.resources.account_sign_in
@@ -87,6 +88,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsNavigationRow
+import io.github.museakheeyyy.muse.shared.ui.utils.rememberCopyAppDiagnostics
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
@@ -238,6 +240,7 @@ internal fun AccountMenuContent(
     var showLogoutDialog by remember { mutableStateOf(false) }
     val showHistory = onNavigateToHistory != null
     val statisticsVisible = showStatistics && onNavigateToStatistics != null
+    val copyDiagnostics = rememberCopyAppDiagnostics(isSignedIn = isSignedIn)
 
     Column(
         modifier = Modifier.verticalScrollWithDrag(rememberScrollState()).then(modifier),
@@ -368,6 +371,7 @@ internal fun AccountMenuContent(
         ) {
             Text(
                 stringResource(Res.string.account_menu_title, BuildConfig.APP_VERSION),
+                modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = copyDiagnostics).padding(12.dp),
                 style = MaterialTheme.typography.labelLarge,
                 color = colorScheme.primary,
                 textAlign = TextAlign.Center,
@@ -384,8 +388,8 @@ internal fun AccountMenuContent(
     PopupVisibility(visible = showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text(stringResource(Res.string.action_logout)) },
-            text = { Text(stringResource(Res.string.account_logout_confirm)) },
+            title = { Text(stringResource(Res.string.account_logout_confirm)) },
+            text = { Text(stringResource(Res.string.account_logout_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {

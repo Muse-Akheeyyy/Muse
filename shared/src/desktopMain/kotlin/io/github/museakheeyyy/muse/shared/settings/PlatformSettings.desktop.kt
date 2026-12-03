@@ -888,7 +888,7 @@ internal class LinuxSecretServiceStore(
         lastLookupChars = output.length
         val text =
             when {
-                exit == 0 && output.isNotBlank() -> {
+                exit == 0 -> {
                     output
                 }
 

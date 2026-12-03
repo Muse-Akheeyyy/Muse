@@ -4,6 +4,7 @@ import com.metrolist.innertubex.models.response.BrowseResponse
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.browseId
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.descriptionRunsToTextWithUrls
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseItem
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.tabSectionList
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import kotlinx.serialization.json.JsonArray
@@ -62,13 +63,7 @@ internal object YouTubeAlbumParser {
         val header =
             response.contents
                 ?.twoColumnBrowseResultsRenderer
-                ?.let { it["tabs"]?.jsonArray?.getOrNull(0)?.jsonObject }
-                ?.get("tabRenderer")
-                ?.jsonObject
-                ?.get("content")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
+                ?.tabSectionList()
                 ?.get("contents")
                 ?.jsonArray
                 ?.getOrNull(0)

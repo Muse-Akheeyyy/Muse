@@ -6,7 +6,6 @@ import io.github.museakheeyyy.muse.android.data.PlayHistoryRepository
 import io.github.museakheeyyy.muse.android.playback.AndroidPlayerPlatformServices
 import io.github.museakheeyyy.muse.android.playback.PlayerConnection
 import io.github.museakheeyyy.muse.android.viewmodels.AboutArtistViewModel
-import io.github.museakheeyyy.muse.android.viewmodels.AccountViewModel
 import io.github.museakheeyyy.muse.android.viewmodels.AlbumViewModel
 import io.github.museakheeyyy.muse.android.viewmodels.ArtistViewModel
 import io.github.museakheeyyy.muse.android.viewmodels.BrowseViewModel
@@ -64,7 +63,6 @@ val viewModelsModule =
             )
         }
 
-        viewModelOf(::AccountViewModel)
         viewModel { HistoryViewModel(get<PlayHistoryRepository>(), get<CoroutineScope>()) }
         viewModelOf(::LibraryViewModel)
         viewModel {
