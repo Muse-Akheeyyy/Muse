@@ -341,7 +341,6 @@ import io.github.museakheeyyy.muse.shared.ui.menu.settingsPage
 import io.github.museakheeyyy.muse.shared.ui.mobile.rememberSongsPlaylistAdder
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveFormFactor
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveHeightBreakpoint
-import io.github.museakheeyyy.muse.shared.ui.navigation.AlbumSeed
 import io.github.museakheeyyy.muse.shared.ui.navigation.DesktopContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalAlbumArtworkSource
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalContentObscured
@@ -2676,12 +2675,11 @@ fun getEntryProvider(
                 ArtistScreenHost(
                     artistId = artist.id,
                     onBackClick = { navigator.goBack() },
-                    onNavigateToAlbum = { albumId, albums, token ->
+                    onNavigateToAlbum = { albumId, token ->
                         navigator.navigateFrom(
                             artist,
                             Screen.Album(
                                 id = albumId,
-                                gallery = albums.map { AlbumSeed(it.id, it.title, it.thumbnail) },
                                 artworkSource = token,
                             ),
                         )
