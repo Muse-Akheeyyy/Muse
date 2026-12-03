@@ -27,6 +27,7 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
+import io.github.museakheeyyy.muse.shared.model.YouTubeRequestError
 import io.github.museakheeyyy.muse.shared.model.canonicalHomeItemId
 import io.github.museakheeyyy.muse.shared.model.heardInShortsItemIds
 import io.github.museakheeyyy.muse.shared.model.isDesktopHomeDiscoverySection
@@ -47,7 +48,7 @@ object HomeState {
         private set
     var isHomeLoading by mutableStateOf(false)
     var isLoadingMore by mutableStateOf(false)
-    var homeError by mutableStateOf<String?>(null)
+    var homeError by mutableStateOf<YouTubeRequestError?>(null)
     var homePageData by mutableStateOf(HomePageData())
     var selectedChip by mutableStateOf<Chip?>(null)
 

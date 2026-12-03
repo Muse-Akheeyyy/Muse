@@ -2783,6 +2783,8 @@
     <string name="library_sort_updated">Updated</string>
     <!-- Translators: Empty-state message for empty in the Library. -->
     <string name="library_empty">Your library is empty</string>
+    <!-- Translators: Empty-state message on the Library Albums page when the Liked filter has no albums. "Library" is the filter chip name. -->
+    <string name="library_albums_liked_empty">No liked albums. Select Library to see albums from your library songs.</string>
     <!-- Translators: Label for new playlist in the Library. -->
     <string name="new_playlist">New playlist</string>
     <!-- Translators: Field or option label for new in the Home and browse screens. -->
@@ -5367,6 +5369,8 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
+    <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
+    <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
     <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Muse before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>

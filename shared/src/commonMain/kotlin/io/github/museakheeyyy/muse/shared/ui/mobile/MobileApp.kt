@@ -142,6 +142,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.error_unknown
 import io.github.museakheeyyy.muse.shared.generated.resources.export_logs
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_library
 import io.github.museakheeyyy.muse.shared.generated.resources.home
+import io.github.museakheeyyy.muse.shared.generated.resources.home_load_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_description
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_title
 import io.github.museakheeyyy.muse.shared.generated.resources.library
@@ -221,6 +222,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.rememberBottomSheetState
 import io.github.museakheeyyy.muse.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.listentogether.ListenTogetherGlobalEvents
+import io.github.museakheeyyy.muse.shared.ui.localizedYouTubeRequestError
 import io.github.museakheeyyy.muse.shared.ui.menu.ContentUndoHintsSnackbar
 import io.github.museakheeyyy.muse.shared.ui.menu.HiddenHomeItemsSnackbar
 import io.github.museakheeyyy.muse.shared.ui.menu.settingsPage
@@ -1127,7 +1129,12 @@ fun MobileApp(
                                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                                             ) {
-                                                                Text(text.homeUnavailable)
+                                                                Text(
+                                                                    homeState.error?.localizedYouTubeRequestError(
+                                                                        Res.string.home_load_failed,
+                                                                    )
+                                                                        ?: text.homeUnavailable,
+                                                                )
                                                                 Button(
                                                                     onClick = { homeViewModel.refresh {} },
                                                                     shapes = ButtonDefaults.shapes(),

@@ -105,6 +105,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.saved
 import io.github.museakheeyyy.muse.shared.generated.resources.search_load_more_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.search_online_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.song_type
+import io.github.museakheeyyy.muse.shared.generated.resources.youtube_request_failed
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
@@ -143,6 +144,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.squareArtworkSlot
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.icons.SongStatusIcons
+import io.github.museakheeyyy.muse.shared.ui.localizedYouTubeRequestError
 import io.github.museakheeyyy.muse.shared.ui.menu.onSecondaryClick
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
@@ -1077,7 +1079,12 @@ private fun SearchResultsList(
         if (uiState.searchFailed) {
             item(key = "search_failed") {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(Res.string.search_online_failed))
+                    val searchError =
+                        if (selectedFilter == null) uiState.searchSummary?.onlineSearchError else uiState.filteredResults?.onlineSearchError
+                    Text(
+                        searchError?.localizedYouTubeRequestError(Res.string.search_online_failed)
+                            ?: stringResource(Res.string.youtube_request_failed),
+                    )
                     TextButton(onClick = { onFilterSelected(selectedFilter) }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.retry))
                     }
