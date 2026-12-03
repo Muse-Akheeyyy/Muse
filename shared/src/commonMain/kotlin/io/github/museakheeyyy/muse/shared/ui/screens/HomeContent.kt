@@ -118,6 +118,7 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.viewmodels.HomePaginationTrigger
@@ -755,8 +756,8 @@ private fun HomeCarouselShelf(
     val imageSize = CarouselItemSize
     val state = rememberCarouselState { shelf.items.size }
     DesktopHorizontalScrollControls(state) {
-        // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-        val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(state)
+        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(state))
         HorizontalMultiBrowseCarousel(
             state = state,
             flingBehavior = carouselFling,
@@ -1040,12 +1041,13 @@ private fun HomeGallery(
     }
     if (isDesktop) {
         val state = rememberLazyListState()
+        val flingBehavior = rememberGalleryFlingBehavior()
         DesktopHorizontalScrollControls(state) {
             LazyRow(
                 state = state,
                 horizontalArrangement = Arrangement.spacedBy(pageSpacing),
                 contentPadding = contentPadding,
-                modifier = galleryModifier.carouselScroll(state),
+                modifier = galleryModifier.carouselScroll(state, flingBehavior),
             ) {
                 items(pageCount, key = { page -> shelf.items[page * rows].homeKey(shelf.key, page * rows) }) { page ->
                     pageContent(page)
@@ -1055,7 +1057,8 @@ private fun HomeGallery(
         return
     }
     val state = rememberPagerState { pageCount }
-    val flingBehavior = PagerDefaults.flingBehavior(state, pagerSnapDistance = PagerSnapDistance.atMost(pageCount))
+    val flingBehavior =
+        rememberGalleryFlingBehavior(PagerDefaults.flingBehavior(state, pagerSnapDistance = PagerSnapDistance.atMost(pageCount)))
     HorizontalPager(
         state = state,
         pageSize = PageSize.Fixed(itemWidth),

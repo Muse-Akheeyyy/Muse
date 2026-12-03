@@ -158,6 +158,8 @@ import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.forLazyRow
+import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
@@ -932,14 +934,16 @@ private fun StatisticsCarousel(
                     MaterialTheme.typography.bodySmall.lineHeight
                         .toDp()
                 }
+            val carouselFling = rememberGalleryFlingBehavior()
             LazyRow(
                 state = carouselState,
+                flingBehavior = carouselFling.forLazyRow(),
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .height(size + 6.dp + titleHeight + subtitleHeight)
                         .semantics { role = Role.Carousel }
-                        .carouselScroll(carouselState),
+                        .carouselScroll(carouselState, carouselFling),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
             ) {
