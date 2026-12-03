@@ -10,7 +10,7 @@ appimageTools.wrapType2 {
   inherit pname version src;
   # alsa-plugins would hide the host's /etc/alsa and its PipeWire configuration in the FHS sandbox.
   extraPkgs = pkgs: with pkgs; [
-    gtk3 webkitgtk_4_1 libsecret dbus glib-networking
+    gtk3 webkitgtk_4_1 libsecret dbus glib-networking pipewire
   ];
   profile = ''
     export GIO_EXTRA_MODULES="${glib-networking}/lib/gio/modules''${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
