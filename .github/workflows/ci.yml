@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 permissions:
@@ -75,7 +76,7 @@ jobs:
   desktop:
     name: Desktop
     needs: changes
-    if: needs.changes.outputs.desktop == 'true'
+    if: needs.changes.outputs.desktop == 'true' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'desktop'))
     uses: ./.github/workflows/reusable-desktop-verify.yml
     with:
       compile: ${{ github.event_name != 'push' }}
@@ -91,7 +92,7 @@ jobs:
   ios:
     name: iOS
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: needs.changes.outputs.ios == 'true' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios'))
     uses: ./.github/workflows/reusable-ios-build.yml
     with:
       cache-read-only: ${{ github.event_name == 'pull_request' }}

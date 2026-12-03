@@ -1,6 +1,6 @@
 # Checks and CI
 
-CI runs the commands below for each platform your change affects; do not run them on the local machine. Changes to common code require Android, desktop and iOS verification. iOS compilation and rendering need macOS runners.
+CI runs the commands below for each platform your change affects; do not run them on the local machine. On pull requests, Android runs by default and desktop and iOS verification is opt-in through the `desktop` and `ios` labels. Pushes to `main` run every platform the diff affects. iOS compilation and rendering need macOS runners.
 
 ## Platform checks
 
@@ -25,7 +25,7 @@ Android unit tests include the generated shared Compose catalog on their runtime
 
 Android lint uses `androidApp/lint-baseline.xml`. Translation and resource checks cannot see all shared Compose accessors, so lint disables `MissingTranslation`, `MissingQuantity`, `PluralsCandidate` and `UnusedResources`.
 
-`.editorconfig` changes run Android and desktop ktlint checks. Dispatch `verify-repository-checks.yml` to parse the Flatpak manifest and dry-run its Makefile targets.
+`.editorconfig` changes select Android and desktop ktlint checks. Dispatch `verify-repository-checks.yml` to parse the Flatpak manifest and dry-run its Makefile targets.
 
 `make ios-test` parses all Swift host sources with the iOS Simulator SDK on macOS; it requires Xcode command-line tools.
 
