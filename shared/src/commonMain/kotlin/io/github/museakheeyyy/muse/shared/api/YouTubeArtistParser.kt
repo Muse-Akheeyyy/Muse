@@ -7,6 +7,7 @@ import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.descriptionR
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.pageTitle
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseBrowseResponse
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.runText
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.tabSectionList
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.ArtistPageResult
@@ -39,16 +40,7 @@ internal object YouTubeArtistParser {
         val responsiveHeader =
             response.contents
                 ?.twoColumnBrowseResultsRenderer
-                ?.get("tabs")
-                ?.jsonArray
-                ?.getOrNull(0)
-                ?.jsonObject
-                ?.get("tabRenderer")
-                ?.jsonObject
-                ?.get("content")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
+                ?.tabSectionList()
                 ?.get("contents")
                 ?.jsonArray
                 ?.firstNotNullOfOrNull { section ->
@@ -226,16 +218,7 @@ internal object YouTubeArtistParser {
         val viewCount =
             response.contents
                 ?.singleColumnBrowseResultsRenderer
-                ?.get("tabs")
-                ?.jsonArray
-                ?.getOrNull(0)
-                ?.jsonObject
-                ?.get("tabRenderer")
-                ?.jsonObject
-                ?.get("content")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
+                ?.tabSectionList()
                 ?.get("contents")
                 ?.jsonArray
                 ?.firstNotNullOfOrNull { element ->

@@ -31,6 +31,7 @@ import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseUploade
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.playlistSuggestionReloadToken
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.primitiveText
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.runText
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.secondarySectionList
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.sectionListRenderer
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.textContent
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.uploadShelfObjects
@@ -1629,12 +1630,8 @@ class YouTubeRepository(
             val albumItem = albumHeader.item
 
             val secondaryContents =
-                response.contents
-                    ?.twoColumnBrowseResultsRenderer
-                    ?.get("secondaryContents")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
+                response
+                    .secondarySectionList()
                     ?.get("contents")
                     ?.jsonArray ?: JsonArray(emptyList())
 
@@ -1734,12 +1731,8 @@ class YouTubeRepository(
                     ).bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
 
             val secondaryContents =
-                response.contents
-                    ?.twoColumnBrowseResultsRenderer
-                    ?.get("secondaryContents")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
+                response
+                    .secondarySectionList()
                     ?.get("contents")
                     ?.jsonArray ?: JsonArray(emptyList())
 
