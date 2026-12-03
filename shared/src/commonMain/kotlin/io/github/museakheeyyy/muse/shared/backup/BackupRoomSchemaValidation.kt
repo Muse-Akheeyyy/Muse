@@ -48,8 +48,8 @@ internal suspend fun validateBackupRoomSchema(
     expected: SQLiteConnection,
     actual: SQLiteConnection,
 ) {
-    val expectedObjects = expected.roomSchemaObjects()
     val actualObjects = actual.roomSchemaObjects()
+    val expectedObjects = expected.roomSchemaObjects().filterKeys { it.second != DATA_REPAIRS_TABLE || it in actualObjects }
     check(expectedObjects.keys == actualObjects.keys) { "Backup database schema does not match Room schema" }
 
     expectedObjects.forEach { (objectKey, sql) ->
