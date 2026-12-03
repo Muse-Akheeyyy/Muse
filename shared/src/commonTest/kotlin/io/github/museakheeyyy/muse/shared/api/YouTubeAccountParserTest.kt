@@ -1,9 +1,9 @@
 package io.github.museakheeyyy.muse.shared.api
 
 import com.metrolist.innertubex.InnerTube
+import com.russhwolf.settings.MapSettings
 import io.github.museakheeyyy.muse.shared.model.SearchFilter
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
