@@ -2587,9 +2587,10 @@ class YouTubeRepository(
         videoId: String,
         allowDuplicate: Boolean = true,
         notifyChange: Boolean = true,
+        session: PlaybackTrackingSession = playbackTrackingSession(),
     ): Result<Unit> =
         try {
-            playlistEdits.addToPlaylist(playlistId, videoId, allowDuplicate).also {
+            playlistEdits.addToPlaylist(playlistId, videoId, allowDuplicate, session.snapshot).also {
                 if (it.isFailure && it.exceptionOrNull() !is PlaylistSongAlreadyPresentException) {
                     playlistMembership.invalidate(innerTube.sessionSnapshot(), playlistId)
                 }

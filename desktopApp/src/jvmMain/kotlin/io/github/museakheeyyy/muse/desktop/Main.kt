@@ -201,6 +201,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.technical_informat
 import io.github.museakheeyyy.muse.shared.generated.resources.window_title_now_playing
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_session_expired_message
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_session_expired_title
+import io.github.museakheeyyy.muse.shared.playlist.PendingPlaylistAdds
 import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleSessions
 import io.github.museakheeyyy.muse.shared.settings.AppLayout
 import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
@@ -1126,6 +1127,7 @@ private fun runDesktopApp(args: Array<String>) {
             runBlocking { SongLikeState.recoverDatabaseLikes(database) }
             DesktopAutomaticBackupScheduler.start(applicationScope)
             SongMetadataState.bind(database, applicationScope)
+            PendingPlaylistAdds.bind(database, applicationScope)
             applicationScope.launch(Dispatchers.IO) {
                 runCatching { HistoryRepository.clearQueuedScrobbles() }
                     .onFailure { AppLogger.warning("Main", "Failed to clear legacy queued scrobbles", it) }

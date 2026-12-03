@@ -72,6 +72,7 @@ import io.github.museakheeyyy.muse.shared.discord.DiscordTokenStore
 import io.github.museakheeyyy.muse.shared.discord.observeDiscordInitialization
 import io.github.museakheeyyy.muse.shared.equalizer.EqualizerProfiles
 import io.github.museakheeyyy.muse.shared.listentogether.network.isAllowedListenTogetherServerUrl
+import io.github.museakheeyyy.muse.shared.playlist.PendingPlaylistAdds
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.ResumeOnOpenMode
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -468,6 +469,7 @@ class App :
         }
         observeWidgetThemeChanges()
         SongMetadataState.bind(get<MusicDatabase>(), get<CoroutineScope>())
+        PendingPlaylistAdds.bind(get<MusicDatabase>(), get<CoroutineScope>())
         get<SongDownloadManager>().observeTrackedPlaylists(get<CoroutineScope>())
         get<CoroutineScope>().launch {
             PlaybackNetworkStateStore.state
