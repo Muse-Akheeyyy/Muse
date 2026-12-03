@@ -1,5 +1,6 @@
 package io.github.museakheeyyy.muse.desktop.backup
 
+import androidx.compose.runtime.snapshotFlow
 import io.github.museakheeyyy.muse.desktop.utils.AppLogger
 import io.github.museakheeyyy.muse.shared.backup.AutoBackupFrequency
 import io.github.museakheeyyy.muse.shared.backup.defaultBackupFilename
@@ -11,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -39,10 +41,7 @@ object DesktopAutomaticBackupScheduler {
             activeScope.launch {
                 previousJob?.join()
                 while (true) {
-                    if (settings.credentialsPending) {
-                        delay(CREDENTIAL_RECOVERY_POLL_MILLIS)
-                        continue
-                    }
+                    snapshotFlow { settings.credentialsPending }.first { !it }
                     if (pruningPending) {
                         val directory = File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
                         val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory) } }
@@ -114,7 +113,6 @@ object DesktopAutomaticBackupScheduler {
         }
 
     private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
-    private const val CREDENTIAL_RECOVERY_POLL_MILLIS = 1_000L
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L
     private const val MAX_RETAINED_BACKUPS = 10
 }
