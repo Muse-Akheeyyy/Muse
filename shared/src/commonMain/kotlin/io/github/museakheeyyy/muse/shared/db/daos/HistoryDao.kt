@@ -12,6 +12,7 @@ import io.github.museakheeyyy.muse.shared.db.HistoryArtistCredit
 import io.github.museakheeyyy.muse.shared.db.HistoryBucket
 import io.github.museakheeyyy.muse.shared.db.HistoryCatalogNames
 import io.github.museakheeyyy.muse.shared.db.HistoryOrderRow
+import io.github.museakheeyyy.muse.shared.db.HistoryPlay
 import io.github.museakheeyyy.muse.shared.db.HistorySnapshotCredit
 import io.github.museakheeyyy.muse.shared.db.HistorySongCount
 import io.github.museakheeyyy.muse.shared.db.HistoryStatGroup
@@ -54,6 +55,9 @@ interface HistoryDao {
 
     @RawQuery
     suspend fun historyStatBuckets(query: RoomRawQuery): List<HistoryBucket>
+
+    @RawQuery
+    suspend fun historyPlays(query: RoomRawQuery): List<HistoryPlay>
 
     @Query(
         "SELECT m.songId, a.id, a.name, a.thumbnailUrl FROM song_artist_map m JOIN artist a ON a.id = m.artistId WHERE m.songId IN (:songIds) ORDER BY m.songId, m.position",
