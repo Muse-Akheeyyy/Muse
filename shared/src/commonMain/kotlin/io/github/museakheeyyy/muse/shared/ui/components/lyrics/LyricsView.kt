@@ -129,9 +129,9 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.zoomedLyricsTextSize
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.expressiveEntrance
-import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.LocalLyricsAnimationVisible
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.LyricsAnimationStyle
+import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.withLyricsMotion
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
@@ -146,7 +146,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -210,7 +209,7 @@ internal suspend fun animateLyricsItemAppearance(
     manualScrolling: Flow<Boolean>,
 ) {
     manualScrolling.collectLatest { manual ->
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             if (manual) {
                 alpha.animateTo(1f, tween(250))
             } else if (alpha.value < 1f) {
@@ -1019,7 +1018,7 @@ fun LyricsView(
                                         (latestViewportHeightPx * 0.35f)
                                 lazyListState.scrollBy(centerOffset.toFloat() - leadPx)
                                 scrollShifter.suppress(LYRICS_FORCED_SCROLL_MS.toLong())
-                                withContext(FixedMotionDurationScale) {
+                                withLyricsMotion {
                                     lazyListState.animateScrollBy(
                                         leadPx,
                                         tween(LYRICS_FORCED_SCROLL_MS, easing = LyPlusScrollEasing),

@@ -69,7 +69,6 @@ import io.github.museakheeyyy.muse.shared.api.lyrics.LyricsUtils
 import io.github.museakheeyyy.muse.shared.model.LyricsEntry
 import io.github.museakheeyyy.muse.shared.model.WordTimestamp
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.LyricsAnimationStyle
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.WordLevelLyrics
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.isJoiningScript
@@ -78,8 +77,8 @@ import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.isSameLyric
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.measureSyllableRomanizationWidth
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.rememberFormattedMainText
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.romanizedSyllableText
+import io.github.museakheeyyy.muse.shared.ui.components.lyrics.words.withLyricsMotion
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -197,7 +196,7 @@ private fun LyricsBgReveal(
         val inAlphaMs = (baseDuration.toFloat() * 0.95f).roundToInt().coerceIn(300, 450)
         val outMs = (baseDuration.toFloat() * 0.8f).roundToInt().coerceIn(260, 360)
 
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             if (visible) {
                 val scaleEasing = Easing { f -> spring.value(f * spring.totalMs) }
                 launch {
@@ -715,7 +714,7 @@ internal class LineLookState(
         val clock = Animatable(0f)
         segment = Segment(current(), target, alphaMs, scaleMs, clock)
         val total = max(max(alphaMs, scaleMs), LINE_VISIBILITY_MS)
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             clock.animateTo(total.toFloat(), tween(total, easing = LinearEasing))
         }
     }
