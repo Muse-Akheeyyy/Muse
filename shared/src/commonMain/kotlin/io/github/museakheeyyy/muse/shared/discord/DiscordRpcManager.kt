@@ -194,7 +194,7 @@ object DiscordRpcManager {
                     active =
                         combine(
                             presenceActive,
-                            snapshotFlow { discordSettingsVisible },
+                            discordSettingsVisible,
                             foreground,
                         ) { active, settingsVisible, foreground ->
                             active || (settingsVisible && foreground)

@@ -1,6 +1,7 @@
 package io.github.museakheeyyy.muse.desktop.backup
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.room3.Room
 import io.github.museakheeyyy.muse.desktop.history.HistoryRepository
 import io.github.museakheeyyy.muse.desktop.utils.desktopRestartCommand
 import io.github.museakheeyyy.muse.desktop.utils.prepareDesktopRelaunch
@@ -18,9 +19,12 @@ import io.github.museakheeyyy.muse.shared.backup.requireBackupSize
 import io.github.museakheeyyy.muse.shared.backup.requireSupportedBackupDatabaseVersion
 import io.github.museakheeyyy.muse.shared.backup.requireSupportedFormat
 import io.github.museakheeyyy.muse.shared.backup.shouldConvertRestoredDatabase
+import io.github.museakheeyyy.muse.shared.backup.validateAndMigrateBackupDatabase
+import io.github.museakheeyyy.muse.shared.backup.validateBackupDatabaseTriggers
 import io.github.museakheeyyy.muse.shared.backup.withLegacyArtistNameAliases
 import io.github.museakheeyyy.muse.shared.db.DATABASE_VERSION
 import io.github.museakheeyyy.muse.shared.db.JdbcSQLiteDriver
+import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.entities.toSongItem
 import io.github.museakheeyyy.muse.shared.db.getDatabaseBuilder
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
@@ -204,6 +208,7 @@ object DesktopBackupRestoreManager {
                     requireBackupSize(staged.length(), BackupArchiveLimits.DATABASE_BYTES)
                 }
                 val version = validateDatabase(staged)
+                JdbcSQLiteDriver().open(staged.absolutePath).use(::validateBackupDatabaseTriggers)
                 manifest?.databaseVersion?.let { declared ->
                     check(declared == version) { "Backup database version does not match its manifest" }
                 }
@@ -216,6 +221,7 @@ object DesktopBackupRestoreManager {
                         currentIdentityHash = databaseIdentityHash(databaseFile),
                     )
                 if (requiresConversion) convertLegacyDatabase(staged)
+                validateRestoredDatabase(staged)
                 DriverManager.getConnection("jdbc:sqlite:${staged.absolutePath}").use { connection ->
                     connection.createStatement().use {
                         it.execute("INSERT OR REPLACE INTO history_import_policy (id, enabled) VALUES (1, 0)")
@@ -439,6 +445,21 @@ object DesktopBackupRestoreManager {
             connection.createStatement().use { it.execute("VACUUM main INTO '${destinationPath.path.sqliteLiteral()}'") }
         }
         validateDatabase(destinationPath)
+    }
+
+    private fun validateRestoredDatabase(file: File) {
+        val reference = File.createTempFile("restore-schema-", ".db", restoreDir)
+        try {
+            runBlocking {
+                validateAndMigrateBackupDatabase(file.absolutePath, reference.absolutePath, JdbcSQLiteDriver()) { path ->
+                    Room.databaseBuilder<MusicDatabase>(name = path)
+                }
+            }
+        } finally {
+            reference.delete()
+            File("${reference.path}-wal").delete()
+            File("${reference.path}-shm").delete()
+        }
     }
 
     private fun validateDatabase(file: File): Int {

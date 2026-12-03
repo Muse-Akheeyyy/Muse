@@ -1007,7 +1007,7 @@ fun M3ExpressiveSearchBar(
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
     )
 
-    val shortcutBadgeText = if (OsUtil.isMac) "⌘K" else "Ctrl+K"
+    val shortcutBadgeText = if (OsUtil.isMac) "ΓîÿK" else "Ctrl+K"
 
     val searchMusicDesc = stringResource(Res.string.search_music)
 
@@ -1430,7 +1430,7 @@ fun ExpressiveDownloadIndicatorPill(
                                     Text(
                                         songTitle,
                                         style = MaterialTheme.typography.bodySmall,
-                                        maxLines = 1,
+                                        maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                                         overflow = TextOverflow.Ellipsis,
                                         color = colorScheme.onSurface,
                                         modifier = Modifier.weight(1f),

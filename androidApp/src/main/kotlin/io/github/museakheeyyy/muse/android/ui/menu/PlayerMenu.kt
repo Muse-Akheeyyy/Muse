@@ -108,6 +108,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuPrimaryActions
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.SleepTimerDialog
 import io.github.museakheeyyy.muse.shared.ui.components.TempoPitchControls
+import io.github.museakheeyyy.muse.shared.ui.components.isDislikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.equalizer.EqualizerDialog
 import io.github.museakheeyyy.muse.shared.ui.equalizer.MetroEqSheet
@@ -248,7 +249,7 @@ fun PlayerMenu(
     var showVideoResolution by remember { mutableStateOf(false) }
     var downloadRefreshKey by remember { mutableIntStateOf(0) }
     var isDownloaded by remember(currentSong?.id) { mutableStateOf(false) }
-    val isDisliked = currentSong?.id?.let { SongLikeState.isDisliked(it) } ?: false
+    val isDisliked = currentSong?.id?.let { SongLikeState.isDislikedAsState(it) } ?: false
 
     LaunchedEffect(currentSong?.id, downloadRefreshKey) {
         val songId = currentSong?.id

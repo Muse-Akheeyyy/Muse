@@ -117,6 +117,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.user
 import io.github.museakheeyyy.muse.shared.model.RepeatMode
 import io.github.museakheeyyy.muse.shared.settings.NavigationId
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.state.SongLikeState
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.Navigator
 import io.github.museakheeyyy.muse.shared.ui.navigation.Screen
@@ -162,7 +164,7 @@ fun FrameWindowScope.DesktopMenuBar(
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val isLiked =
         currentTrack?.let {
-            PlayerState.isLiked(it.id)
+            SongLikeState.isLikedAsState(it.id)
         } == true
     val isDownloaded =
         currentTrack?.let {

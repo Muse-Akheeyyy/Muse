@@ -177,6 +177,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
 import io.github.museakheeyyy.muse.shared.ui.components.TopPlaylistOrderControls
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.libraryCover
 import io.github.museakheeyyy.muse.shared.ui.components.rememberDownloadPlaylistFilter
 import io.github.museakheeyyy.muse.shared.ui.components.topPlaylistOrderControlsText
@@ -406,6 +407,11 @@ fun AutoPlaylistScreen(
         }
     }
 
+    val listeningTimes by rememberUpdatedState(SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME))
+
+    val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
+    val isRefreshingLikes by SongLikeState.isRefreshing.collectAsState()
+
     fun presentationInput() =
         AutoPlaylistPresentationInput(
             type = currentType,
@@ -419,12 +425,12 @@ fun AutoPlaylistScreen(
             playlistSort = playlistSort,
             playlistDirection = playlistSortDirection,
             topDirection = topDirection,
-            likedSongRecency = if (isLikedCollection) SongLikeState.likedSongRecency else emptyList(),
+            likedSongRecency = if (isLikedCollection) likedSongRecency else emptyList(),
             downloadFilter = downloadFilterState,
             cachedCustomOrder = if (currentType == "cached") savedCachedOrder else emptyList(),
         ).withSongSorting(
             locked = Settings.shared.playlistEditLock,
-            listeningTimes = { SongMetadataState.listeningTimes },
+            listeningTimes = { listeningTimes },
         )
 
     var preparedSongs by remember(currentType) { mutableStateOf<List<SongItem>>(emptyList()) }
@@ -558,7 +564,7 @@ fun AutoPlaylistScreen(
         collectionEntries = emptyList()
         when (currentType) {
             "liked" -> {
-                songs = BlockedContent.filterSongs(SongLikeState.likedSongs)
+                songs = BlockedContent.filterSongs(SongLikeState.likedSongs.value)
                 isLoading = false
 
                 if (GlobalYouTubeRepository.instance.isYouTubeHistoryAvailable()) {
@@ -945,7 +951,7 @@ fun AutoPlaylistScreen(
                                 val to = displayedSongs.getOrNull(toIndex)
                                 if (from != null && to != null) {
                                     SongLikeState.moveLike(from.id, to.id, selectedSongs.mapTo(mutableSetOf()) { it.id })
-                                    songs = BlockedContent.filterSongs(SongLikeState.likedSongs)
+                                    songs = BlockedContent.filterSongs(SongLikeState.likedSongs.value)
                                 }
                             }
 
@@ -1131,7 +1137,7 @@ fun AutoPlaylistScreen(
                     },
                 )
 
-                if (isLoading || (isLikedCollection && songs.isEmpty() && SongLikeState.isRefreshing && !userRefreshing)) {
+                if (isLoading || (isLikedCollection && songs.isEmpty() && isRefreshingLikes && !userRefreshing)) {
                     Box(
                         modifier =
                             Modifier
@@ -1148,7 +1154,7 @@ fun AutoPlaylistScreen(
     PopupContent(selectedMenuSong) { song ->
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { selectedMenuSong = null },
             onStartRadio = {
                 playbackRequestGeneration++

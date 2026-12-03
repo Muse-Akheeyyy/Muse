@@ -128,8 +128,7 @@ def catalog_errors(catalog, base, directory):
     for name, element in catalog.items():
         reference = base.get(name)
         if reference is None:
-            # Weblate owns locale catalogs and its cleanup add-on drops keys
-            # removed from the base catalog, so stale locale keys are expected.
+            # Weblate's cleanup add-on drops keys removed from the base catalog; agents must not prune them.
             continue
         if name.startswith("crash_") or name == "database_downgrade":
             if reference.get("translatable") != "false":

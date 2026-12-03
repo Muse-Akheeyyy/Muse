@@ -51,6 +51,8 @@ import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.storage.trackedDownloadPlaylistId
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.ModalBottomSheet
+import io.github.museakheeyyy.muse.shared.ui.components.isDislikedAsState
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.localizedBuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.BuiltinPlaylistMenu
@@ -158,8 +160,8 @@ internal fun MobileItemMenu(
                             song = song,
                             deleteUploadAction = deleteUploadAction,
                             onDismiss = { onDismiss() },
-                            isLiked = SongLikeState.isLiked(song.id),
-                            isDisliked = SongLikeState.isDisliked(song.id),
+                            isLiked = SongLikeState.isLikedAsState(song.id),
+                            isDisliked = SongLikeState.isDislikedAsState(song.id),
                             isPinned = pin.isPinned,
                             isGuest = isGuest,
                             onShowDetails = {

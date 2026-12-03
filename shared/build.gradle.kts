@@ -325,7 +325,7 @@ kotlin {
         }
         getByName("commonMain") {
             dependencies {
-                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.1.1")
+                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.2.0")
                 api("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
                 api(libs.runtime)
                 api(libs.foundation)
@@ -402,6 +402,7 @@ kotlin {
                 dependsOn(getByName("commonMain"))
                 dependencies {
                     implementation(project(":listenTogetherProto"))
+                    compileOnly(libs.sentry)
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.okhttp)

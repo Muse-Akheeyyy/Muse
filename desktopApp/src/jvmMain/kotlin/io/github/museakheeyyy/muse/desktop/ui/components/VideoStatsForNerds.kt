@@ -61,8 +61,10 @@ import io.github.museakheeyyy.muse.shared.generated.resources.video_stats_resolu
 import io.github.museakheeyyy.muse.shared.generated.resources.video_stats_stream_source
 import io.github.museakheeyyy.muse.shared.generated.resources.video_stats_video_codec
 import io.github.museakheeyyy.muse.shared.generated.resources.video_stats_video_id_cpn
+import io.github.museakheeyyy.muse.shared.ui.components.LocalVisualWorkActive
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -82,13 +84,17 @@ fun VideoStatsForNerdsOverlay(
     var stats by remember { mutableStateOf(PlayerState.getVideoStats()) }
     var dragOffset by remember { mutableStateOf(IntOffset.Zero) }
     var currentDateTime by remember { mutableStateOf("") }
+    val visibility = LocalVisualWorkActive.current
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(visibility) {
         val formatter = DateTimeFormatter.ofPattern("EEE MMM dd yyyy HH:mm:ss 'GMT'Z (z)", Locale.getDefault())
-        while (true) {
-            stats = PlayerState.getVideoStats()
-            currentDateTime = ZonedDateTime.now().format(formatter)
-            delay(250.milliseconds)
+        visibility.collectLatest { shown ->
+            if (!shown) return@collectLatest
+            while (true) {
+                stats = PlayerState.getVideoStats()
+                currentDateTime = ZonedDateTime.now().format(formatter)
+                delay(250.milliseconds)
+            }
         }
     }
 

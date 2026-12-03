@@ -402,7 +402,11 @@ The lyrics settings preview uses the current song's lyrics only during active pl
 
 Google romanization fails if any batch request fails or returns missing or misaligned lines. Failed batches must not substitute source text and enter the completed translation cache.
 
-Automatic translation uses glyphmind's bundled language detector for each main and background vocal. It checks whole lines, script runs and overlapping three-word passages. Confident foreign passages trigger translation through the selected provider; unknown lines remain unchanged unless translation is forced. There are no detection HTTP requests or detector model setting. Short phrases and names can be missed or misclassified. See [romanization and detection](romanization.md) for the model, downloads and behavior changes. Completed translations survive detector-policy changes when source, target, translation mode and provider configuration match. Negative decisions require the same detection policy and never block a forced request.
+Automatic translation prepares glyphmind's downloaded core pack before local detection for each main and background vocal. It shares persistent storage and the bounded Ktor transport with romanization. Core contains all lookup tables, Unicode data and the detector model; Japanese and Mandarin also download their dictionaries when needed. Preparation failures retry through the detection-failure path and never create negative translation cache entries. Cancellation propagates.
+
+Detection checks whole lines, script runs and overlapping three-word passages. Confident foreign passages trigger translation through the selected provider; unknown lines remain unchanged unless translation is forced. There are no per-lyric detection HTTP requests or detector model setting. Short phrases and names can be missed or misclassified. See [romanization and detection](romanization.md) for the model, downloads and behavior changes.
+
+Completed translations survive detector-policy changes when source, target, translation mode and provider configuration match. Glyphmind 0.2.0 invalidates old generated romanization and negative decisions while preserving user lyrics and translations. Negative decisions require the same detection policy and never block a forced request.
 
 Translation retries once after a failure, except for cancellation, missing credentials, HTTP 401/403 and 429. A final failure keeps the original lyrics and shows a short snackbar naming the cause. HTTP 200 alone does not prove a usable translation. Playback exports record the stage, provider, model, failure category, output lengths, finish reason and reasoning presence, but never lyrics, response bodies or credentials. Gemini thought parts are excluded. Manual translation enriches displayed lyrics without refetching and keeps the source, offset and video retiming.
 
@@ -468,11 +472,13 @@ Every platform passes reports and breadcrumbs through `redactDiagnosticText` and
 
 ### Imports and scrobbling
 
+Android, desktop and iOS prepare pasted playlist links and text through `PlaylistImportManager.prepareFromInput`. It detects YouTube hosts without regard to case, keeps playlist occurrences and source identifiers, and validates empty results and track limits before destination selection. Other providers retain their parser progress callbacks and CSV mapping data.
+
 Android account imports from Deezer, Tidal and Amazon Music handle one playlist or liked-songs collection at a time. Back from destination selection returns to the previous step, keeping CSV rows and mappings. Batches over `PlaylistImportManager.MAX_PLAYLIST_TRACKS` fail instead of truncating; Spotify reports skipped playlists. The desktop Spotify import can target Favorites, a new synced playlist or an editable synced playlist. On Android, a CSV, TSV, M3U, M3U8, JSON or TXT file picked from **Restore** opens the playlist file import instead of failing as a backup. When importing a named `.m3u` or `.m3u8` file, paths and URLs are read one per line even without an extended M3U header. Playlist file imports keep explicitly supplied titles as local custom metadata; bare URLs and filenames do not become titles, and local edits win on reimport. Persisted import matches distinguish supplied albums as well as explicit video IDs, so reimporting same-title tracks from different albums preserves their resolved versions. Old album-ambiguous entries are resolved again rather than reused.
 
 The existing 15-second request deadlines in Deezer, Apple Music, Tidal and Amazon Music imports report incomplete-source failures, not user cancellations. Cancel and parent deadlines still cancel the import.
 
-Apple Music album URL imports follow the track relationship’s continuation links, preserving order and repeated tracks. Failed or incomplete pages fail the import instead of returning a partial album.
+Apple Music album URL imports follow the track relationship╬ô├ç├ûs continuation links, preserving order and repeated tracks. Failed or incomplete pages fail the import instead of returning a partial album.
 
 Deezer album URL imports use the paginated track-list endpoint, not the truncated track preview embedded in album details. Failed continuations and incomplete track lists fail the import instead of saving a partial album.
 

@@ -159,6 +159,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.screens.PlaylistContent
@@ -517,13 +518,10 @@ fun PlaylistScreen(
     }
     // Observe options during composition so control changes also schedule this effect.
     val listeningTimes =
-        if (sortType == PlaylistSongSort.LISTENING_TIME &&
-            page?.hasMore != true
-        ) {
-            SongMetadataState.listeningTimes
-        } else {
-            emptyMap()
-        }
+        SongMetadataState.listeningTimes(
+            sortType == PlaylistSongSort.LISTENING_TIME &&
+                page?.hasMore != true,
+        )
     val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, listeningTimes)
     SideEffect {
         viewModel.presentationOptions.value = presentationOptions
@@ -542,7 +540,15 @@ fun PlaylistScreen(
             val queue =
                 withContext(
                     Dispatchers.Default,
-                ) { preparePlaylistPresentation(all, options.copy(listeningTimes = SongMetadataState.listeningTimes)).songs }
+                ) {
+                    preparePlaylistPresentation(
+                        all,
+                        options.copy(
+                            listeningTimes =
+                                SongMetadataState.listeningTimesSnapshot(options.sort == PlaylistSongSort.LISTENING_TIME),
+                        ),
+                    ).songs
+                }
             if (queue.isNotEmpty()) playerConnection?.shuffleQueue(queue, title, finite = true)
         }
     }
@@ -812,7 +818,12 @@ fun PlaylistScreen(
                                     ) {
                                         preparePlaylistPresentation(
                                             all,
-                                            options.copy(listeningTimes = SongMetadataState.listeningTimes),
+                                            options.copy(
+                                                listeningTimes =
+                                                    SongMetadataState.listeningTimesSnapshot(
+                                                        options.sort == PlaylistSongSort.LISTENING_TIME,
+                                                    ),
+                                            ),
                                         ).songs
                                     }
                                 val startIndex = queue.indexOfPlaylistOccurrence(song)
@@ -1069,16 +1080,24 @@ fun PlaylistScreen(
                     onPlayNext = {
                         viewModel.withAllSongs { all ->
                             all
-                                .sortedForPlaylist(sortType, sortDirection, listeningTimes = SongMetadataState.listeningTimes)
-                                .filterForPlaylistSearch(searchQuery)
+                                .sortedForPlaylist(
+                                    sortType,
+                                    sortDirection,
+                                    listeningTimes =
+                                        SongMetadataState.listeningTimesSnapshot(sortType == PlaylistSongSort.LISTENING_TIME),
+                                ).filterForPlaylistSearch(searchQuery)
                                 .let { playerConnection?.addToQueue(it, playNext = true) }
                         }
                     },
                     onAddToQueue = {
                         viewModel.withAllSongs { all ->
                             all
-                                .sortedForPlaylist(sortType, sortDirection, listeningTimes = SongMetadataState.listeningTimes)
-                                .filterForPlaylistSearch(searchQuery)
+                                .sortedForPlaylist(
+                                    sortType,
+                                    sortDirection,
+                                    listeningTimes =
+                                        SongMetadataState.listeningTimesSnapshot(sortType == PlaylistSongSort.LISTENING_TIME),
+                                ).filterForPlaylistSearch(searchQuery)
                                 .let { playerConnection?.addToQueue(it) }
                         }
                     },
@@ -1300,7 +1319,7 @@ fun PlaylistScreen(
         PopupContent(selectedSongForMenu) { song ->
             SongMenu(
                 song = song,
-                isLiked = SongLikeState.isLiked(song.id),
+                isLiked = SongLikeState.isLikedAsState(song.id),
                 onDismiss = { selectedSongForMenu = null },
                 onStartRadio = { playerConnection?.startRadio(song) },
                 onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
@@ -1365,7 +1384,12 @@ private fun AddSongResultRow(
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                Text(
+                    song.title,
+                    maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 SongMetadataRow(song)
             }
             Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.add))

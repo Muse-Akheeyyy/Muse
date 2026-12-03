@@ -69,6 +69,7 @@ import io.github.museakheeyyy.muse.shared.playback.IosPlaybackController
 import io.github.museakheeyyy.muse.shared.playback.IosPlayerPlatformServices
 import io.github.museakheeyyy.muse.shared.playback.MusicPlayer
 import io.github.museakheeyyy.muse.shared.playlist.IosPlaylistCoverMapper
+import io.github.museakheeyyy.muse.shared.playlist.PendingPlaylistAdds
 import io.github.museakheeyyy.muse.shared.playlist.migrateIosPlaylistCovers
 import io.github.museakheeyyy.muse.shared.playlist.removeStoredPlaylistCover
 import io.github.museakheeyyy.muse.shared.playlist.setStoredPlaylistCover
@@ -208,6 +209,7 @@ fun MetrolistIOSApp() {
     LaunchedEffect(database, appScope) {
         SongLikeState.recoverDatabaseLikes(database)
         SongMetadataState.bind(database, appScope)
+        PendingPlaylistAdds.bind(database, appScope)
     }
     val downloadManager = remember(database, appScope) { IosAudioDownloadManager(database, appScope) }
     val playbackController =

@@ -104,6 +104,7 @@ import io.github.museakheeyyy.muse.shared.playback.PendingSeekPosition
 import io.github.museakheeyyy.muse.shared.settings.PlayerType
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.LiveBadge
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerLikeShareButtons
@@ -112,6 +113,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControls
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControlsText
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.components.sliders.rememberPendingSeekPosition
@@ -756,7 +758,7 @@ private fun FullscreenVideoControls(
                             }
                             if (isWideControls) {
                                 Spacer(Modifier.width(16.dp))
-                                val isLiked = PlayerState.isLiked(track.id)
+                                val isLiked = SongLikeState.isLikedAsState(track.id)
                                 Box {
                                     PlayerLikeShareButtons(
                                         isLiked = isLiked,

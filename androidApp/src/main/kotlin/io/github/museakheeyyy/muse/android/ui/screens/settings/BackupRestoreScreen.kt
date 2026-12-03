@@ -684,30 +684,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 source = initialSource,
                 type = PlaylistImportPreparationType.IMPORT_DATA,
             ) { update ->
-                val ytId = PlaylistImportManager.parsePlaylistId(trimmed)
-                if (ytId != null && (trimmed.contains("youtube.com") || trimmed.contains("youtu.be"))) {
-                    update(ImportProgressState.FetchingMetadata(youtubeSource))
-                    val (title, songs, coverUrl) = playlistImportManager.loadYouTubePlaylist(trimmed).getOrThrow()
-                    ImportedPlaylistData(
-                        title = title,
-                        tracks =
-                            songs.map {
-                                PlaylistImportManager.CsvTrack(
-                                    it.title,
-                                    it.artists.joinToString { artist -> artist.name },
-                                    it.id,
-                                )
-                            },
-                        source = youtubeSource,
-                        sourceYouTubePlaylistId = PlaylistImportManager.parsePlaylistId(trimmed),
-                        coverUrl = coverUrl,
-                    )
-                } else {
-                    UnifiedPlaylistImporter
-                        .parseFromInput(trimmed) { loaded, total ->
-                            update(ImportProgressState.LoadingTracks(initialSource, loaded, total))
-                        }.getOrThrow()
-                }
+                playlistImportManager
+                    .prepareFromInput(trimmed) { loaded, total ->
+                        update(ImportProgressState.LoadingTracks(initialSource, loaded, total))
+                    }.getOrThrow()
             },
         )
     }
@@ -1336,7 +1316,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         ) {
                             items(unimported) { track ->
                                 Text(
-                                    text = "╬ô├ç├│ ${track.artist.ifBlank { unknownText }} -\u00a0${track.title}",
+                                    text = "Γò¼├┤Γö£├ºΓö£Γöé ${track.artist.ifBlank { unknownText }} -\u00a0${track.title}",
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.padding(vertical = 2.dp),
                                 )

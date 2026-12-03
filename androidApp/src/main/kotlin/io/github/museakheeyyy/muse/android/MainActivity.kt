@@ -110,6 +110,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_LISTEN_TOGETHER = "io.github.museakheeyyy.muse.action.LISTEN_TOGETHER"
         const val ACTION_LIBRARY = "io.github.museakheeyyy.muse.action.LIBRARY"
         const val ACTION_UPDATES = "io.github.museakheeyyy.muse.action.UPDATES"
+        const val EXTRA_UPDATE_INSTALL_ERROR = "update_install_error"
+        const val EXTRA_UPDATE_INSTALL_ATTEMPT = "update_install_attempt"
         const val ACTION_LOGIN = "io.github.museakheeyyy.muse.action.LOGIN"
         const val ACTION_BACKUP_RESTORE = "io.github.museakheeyyy.muse.action.BACKUP_RESTORE"
         const val ACTION_RECOGNITION = "io.github.museakheeyyy.muse.action.RECOGNITION"

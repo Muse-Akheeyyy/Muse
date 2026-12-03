@@ -109,6 +109,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.HistoryEntryGroupPositio
 import io.github.museakheeyyy.muse.shared.ui.components.HistoryEntryRow
 import io.github.museakheeyyy.muse.shared.ui.components.HistoryFilterBar
 import io.github.museakheeyyy.muse.shared.ui.components.HistoryFilterBarText
+import io.github.museakheeyyy.muse.shared.ui.components.LocalVisualWorkActive
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
@@ -125,6 +126,7 @@ import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
@@ -176,6 +178,7 @@ fun HistoryContent(
     var isSelectMode by remember { mutableStateOf(false) }
     var bulkDeletionRequested by remember { mutableStateOf(false) }
     var nowMs by remember { mutableStateOf(currentTimeMillis()) }
+    val visibility = LocalVisualWorkActive.current
     val displayedIds = remember(displayedEntries) { displayedEntries.mapTo(mutableSetOf()) { it.id } }
     val showFullScreenState = entries.isEmpty() && query.isEmpty()
 
@@ -190,10 +193,14 @@ fun HistoryContent(
         }
     }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(30_000.milliseconds)
+    LaunchedEffect(visibility) {
+        visibility.collectLatest { shown ->
+            if (!shown) return@collectLatest
             nowMs = currentTimeMillis()
+            while (true) {
+                delay(30_000.milliseconds)
+                nowMs = currentTimeMillis()
+            }
         }
     }
 

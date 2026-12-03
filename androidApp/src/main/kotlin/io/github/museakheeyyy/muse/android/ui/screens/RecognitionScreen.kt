@@ -183,6 +183,7 @@ import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.HistoryEntryGroupPosition
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.sliders.rememberWavePhase
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalContentObscured
@@ -396,7 +397,7 @@ fun RecognitionScreen(
                     is RecognitionStatus.Success -> {
                         val effectiveResult = current.result
                         val song = effectiveResult.toSongItem()
-                        val isLiked = song != null && SongLikeState.isLiked(song.id)
+                        val isLiked = song != null && SongLikeState.isLikedAsState(song.id)
                         RecognitionSuccessState(
                             result = effectiveResult,
                             historySaved = current.historySaved,

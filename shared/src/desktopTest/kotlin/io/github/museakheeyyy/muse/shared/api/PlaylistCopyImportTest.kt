@@ -5,6 +5,9 @@ import com.russhwolf.settings.MapSettings
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistEntity
 import io.github.museakheeyyy.muse.shared.db.getDatabaseBuilder
 import io.github.museakheeyyy.muse.shared.model.SongItem
+import io.github.museakheeyyy.muse.shared.playlistimport.ImportErrorKey
+import io.github.museakheeyyy.muse.shared.playlistimport.ImportException
+import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportFallbackTitles
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportManager
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.ktor.client.HttpClient
@@ -23,8 +26,56 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 import java.nio.file.Files
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 class PlaylistCopyImportTest {
+    @Test
+    fun pastedYouTubePlaylistsPreserveOccurrencesAndRejectInvalidOrEmptySources() =
+        runBlocking {
+            val path = Files.createTempFile("playlist-input", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val sourceSongs = listOf("abcdefghijk", "bcdefghijkl", "abcdefghijk")
+            val sourceTitle = "Source playlist"
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        val ids = if (body["browseId"]?.jsonPrimitive?.content == "VLPLempty12345") emptyList() else sourceSongs
+                        respond(playlist(ids, sourceTitle), headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            val titles = PlaylistImportFallbackTitles("Playlist", "Imported playlist", "Album", "Track")
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                for (input in listOf(
+                    "https://MUSIC.YOUTUBE.COM/playlist?list=PLsource12345",
+                    "https://YOUTU.BE/example?list=PLsource12345",
+                    "PLsource12345",
+                )) {
+                    val loaded = manager.prepareFromInput(input, titles).getOrThrow()
+                    assertEquals("PLsource12345", loaded.sourceYouTubePlaylistId)
+                    assertEquals(sourceSongs, loaded.tracks.map { it.videoId })
+                    assertEquals(sourceTitle, loaded.title)
+                }
+                val invalid = manager.prepareFromInput("https://MUSIC.YOUTUBE.COM/playlist", titles).exceptionOrNull()
+                assertEquals(ImportErrorKey.InvalidYouTubeUrl, assertIs<ImportException>(invalid).errorKey)
+                val empty = manager.prepareFromInput("https://music.youtube.com/playlist?list=PLempty12345", titles).exceptionOrNull()
+                assertEquals(ImportErrorKey.NoTracksToImport, assertIs<ImportException>(empty).errorKey)
+                val text = manager.prepareFromInput("Artist - Song", titles).getOrThrow()
+                assertEquals("Song", text.tracks.single().title)
+                assertEquals("Artist", text.tracks.single().artist)
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
     @Test
     fun completeSourceUsesOneServerCopy() = verifyCopy("STATUS_SUCCEEDED", copyApplied = true, expectedCopies = 1, expectedAdds = 0)
 
@@ -142,7 +193,10 @@ class PlaylistCopyImportTest {
         }
     }
 
-    private fun playlist(ids: List<String>): String {
+    private fun playlist(
+        ids: List<String>,
+        title: String? = null,
+    ): String {
         val rows =
             ids.joinToString(",") { id ->
                 """{"musicResponsiveListItemRenderer":{
@@ -150,6 +204,7 @@ class PlaylistCopyImportTest {
               "playlistItemData":{"videoId":"$id"}
             }}"""
             }
-        return """{"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[$rows]}}]}}}"""
+        val header = title?.let { """"header":{"musicDetailHeaderRenderer":{"title":{"runs":[{"text":"$it"}]}}},""" }.orEmpty()
+        return """{$header"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[$rows]}}]}}}"""
     }
 }

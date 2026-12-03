@@ -45,6 +45,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +62,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -71,9 +73,11 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.DpSize
@@ -191,7 +195,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.desktop_platform_u
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_description
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_title
 import io.github.museakheeyyy.muse.shared.generated.resources.learn_more
-import io.github.museakheeyyy.muse.shared.generated.resources.liked_songs
 import io.github.museakheeyyy.muse.shared.generated.resources.ok
 import io.github.museakheeyyy.muse.shared.generated.resources.play
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_error
@@ -199,6 +202,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.technical_informat
 import io.github.museakheeyyy.muse.shared.generated.resources.window_title_now_playing
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_session_expired_message
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_session_expired_title
+import io.github.museakheeyyy.muse.shared.playlist.PendingPlaylistAdds
 import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleSessions
 import io.github.museakheeyyy.muse.shared.settings.AppLayout
 import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
@@ -268,6 +272,7 @@ import sun.misc.SignalHandler
 import java.awt.Desktop
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
+import java.awt.Taskbar
 import java.awt.Toolkit
 import java.awt.desktop.AppReopenedListener
 import java.awt.event.WindowAdapter
@@ -478,7 +483,7 @@ private fun DesktopWindowScope.AppContent(
                     isSwitchingChannel = isSwitchingChannel,
                 )
             }
-            PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice) {
+            PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
                 AlertDialog(
                     onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
                     title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
@@ -506,7 +511,11 @@ private fun DesktopWindowScope.AppContent(
                     },
                 )
             }
-            PopupVisibility(visible = ScrobbleSessions.showLastFmExpiredNotice && !YouTubeSessionState.showExpiredSessionNotice) {
+            PopupVisibility(
+                visible =
+                    ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
+                        !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
+            ) {
                 AlertDialog(
                     onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
                     title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
@@ -937,6 +946,50 @@ private fun exitOnOmarchy(): Nothing {
     exitProcess(1)
 }
 
+private fun iconGradient(
+    iconColor: Color,
+    start: Offset,
+    end: Offset,
+): Brush =
+    Brush.linearGradient(
+        colors = listOf(iconColor.copy(alpha = 0.8f), iconColor, iconColor.copy(alpha = 0.6f)),
+        start = start,
+        end = end,
+    )
+
+private fun DrawScope.drawIconForeground(
+    logoPainter: Painter,
+    iconColor: Color,
+    contentTopLeft: Offset,
+    contentSize: Size,
+) {
+    val center = contentTopLeft + Offset(contentSize.width / 2f, contentSize.height / 2f)
+    drawCircle(color = iconColor, radius = contentSize.minDimension / 2.5f, center = center)
+
+    with(logoPainter) {
+        val logoSize = contentSize * 0.75f
+        val offset = contentTopLeft + Offset((contentSize.width - logoSize.width) / 2f, (contentSize.height - logoSize.height) / 2f)
+        translate(offset.x, offset.y) {
+            draw(
+                logoSize,
+                colorFilter =
+                    ColorFilter.tint(
+                        color =
+                            if (ColorUtils.calculateLuminance(iconColor.toArgb()) > 0.4) {
+                                Color(
+                                    red = (iconColor.red / 255) * (32 / 255),
+                                    green = (iconColor.green / 255) * (32 / 255),
+                                    blue = (iconColor.blue / 255) * (32 / 255),
+                                )
+                            } else {
+                                Color.White
+                            },
+                    ),
+            )
+        }
+    }
+}
+
 private fun runDesktopApp(args: Array<String>) {
     if (OsUtil.isLinux && isOmarchy()) exitOnOmarchy()
     if (!isDesktopPlatformSupported()) {
@@ -1079,6 +1132,7 @@ private fun runDesktopApp(args: Array<String>) {
             runBlocking { SongLikeState.recoverDatabaseLikes(database) }
             DesktopAutomaticBackupScheduler.start(applicationScope)
             SongMetadataState.bind(database, applicationScope)
+            PendingPlaylistAdds.bind(database, applicationScope)
             applicationScope.launch(Dispatchers.IO) {
                 runCatching { HistoryRepository.clearQueuedScrobbles() }
                     .onFailure { AppLogger.warning("Main", "Failed to clear legacy queued scrobbles", it) }
@@ -1103,11 +1157,10 @@ private fun runDesktopApp(args: Array<String>) {
             SongCacheManager.cacheDir
             PlayerState.player
             LibraryState.downloadStates
-            // Create these snapshot states before the full UI composes: if a background coroutine creates them while a
-            // composition reads them for the first time, Compose rejects states newer than its snapshot and crashes.
-            SongLikeState.likedSongIds
+            // Initialize state before composition; Compose rejects snapshot state created after a composition starts.
+            SongLikeState.likedSongIds.value
             LyricsState.currentLyricsEntries
-            HomeState.setLikedSongsName(runBlocking { getString(Res.string.liked_songs) })
+            HomeState.uiState
             ListenTogetherState.initialize()
             if (OsUtil.isWindows) {
                 listOf("previous.ico", "play.ico", "pause.ico", "next.ico").forEach { IconResources.toTempFile(it) }
@@ -1304,54 +1357,54 @@ private fun runDesktopApp(args: Array<String>) {
 
                     override fun DrawScope.onDraw() {
                         drawCircle(
-                            brush =
-                                Brush.linearGradient(
-                                    colors =
-                                        listOf(
-                                            iconColor.copy(alpha = 0.8f),
-                                            iconColor,
-                                            iconColor.copy(alpha = 0.6f),
-                                        ),
-                                    start = Offset(0f, 0f),
-                                    end = Offset(size.width, size.height),
-                                ),
+                            brush = iconGradient(iconColor, Offset.Zero, Offset(size.width, size.height)),
                             radius = size.minDimension / 2,
                             center = center,
                         )
-
-                        drawCircle(
-                            color = iconColor,
-                            radius = size.minDimension / 2.5f,
-                            center = center,
-                        )
-
-                        with(logoPainter) {
-                            val logoSize = size * 0.75f
-                            val offset =
-                                Offset((size.width - logoSize.width) / 2f, (size.height - logoSize.height) / 2f)
-                            translate(offset.x, offset.y) {
-                                draw(
-                                    logoSize,
-                                    colorFilter =
-                                        ColorFilter
-                                            .tint(
-                                                color =
-                                                    if (ColorUtils.calculateLuminance(iconColor.toArgb()) > 0.4) {
-                                                        Color(
-                                                            red = (iconColor.red / 255) * (32 / 255),
-                                                            green = (iconColor.green / 255) * (32 / 255),
-                                                            blue = (iconColor.blue / 255) * (32 / 255),
-                                                        )
-                                                    } else {
-                                                        Color.White
-                                                    },
-                                            ),
-                                )
-                            }
-                        }
+                        drawIconForeground(logoPainter, iconColor, Offset.Zero, size)
                     }
                 }
             }
+
+        // macOS icons sit inside a "squircle" (rounded-square) inset from the full canvas,
+        // unlike the plain circle used elsewhere. Taskbar.setIconImage() doesn't mask this
+        // automatically, so the shape has to be baked in to match other Dock icons.
+        val macDockIcon =
+            remember(iconColor) {
+                object : Painter() {
+                    override val intrinsicSize: Size = Size(256f, 256f)
+
+                    override fun DrawScope.onDraw() {
+                        val inset = size.minDimension * 0.1f
+                        val contentTopLeft = Offset(inset, inset)
+                        val contentSize = Size(size.width - inset * 2, size.height - inset * 2)
+                        drawRoundRect(
+                            brush = iconGradient(iconColor, contentTopLeft, contentTopLeft + Offset(contentSize.width, contentSize.height)),
+                            topLeft = contentTopLeft,
+                            size = contentSize,
+                            cornerRadius = CornerRadius(contentSize.minDimension * 0.22f),
+                        )
+                        drawIconForeground(logoPainter, iconColor, contentTopLeft, contentSize)
+                    }
+                }
+            }
+
+        if (OsUtil.isMac) {
+            val density = LocalDensity.current
+            val layoutDirection = LocalLayoutDirection.current
+            LaunchedEffect(macDockIcon, density, layoutDirection) {
+                runCatching {
+                    if (Taskbar.isTaskbarSupported()) {
+                        val taskbar = Taskbar.getTaskbar()
+                        if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+                            taskbar.setIconImage(macDockIcon.toAwtImage(density, layoutDirection))
+                        }
+                    }
+                }.onFailure {
+                    AppLogger.warning("Main", "Failed to update macOS Dock icon", it)
+                }
+            }
+        }
 
         val startRoute =
             remember {

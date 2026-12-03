@@ -454,7 +454,7 @@ fun MetrolistApp(
     val playbackViewModel: PlaybackViewModel = koinViewModel()
     val libraryViewModel: LibraryViewModel = koinViewModel()
     LaunchedEffect(Settings.shared.dataSyncId, Settings.shared.accountEmail, Settings.shared.innerTubeAuthUser) {
-        libraryViewModel.refresh(force = false)
+        libraryViewModel.shared.refresh(force = false)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     if (Settings.shared.blockScreenshots) {
@@ -530,7 +530,7 @@ fun MetrolistApp(
                 else -> Unit
             }
         }
-        PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice) {
+        PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
             AlertDialog(
                 onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
                 title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
@@ -553,7 +553,11 @@ fun MetrolistApp(
                 },
             )
         }
-        PopupVisibility(visible = ScrobbleSessions.showLastFmExpiredNotice && !YouTubeSessionState.showExpiredSessionNotice) {
+        PopupVisibility(
+            visible =
+                ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
+                    !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
+        ) {
             AlertDialog(
                 onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
                 title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
@@ -1158,8 +1162,8 @@ fun MetrolistApp(
                         currentRoute == Screen.Library || (currentRoute is Screen.Playlist && isHistoryPlaylistId(currentRoute.id))
                     val libraryActive = libraryNeeded && !contentObscured && !isInPipMode
                     LifecycleStartEffect(libraryViewModel, libraryActive) {
-                        libraryViewModel.setActive(libraryActive)
-                        onStopOrDispose { libraryViewModel.setActive(false) }
+                        libraryViewModel.shared.setActive(libraryActive)
+                        onStopOrDispose { libraryViewModel.shared.setActive(false) }
                     }
                     val listenTogetherVisible = currentRoute == Screen.ListenTogether && !isPlayerExpandedOrExpanding && !isInPipMode
                     LifecycleResumeEffect(listenTogetherVisible) {
@@ -1247,7 +1251,10 @@ fun MetrolistApp(
                                 navigator.navigate(Screen.ListenTogether)
                             }
 
-                            IncomingDestination.Updates -> {
+                            is IncomingDestination.Updates -> {
+                                destination.installError?.let { error ->
+                                    AppUpdateManager.restoreInstallFailure(error, destination.attemptToken)
+                                }
                                 navigator.navigate(Screen.UpdateDetails)
                             }
 
@@ -2314,7 +2321,10 @@ sealed class IncomingDestination {
 
     object ListenTogetherRoom : IncomingDestination()
 
-    object Updates : IncomingDestination()
+    data class Updates(
+        val installError: String? = null,
+        val attemptToken: String? = null,
+    ) : IncomingDestination()
 
     object Settings : IncomingDestination()
 
@@ -2399,18 +2409,56 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
     urls.firstNotNullOfOrNull(::incomingUrlDestination)?.let { return it }
 
     return when (action) {
-        MainActivity.ACTION_SEARCH -> IncomingDestination.Search(null)
-        MainActivity.ACTION_LIBRARY -> IncomingDestination.Library
-        MainActivity.ACTION_PLAYLIST_IMPORT -> IncomingDestination.PlaylistImport(getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE))
-        MainActivity.ACTION_DOWNLOADS -> IncomingDestination.Downloads
-        MainActivity.ACTION_LISTEN_TOGETHER -> IncomingDestination.ListenTogetherRoom
-        MainActivity.ACTION_UPDATES -> IncomingDestination.Updates
-        MainActivity.ACTION_LOGIN -> IncomingDestination.Login
-        Intent.ACTION_APPLICATION_PREFERENCES -> IncomingDestination.Settings
-        MainActivity.ACTION_BACKUP_RESTORE -> IncomingDestination.BackupRestore
-        MainActivity.ACTION_RECOGNITION -> IncomingDestination.Recognition
-        MainActivity.ACTION_LASTFM -> IncomingDestination.LastFm
-        else -> null
+        MainActivity.ACTION_SEARCH -> {
+            IncomingDestination.Search(null)
+        }
+
+        MainActivity.ACTION_LIBRARY -> {
+            IncomingDestination.Library
+        }
+
+        MainActivity.ACTION_PLAYLIST_IMPORT -> {
+            IncomingDestination.PlaylistImport(getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE))
+        }
+
+        MainActivity.ACTION_DOWNLOADS -> {
+            IncomingDestination.Downloads
+        }
+
+        MainActivity.ACTION_LISTEN_TOGETHER -> {
+            IncomingDestination.ListenTogetherRoom
+        }
+
+        MainActivity.ACTION_UPDATES -> {
+            IncomingDestination.Updates(
+                installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
+                attemptToken = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT),
+            )
+        }
+
+        MainActivity.ACTION_LOGIN -> {
+            IncomingDestination.Login
+        }
+
+        Intent.ACTION_APPLICATION_PREFERENCES -> {
+            IncomingDestination.Settings
+        }
+
+        MainActivity.ACTION_BACKUP_RESTORE -> {
+            IncomingDestination.BackupRestore
+        }
+
+        MainActivity.ACTION_RECOGNITION -> {
+            IncomingDestination.Recognition
+        }
+
+        MainActivity.ACTION_LASTFM -> {
+            IncomingDestination.LastFm
+        }
+
+        else -> {
+            null
+        }
     }
 }
 

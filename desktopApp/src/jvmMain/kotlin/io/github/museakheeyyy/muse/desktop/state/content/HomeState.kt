@@ -18,6 +18,8 @@ import io.github.museakheeyyy.muse.desktop.state.app.AppState
 import io.github.museakheeyyy.muse.desktop.utils.DesktopImageLoader
 import io.github.museakheeyyy.muse.shared.api.musicvideo.MusicVideoResolver
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
+import io.github.museakheeyyy.muse.shared.generated.resources.Res
+import io.github.museakheeyyy.muse.shared.generated.resources.liked_songs
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.BrowseItem
 import io.github.museakheeyyy.muse.shared.model.Chip
@@ -36,6 +38,8 @@ import io.github.museakheeyyy.muse.shared.model.mergeAndDeduplicateHomeSections
 import io.github.museakheeyyy.muse.shared.viewmodels.HomeViewModel
 import io.github.museakheeyyy.muse.shared.viewmodels.uncategorizedHomeSections
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
 import org.koin.core.context.GlobalContext
 import io.github.museakheeyyy.muse.shared.model.refetchSongMetadata as refetchSongMetadataFromYouTube
 
@@ -43,7 +47,7 @@ object HomeState {
     private const val MAX_SCROLL_STATES = 32
     private val database: MusicDatabase by lazy { GlobalContext.get().get() }
     private val musicVideoResolver: MusicVideoResolver by lazy { GlobalContext.get().get() }
-    private val homeViewModel = HomeViewModel(database, AppState.scope, likedSongsName = "Liked Songs")
+    private val homeViewModel = HomeViewModel(database, AppState.scope, likedSongsName = runBlocking { getString(Res.string.liked_songs) })
     var uiState by mutableStateOf(homeViewModel.uiState.value.forDesktopDiscovery())
         private set
     var isHomeLoading by mutableStateOf(false)
@@ -146,10 +150,6 @@ object HomeState {
             DesktopImageLoader.evictArtwork(refreshed.thumbnail)
             homeViewModel.updateSongMetadata(refreshed)
         }
-    }
-
-    fun setLikedSongsName(name: String) {
-        homeViewModel.likedSongsName = name
     }
 }
 

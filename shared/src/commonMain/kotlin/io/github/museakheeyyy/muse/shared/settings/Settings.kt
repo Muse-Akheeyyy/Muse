@@ -159,6 +159,7 @@ import io.github.museakheeyyy.muse.shared.constants.LyricsShowOriginalLyricsKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.MatugenThemeKey
 import io.github.museakheeyyy.muse.shared.constants.MinimumSongDurationSecondsKey
+import io.github.museakheeyyy.muse.shared.constants.MultilineSongTitlesKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoCacheJsonKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoPlaybackEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoQualityKey
@@ -463,6 +464,7 @@ class Settings(
     var isExpanded by preference(false)
     var densityScaleFactor by preference(DensityScaleKey, 1f)
     var enableLandscapeScaling by preference(EnableLandscapeScalingKey, false)
+    var multilineSongTitles by preference(MultilineSongTitlesKey, false)
     var forceBottomNavBar by preference(ForceBottomNavBarKey, false)
     var slimNavBar by preference(SlimNavBarKey, false)
     var floatingNavBar by preference(FloatingNavBarKey, false)
@@ -761,7 +763,7 @@ class Settings(
     var deviceConnectPairedDevices by preference("")
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
 
-    var swipeThumbnail by preference(false)
+    var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
     var swipeToSong by preference(SwipeToSongKey, false)
     var swipeToRemoveSong by preference(SwipeToRemoveSongKey, false)

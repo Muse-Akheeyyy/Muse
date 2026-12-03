@@ -50,6 +50,7 @@ import io.github.museakheeyyy.muse.shared.model.refetchSongMetadata
 import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.menu.BuiltinPlaylistMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
@@ -151,7 +152,7 @@ internal fun HomeItemMenu(
                 val song = item as? SongItem ?: (item as EpisodeItem).toSongItem()
                 SongMenu(
                     song = song,
-                    isLiked = SongLikeState.isLiked(song.id),
+                    isLiked = SongLikeState.isLikedAsState(song.id),
                     onDismiss = { onDismiss() },
                     onPlay = { playSong(song, playerConnection, scope, startVideo = false) },
                     onStartRadio = { playerConnection?.startRadio(song) },

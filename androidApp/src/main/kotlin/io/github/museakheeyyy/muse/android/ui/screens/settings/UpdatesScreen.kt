@@ -56,6 +56,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.museakheeyyy.muse.android.LocalMiniPlayerBottomInset
+import io.github.museakheeyyy.muse.android.extensions.findActivity
 import io.github.museakheeyyy.muse.android.update.AppUpdateManager
 import io.github.museakheeyyy.muse.android.update.AppUpdateState
 import io.github.museakheeyyy.muse.android.update.GitHubRelease
@@ -85,8 +86,10 @@ import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_down
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_error
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_force_install
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_install
+import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_install_failed_title
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_installer_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_installing_description
+import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_installing_prompt_description
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_installing_title
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_last_check
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_no_updates
@@ -113,6 +116,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.updates_download_f
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_error
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_force_install
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_install
+import io.github.museakheeyyy.muse.shared.generated.resources.updates_install_failed_title
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_install_method
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_install_method_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_install_method_root
@@ -120,6 +124,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.updates_install_me
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_install_method_system
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_installer_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_installing_description
+import io.github.museakheeyyy.muse.shared.generated.resources.updates_installing_prompt_description
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_installing_title
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_last_check
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_nightly_builds
@@ -422,6 +427,11 @@ fun UpdateDetailsScreen(
         }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(context) {
+        val activity = context.findActivity()
+        AppUpdateManager.setForegroundActivity(activity, active = true)
+        onPauseOrDispose { AppUpdateManager.setForegroundActivity(activity, active = false) }
+    }
     val state by AppUpdateManager.state.collectAsState()
     var installAfterPermission by remember { mutableStateOf<AppUpdateState.Downloaded?>(null) }
     var autoInstallHandled by rememberSaveable { mutableStateOf(false) }
@@ -492,7 +502,7 @@ fun UpdateDetailsScreen(
 
                     UpdateFailure.INSTALL -> {
                         stringResource(
-                            if (crashRecovery) Res.string.crash_updates_installer_failed else Res.string.updates_installer_failed,
+                            if (crashRecovery) Res.string.crash_updates_install_failed_title else Res.string.updates_install_failed_title,
                         )
                     }
 
@@ -661,13 +671,15 @@ fun UpdateDetailsScreen(
                             LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
                         if (installing) {
+                            val waitingForInstaller = current is AppUpdateState.Downloaded && current.installing
                             Text(
                                 text =
                                     stringResource(
-                                        if (crashRecovery) {
-                                            Res.string.crash_updates_installing_description
-                                        } else {
-                                            Res.string.updates_installing_description
+                                        when {
+                                            waitingForInstaller && crashRecovery -> Res.string.crash_updates_installing_prompt_description
+                                            waitingForInstaller -> Res.string.updates_installing_prompt_description
+                                            crashRecovery -> Res.string.crash_updates_installing_description
+                                            else -> Res.string.updates_installing_description
                                         },
                                     ),
                                 style = MaterialTheme.typography.labelMedium,
@@ -678,14 +690,26 @@ fun UpdateDetailsScreen(
                     }
                 }
 
-                if (installerError) {
-                    Text(
-                        text =
-                            stringResource(
-                                if (crashRecovery) Res.string.crash_updates_installer_failed else Res.string.updates_installer_failed,
-                            ),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                val installFailure = (current as? AppUpdateState.Error)?.takeIf { it.failure == UpdateFailure.INSTALL }
+                val installDetail = installFailure?.errorMessage?.takeIf { it.isNotBlank() }
+                when {
+                    installDetail != null -> {
+                        Text(
+                            text = installDetail,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+
+                    installerError || installFailure != null -> {
+                        Text(
+                            text =
+                                stringResource(
+                                    if (crashRecovery) Res.string.crash_updates_installer_failed else Res.string.updates_installer_failed,
+                                ),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
 
                 if (release == null) {

@@ -90,6 +90,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicato
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.screens.AlbumContent
@@ -132,12 +133,12 @@ fun AlbumScreen(
     val database: MusicDatabase = koinInject()
     val requireDownloadNotifications = rememberDownloadPermissionGate()
 
-    val albumPage by viewModel.albumPage
+    val albumPage by viewModel.shared.albumPage
     val albumInfo = albumPage?.album
     val preview = remember(albumId) { CollectionPreviews.album(albumId) }
-    val isLoading by viewModel.isLoading
-    val isLoadingMore by viewModel.isLoadingMore
-    val error by viewModel.errorMessage
+    val isLoading by viewModel.shared.isLoading
+    val isLoadingMore by viewModel.shared.isLoadingMore
+    val error by viewModel.shared.errorMessage
     val isFavorite by viewModel.isFavorite.collectAsState()
     val favoriteFailed by viewModel.favoriteFailed.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -220,7 +221,7 @@ fun AlbumScreen(
     fun withAllSongs(action: (List<SongItem>) -> Unit) {
         coroutineScope.launch {
             try {
-                action(viewModel.allSongs())
+                action(viewModel.shared.allSongs())
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -240,7 +241,7 @@ fun AlbumScreen(
                 .mapNotNull { indexByKey[it.key] }
                 .maxOrNull() ?: -1
         }.distinctUntilChanged()
-            .collect { if (error == null) viewModel.loadMore(it) }
+            .collect { if (error == null) viewModel.shared.loadMore(it) }
     }
     val isTopBarCollapsed by remember {
         derivedStateOf {
@@ -342,7 +343,7 @@ fun AlbumScreen(
                         Text(text = error?.takeIf(String::isNotBlank) ?: stringResource(Res.string.album_load_error))
                         Spacer(Modifier.height(8.dp))
                         TextButton(
-                            onClick = { viewModel.refresh() },
+                            onClick = { viewModel.shared.refresh() },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.retry)) }
                     }
@@ -377,9 +378,9 @@ fun AlbumScreen(
                                             TextButton(
                                                 onClick = {
                                                     if (albumPage?.playlistPage?.hasMore == true) {
-                                                        viewModel.loadMore(Int.MAX_VALUE)
+                                                        viewModel.shared.loadMore(Int.MAX_VALUE)
                                                     } else {
-                                                        viewModel.refresh()
+                                                        viewModel.shared.refresh()
                                                     }
                                                 },
                                                 shapes = ButtonDefaults.shapes(),
@@ -480,7 +481,7 @@ fun AlbumScreen(
                 album = album,
                 isFavorite = isFavorite,
                 onFavorite = { viewModel.toggleFavorite(album, songs) },
-                loadSongs = viewModel::allSongs,
+                loadSongs = viewModel.shared::allSongs,
                 onDismiss = { showMenu = false },
                 onPlay = {
                     playQueue(songs, 0)
@@ -516,7 +517,7 @@ fun AlbumScreen(
     PopupContent(selectedMenuSong) { song ->
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { selectedMenuSong = null },
             onStartRadio = { playerConnection?.startRadio(song) },
             onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },

@@ -159,6 +159,7 @@ import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.isVideoShelf
 import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
+import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
@@ -1377,7 +1378,7 @@ private fun ArtistSectionContent(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (release.isExplicit) ExplicitBadge()
-                        listOfNotNull(release.type, release.year).joinToString(" • ").takeIf(String::isNotBlank)?.let {
+                        listOfNotNull(release.type, release.year).joinToString(" ΓÇó ").takeIf(String::isNotBlank)?.let {
                             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -1562,7 +1563,7 @@ private fun ArtistSectionContent(
                                         item.type.takeIf { showReleaseType },
                                         item.year,
                                         item.songCount?.takeIf { it > 1 }?.let { pluralStringResource(Res.plurals.song_count, it, it) },
-                                    ).joinToString(" • ")
+                                    ).joinToString(" ΓÇó ")
                                 }
 
                                 is PlaylistItem -> {
@@ -1687,8 +1688,9 @@ private fun ArtistSongListItem(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
+                maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
             )
-            if (SongMetadataState.isInLibrary(song)) {
+            if (SongMetadataState.isInLibraryAsState(song)) {
                 Icon(
                     imageVector = SongStatusIcons.Saved,
                     contentDescription = stringResource(Res.string.saved_to_library),
@@ -1710,7 +1712,7 @@ private fun ArtistSongListItem(
                 listOfNotNull(
                     song.artists.joinToString { it.displayName },
                     song.duration?.let { formatDuration(it * 1000) },
-                ).joinToString(" • "),
+                ).joinToString(" ΓÇó "),
             modifier = Modifier.weight(0.7f).padding(horizontal = 8.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = subtitleColor,

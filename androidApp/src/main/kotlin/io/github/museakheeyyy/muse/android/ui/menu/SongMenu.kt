@@ -41,6 +41,7 @@ import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
+import io.github.museakheeyyy.muse.shared.ui.components.isDislikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.EditSongDialog
@@ -125,7 +126,7 @@ fun SongMenu(
             deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss),
             onDismiss = { if (!downloadAction.isConfirming()) onDismiss() },
             isLiked = isLiked,
-            isDisliked = SongLikeState.isDisliked(song.id),
+            isDisliked = SongLikeState.isDislikedAsState(song.id),
             isGuest = isGuest,
             isPinned = speedDialToggle.isPinned,
             downloadState =
@@ -218,7 +219,7 @@ fun SongMenu(
     if (showDetails) {
         SongDetailsSheet(song = song, onDismiss = onDismiss)
     } else if (showEditDialog) {
-        val effectiveSong = SongMetadataState.apply(song)
+        val effectiveSong = SongMetadataState.displayed(song)
         EditSongDialog(
             title = effectiveSong.title,
             artist =

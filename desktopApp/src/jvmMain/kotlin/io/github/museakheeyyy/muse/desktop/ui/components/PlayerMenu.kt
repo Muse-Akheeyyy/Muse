@@ -93,11 +93,13 @@ import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherRoomRole
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveSwitch
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.TempoPitchControls
+import io.github.museakheeyyy.muse.shared.ui.components.isDislikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsEditorScreen
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.equalizer.EqualizerDialog
@@ -614,7 +616,7 @@ fun PlayerMenuPanel(
                         ) { editingSong = track }
                     },
                     dislikeMenuAction(
-                        currentTrack?.let { PlayerState.isDisliked(it.id) } == true,
+                        currentTrack?.let { SongLikeState.isDislikedAsState(it.id) } == true,
                         onDismiss,
                         currentTrack?.let { track -> { PlayerState.toggleDislike(track) } },
                         showDescription = true,

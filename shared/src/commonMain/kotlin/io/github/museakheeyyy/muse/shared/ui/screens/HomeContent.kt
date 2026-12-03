@@ -79,6 +79,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.museakheeyyy.muse.shared.constants.CarouselItemCornerRadius
 import io.github.museakheeyyy.muse.shared.constants.CarouselItemSize
 import io.github.museakheeyyy.muse.shared.constants.CarouselItemSpacing
+import io.github.museakheeyyy.muse.shared.constants.GridCaptionSafeSpace
 import io.github.museakheeyyy.muse.shared.constants.GridScreenPadding
 import io.github.museakheeyyy.muse.shared.constants.GridTileSpacing
 import io.github.museakheeyyy.muse.shared.constants.currentGridThumbnailHeight
@@ -96,6 +97,7 @@ import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.canonicalHomeItemId
+import io.github.museakheeyyy.muse.shared.model.isPodcast
 import io.github.museakheeyyy.muse.shared.model.isVideoShelf
 import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -1024,15 +1026,38 @@ private fun HomeGallery(
     content: @Composable (Int, YTItem) -> Unit,
 ) {
     val pageCount = (shelf.items.size + rows - 1) / rows
+    val standardCaptionHeight = gridCaptionHeight(isWide)
+    val artworkHeight = (rowHeight - standardCaptionHeight).coerceAtLeast(0.dp)
+    val multilineCaptionHeight =
+        with(LocalDensity.current) {
+            val titleStyle = if (isWide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+            val subtitleStyle =
+                MaterialTheme.typography.labelSmall.copy(
+                    fontSize = if (isWide) 12.sp else 10.sp,
+                    lineHeight = if (isWide) 16.sp else 12.sp,
+                )
+            titleStyle.lineHeight.toDp() * 3 + subtitleStyle.lineHeight.toDp() +
+                4.dp +
+                GridCaptionSafeSpace
+        }
+    val multilineRowHeight = artworkHeight + multilineCaptionHeight
+    val effectiveRowHeight =
+        if (Settings.shared.multilineSongTitles &&
+            shelf.items.any { it is SongItem && !it.isPodcast }
+        ) {
+            rowHeight.coerceAtLeast(multilineRowHeight)
+        } else {
+            rowHeight
+        }
     val galleryModifier =
-        Modifier.fillMaxWidth().height(rowHeight * rows + rowSpacing * (rows - 1)).clipToBounds()
+        Modifier.fillMaxWidth().height(effectiveRowHeight * rows + rowSpacing * (rows - 1)).clipToBounds()
     val contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else GridScreenPadding)
     val pageContent: @Composable (Int) -> Unit = { page ->
         Column(Modifier.width(itemWidth), verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
             repeat(rows) { row ->
                 val index = page * rows + row
                 shelf.items.getOrNull(index)?.let { item ->
-                    Box(Modifier.fillMaxWidth().height(rowHeight).clipToBounds()) {
+                    Box(Modifier.fillMaxWidth().height(effectiveRowHeight).clipToBounds()) {
                         content(index, item)
                     }
                 }
@@ -1177,15 +1202,15 @@ internal fun homeCardSubtitle(item: YTItem): String? =
         }
 
         is PodcastItem -> {
-            listOfNotNull(item.author, item.episodeCount).joinToString(" • ")
+            listOfNotNull(item.author, item.episodeCount).joinToString(" ΓÇó ")
         }
 
         is EpisodeItem -> {
             listOfNotNull(
                 item.author?.displayName,
-                item.subtitle ?: listOfNotNull(item.publishDateText, item.viewCountText).joinToString(" • ").takeIf(String::isNotBlank),
+                item.subtitle ?: listOfNotNull(item.publishDateText, item.viewCountText).joinToString(" ΓÇó ").takeIf(String::isNotBlank),
                 item.durationText ?: item.duration?.let { formatDuration(it * 1000) },
-            ).distinct().joinToString(" • ")
+            ).distinct().joinToString(" ΓÇó ")
         }
 
         else -> {

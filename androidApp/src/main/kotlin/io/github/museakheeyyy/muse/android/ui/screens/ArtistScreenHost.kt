@@ -56,6 +56,7 @@ import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.screens.ArtistScreen
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
@@ -180,6 +181,7 @@ fun ArtistScreenHost(
         }
     }
 
+    val likedSongs by SongLikeState.likedSongs.collectAsState()
     ArtistScreen(
         listState = listState,
         onItemsVisible = viewModel.shared::loadItemMetadata,
@@ -250,7 +252,7 @@ fun ArtistScreenHost(
                 playerConnection?.playAlbum(item.id, item.title)
             }
         },
-        isSongLiked = { songId -> SongLikeState.likedSongs.any { it.id == songId } },
+        isSongLiked = { songId -> likedSongs.any { it.id == songId } },
         onLikeSong = { SongLikeState.toggleLike(it) },
         onBackClick = onBackClick,
         onMenuClick = { showArtistMenu = true },
@@ -378,7 +380,7 @@ fun ArtistScreenHost(
             PopupContent(selectedMenuSong) { song ->
                 SongMenu(
                     song = song,
-                    isLiked = SongLikeState.isLiked(song.id),
+                    isLiked = SongLikeState.isLikedAsState(song.id),
                     onDismiss = { selectedMenuSong = null },
                     onStartRadio = playerConnection?.let { connection -> { connection.startRadio(song) } },
                     onPlayNext = { playerConnection?.addToQueue(song, true) },

@@ -69,6 +69,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.queued
 import io.github.museakheeyyy.muse.shared.generated.resources.remove
 import io.github.museakheeyyy.muse.shared.generated.resources.retry
 import io.github.museakheeyyy.muse.shared.generated.resources.see_all
+import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -249,7 +250,12 @@ private fun DownloadQueueRow(
     val songId = request.song.id
     Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(request.song.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                request.song.title,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             val progress = request.totalBytes?.takeIf { it > 0 }?.let { (request.downloadedBytes.toFloat() / it).coerceIn(0f, 1f) }
             val status =
                 when (request.state) {

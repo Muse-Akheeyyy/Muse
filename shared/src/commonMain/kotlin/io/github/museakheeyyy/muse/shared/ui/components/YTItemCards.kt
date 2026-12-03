@@ -109,6 +109,7 @@ import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
 import io.github.museakheeyyy.muse.shared.model.thumbnailAspectRatio
 import io.github.museakheeyyy.muse.shared.settings.ArtistNameAliases
+import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
@@ -262,7 +263,7 @@ fun SongListItem(
     longClickEnabled: Boolean = true,
     enabled: Boolean = !song.isUnavailable,
 ) {
-    val effectiveSong = SongMetadataState.apply(song)
+    val effectiveSong = SongMetadataState.displayed(song)
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
     val colors = animateCurrentSongColors(isCurrent)
     val contentColor = colors.content
@@ -362,6 +363,7 @@ fun SongListItem(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
                 color = contentColor,
+                maxLines = if (!effectiveSong.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -378,7 +380,7 @@ fun SongListItem(
                 )
 
                 if (showAlbum && effectiveSong.album != null) {
-                    Text(text = " • ", style = MaterialTheme.typography.bodySmall, color = subtitleColor)
+                    Text(text = " ΓÇó ", style = MaterialTheme.typography.bodySmall, color = subtitleColor)
                     MetadataLink(
                         text = effectiveSong.album.name,
                         id = effectiveSong.album.id,
@@ -395,7 +397,7 @@ fun SongListItem(
                     val mins = it / 60
                     val secs = it % 60
                     Text(
-                        text = " • $mins:${secs.toString().padStart(2, '0')}",
+                        text = " ΓÇó $mins:${secs.toString().padStart(2, '0')}",
                         style = MaterialTheme.typography.bodySmall,
                         color = subtitleColor,
                         maxLines = 1,
@@ -429,6 +431,7 @@ fun ListItemTitle(
     style: TextStyle = MaterialTheme.typography.bodyLarge,
     fontWeight: FontWeight = FontWeight.Medium,
     color: Color = MaterialTheme.colorScheme.onSurface,
+    maxLines: Int = 1,
 ) {
     Row(
         modifier = modifier,
@@ -441,7 +444,7 @@ fun ListItemTitle(
             style = style,
             fontWeight = fontWeight,
             color = color,
-            maxLines = 1,
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
         )
         if (isExplicit) ExplicitBadge()
@@ -483,6 +486,7 @@ fun YTGridItem(
     artwork: AlbumArtworkSource? = null,
     showDurationBadge: Boolean = false,
 ) {
+    val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val itemEnabled = enabled && !item.isUnavailable
     val pageArtwork = artwork ?: rememberAlbumArtworkSource(item, onClick)
     val onMenuClick = onShowMenu?.let { show -> { show(item) } } ?: onLongClick
@@ -646,12 +650,12 @@ fun YTGridItem(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: item.displayTitle,
+                text = displayedSong?.title ?: item.displayTitle,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
+                maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
+                softWrap = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
@@ -660,7 +664,7 @@ fun YTGridItem(
             val subtitle =
                 subtitleOverride ?: when (item) {
                     is SongItem -> {
-                        SongMetadataState.apply(item).artists.joinToString { it.displayName }
+                        (displayedSong ?: item).artists.joinToString { it.displayName }
                     }
 
                     is AlbumItem -> {
@@ -673,7 +677,7 @@ fun YTGridItem(
 
                     is PlaylistItem -> {
                         listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount)
-                            .joinToString(" • ")
+                            .joinToString(" ΓÇó ")
                             .ifEmpty { stringResource(Res.string.playlist) }
                     }
 
@@ -696,7 +700,7 @@ fun YTGridItem(
                     verticalAlignment = Alignment.Top,
                     horizontalArrangement = if (item is ArtistItem) Arrangement.Center else Arrangement.Start,
                 ) {
-                    ItemStatusBadges((item as? SongItem)?.let(SongMetadataState::apply) ?: item)
+                    ItemStatusBadges(displayedSong ?: item)
                     if (subtitleOverride != null) {
                         Text(
                             text = subtitleOverride,
@@ -710,7 +714,7 @@ fun YTGridItem(
 
                         if (item is SongItem) {
                             SongSubtitle(
-                                SongMetadataState.apply(item),
+                                displayedSong ?: item,
                                 onArtistClick,
                                 clickableMetadata,
                                 subtitleStyle,
@@ -721,9 +725,16 @@ fun YTGridItem(
                             val type = item.type ?: stringResource(Res.string.album_type)
                             val trackCount = item.songCount?.let { pluralStringResource(Res.plurals.n_track, it, it) }
                             val year = item.year?.takeIf { showAlbumYear }
-                            val detail = if (year != null) listOfNotNull(year, trackCount).joinToString(" • ") else trackCount ?: item.year
+                            val detail =
+                                if (year !=
+                                    null
+                                ) {
+                                    listOfNotNull(year, trackCount).joinToString(" ΓÇó ")
+                                } else {
+                                    trackCount ?: item.year
+                                }
                             SuffixedSubtitle(
-                                fullSuffix = listOfNotNull(type, detail).joinToString(" • "),
+                                fullSuffix = listOfNotNull(type, detail).joinToString(" ΓÇó "),
                                 compactSuffix = year ?: type,
                                 style = subtitleStyle,
                                 color = subtitleColor,
@@ -774,6 +785,7 @@ fun YTListItem(
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     onAlbumPlay: (() -> Unit)? = null,
 ) {
+    val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
     val itemEnabled = enabled && !item.isUnavailable
     val currentSong = isCurrent && (item is SongItem || item is EpisodeItem)
@@ -854,23 +866,24 @@ fun YTListItem(
 
         Column(modifier = Modifier.weight(1f)) {
             ListItemTitle(
-                text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: item.displayTitle,
+                text = displayedSong?.title ?: item.displayTitle,
                 isExplicit = isDesktop && (item as? SongItem)?.isExplicit == true,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
+                maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
             )
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ItemStatusBadges((item as? SongItem)?.let(SongMetadataState::apply) ?: item, showExplicit = !isDesktop)
+                ItemStatusBadges(displayedSong ?: item, showExplicit = !isDesktop)
 
                 if (item is SongItem || item is AlbumItem) {
                     val subtitleStyle = MaterialTheme.typography.labelSmall
                     if (item is SongItem) {
                         SongSubtitle(
-                            SongMetadataState.apply(item),
+                            displayedSong ?: item,
                             onArtistClick,
                             clickableMetadata,
                             subtitleStyle,
@@ -883,7 +896,7 @@ fun YTListItem(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             val type = item.type ?: stringResource(Res.string.album_type)
                             Text(
-                                text = "$type • ",
+                                text = "$type ΓÇó ",
                                 style = subtitleStyle,
                                 color = subtitleColor,
                                 maxLines = 1,
@@ -901,7 +914,7 @@ fun YTListItem(
                             val detail = count ?: item.year
                             if (detail != null) {
                                 Text(
-                                    text = " • $detail",
+                                    text = " ΓÇó $detail",
                                     style = subtitleStyle,
                                     color = subtitleColor,
                                     maxLines = 1,
@@ -920,14 +933,17 @@ fun YTListItem(
                             }
 
                             is PlaylistItem -> {
-                                listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount).joinToString(" • ")
+                                listOfNotNull(
+                                    item.author?.let { ArtistNameAliases.resolve(null, it) },
+                                    item.songCount,
+                                ).joinToString(" ΓÇó ")
                             }
 
                             is PodcastItem -> {
                                 listOfNotNull(
                                     item.author?.let { ArtistNameAliases.resolve(null, it) },
                                     item.episodeCount,
-                                ).joinToString(" • ")
+                                ).joinToString(" ΓÇó ")
                             }
 
                             is EpisodeItem -> {
@@ -935,7 +951,7 @@ fun YTListItem(
                                     item.author?.displayName,
                                     item.publishDateText,
                                     item.duration?.let { formatDuration(it * 1000) },
-                                ).joinToString(" • ")
+                                ).joinToString(" ΓÇó ")
                             }
 
                             is BrowseItem -> {
@@ -1020,7 +1036,7 @@ private fun SuffixedSubtitle(
             artistLine()
             for (suffix in listOf(fullSuffix, compactSuffix)) {
                 Text(
-                    if (suffix.isEmpty()) "" else " • $suffix",
+                    if (suffix.isEmpty()) "" else " ΓÇó $suffix",
                     style = style,
                     color = color,
                     maxLines = 1,
