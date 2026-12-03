@@ -70,6 +70,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.account_login_with_token
 import io.github.museakheeyyy.muse.shared.generated.resources.account_login_with_token_hint
 import io.github.museakheeyyy.muse.shared.generated.resources.account_logout_confirm
+import io.github.museakheeyyy.muse.shared.generated.resources.account_logout_message
 import io.github.museakheeyyy.muse.shared.generated.resources.account_menu_license
 import io.github.museakheeyyy.muse.shared.generated.resources.account_menu_title
 import io.github.museakheeyyy.muse.shared.generated.resources.account_sign_in
@@ -384,8 +385,8 @@ internal fun AccountMenuContent(
     PopupVisibility(visible = showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text(stringResource(Res.string.action_logout)) },
-            text = { Text(stringResource(Res.string.account_logout_confirm)) },
+            title = { Text(stringResource(Res.string.account_logout_confirm)) },
+            text = { Text(stringResource(Res.string.account_logout_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
