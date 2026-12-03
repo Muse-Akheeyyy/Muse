@@ -92,9 +92,11 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
+import io.github.museakheeyyy.muse.shared.model.isPodcast
 import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
 import io.github.museakheeyyy.muse.shared.settings.ArtistNameAliases
+import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
@@ -168,7 +170,7 @@ fun SongMetadataRow(
                 buildString {
                     append(effectiveSong.artists.joinToString { it.displayName })
                     effectiveSong.duration?.let {
-                        if (isNotEmpty()) append(" ·\u00a0")
+                        if (isNotEmpty()) append(" ┬╖\u00a0")
                         append(formatDuration(it * 1000))
                     }
                 },
@@ -384,6 +386,7 @@ fun YTListItem(
                     fontWeight = FontWeight.Medium,
                     color = contentColor,
                     modifier = Modifier,
+                    maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
                 )
 
                 if (item is SongItem) {

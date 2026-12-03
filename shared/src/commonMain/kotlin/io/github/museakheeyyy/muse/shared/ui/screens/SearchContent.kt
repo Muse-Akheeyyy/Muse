@@ -119,6 +119,7 @@ import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.displayThumbnailUrl
 import io.github.museakheeyyy.muse.shared.model.filterAvailableSearchFilters
+import io.github.museakheeyyy.muse.shared.model.isPodcast
 import io.github.museakheeyyy.muse.shared.model.isVideoShelf
 import io.github.museakheeyyy.muse.shared.model.thumbnailAspectRatio
 import io.github.museakheeyyy.muse.shared.settings.ArtistNameAliases
@@ -1326,7 +1327,7 @@ private fun TopResultCard(
                                             mainItem.monthlyListeners?.let {
                                                 monthlyAudienceText(it, text.monthlyAudienceShort)
                                             } ?: mainItem.subscribers,
-                                        ).joinToString(" • "),
+                                        ).joinToString(" ΓÇó "),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -1476,7 +1477,7 @@ private fun TopResultCard(
                                                 mainItem.monthlyListeners?.let {
                                                     monthlyAudienceText(it, text.monthlyAudienceShort)
                                                 } ?: mainItem.subscribers,
-                                            ).joinToString(" • "),
+                                            ).joinToString(" ΓÇó "),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -1563,7 +1564,15 @@ private fun TopResultCard(
                                             style =
                                                 if (isWide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
+                                            maxLines =
+                                                if (mainItem is SongItem &&
+                                                    !mainItem.isPodcast &&
+                                                    Settings.shared.multilineSongTitles
+                                                ) {
+                                                    3
+                                                } else {
+                                                    1
+                                                },
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1587,7 +1596,7 @@ private fun TopResultCard(
                                                     color = subtitleColor,
                                                 )
                                                 Text(
-                                                    text = " • ",
+                                                    text = " ΓÇó ",
                                                     style = subtitleStyle,
                                                     color = subtitleColor,
                                                 )
@@ -1605,11 +1614,11 @@ private fun TopResultCard(
                                                     listOfNotNull(
                                                         mainItem.duration?.let { formatDuration(it * 1000) },
                                                         mainItem.playCountText,
-                                                    ).joinToString(" • ")
+                                                    ).joinToString(" ΓÇó ")
                                                 if (suffix.isNotEmpty()) {
                                                     FittingText(
-                                                        text = " • $suffix",
-                                                        compactText = " • ${suffix.withoutPlaybackCountLabel()}",
+                                                        text = " ΓÇó $suffix",
+                                                        compactText = " ΓÇó ${suffix.withoutPlaybackCountLabel()}",
                                                         style = subtitleStyle,
                                                         color = subtitleColor,
                                                     )
@@ -1818,7 +1827,12 @@ private fun TopResultItem(
                 text = item.displayTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                maxLines =
+                    if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) {
+                        3
+                    } else {
+                        1
+                    },
                 overflow = TextOverflow.Ellipsis,
                 color = if (isCurrentSong) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             )
@@ -1850,10 +1864,10 @@ private fun TopResultItem(
                         listOfNotNull(
                             item.duration?.let { formatDuration(it * 1000) },
                             item.playCountText,
-                        ).joinToString(" • ")
+                        ).joinToString(" ΓÇó ")
 
                     if (metadata.isNotEmpty()) {
-                        val separator = if (artists.isEmpty()) "" else " • "
+                        val separator = if (artists.isEmpty()) "" else " ΓÇó "
                         FittingText(
                             text = "$separator$metadata",
                             compactText = "$separator${metadata.withoutPlaybackCountLabel()}",
@@ -2169,14 +2183,14 @@ private fun searchItemSubtitle(
                 item.artists.joinToString(", ") { it.displayName }.takeIf { it.isNotBlank() },
                 item.duration?.let { formatDuration(it * 1000) },
                 item.playCountText,
-            ).joinToString(" ·\u00a0")
+            ).joinToString(" ┬╖\u00a0")
         }
 
         is AlbumItem -> {
             listOfNotNull(
                 item.artists.joinToString(", ") { it.displayName }.takeIf { it.isNotBlank() },
                 item.year,
-            ).joinToString(" ·\u00a0")
+            ).joinToString(" ┬╖\u00a0")
         }
 
         is ArtistItem -> {
@@ -2184,11 +2198,11 @@ private fun searchItemSubtitle(
         }
 
         is PlaylistItem -> {
-            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount).joinToString(" ·\u00a0")
+            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount).joinToString(" ┬╖\u00a0")
         }
 
         is PodcastItem -> {
-            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.episodeCount).joinToString(" ·\u00a0")
+            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.episodeCount).joinToString(" ┬╖\u00a0")
         }
 
         is EpisodeItem -> {
@@ -2196,7 +2210,7 @@ private fun searchItemSubtitle(
                 item.author?.displayName,
                 item.publishDateText,
                 item.duration?.let { formatDuration(it * 1000) },
-            ).joinToString(" ·\u00a0")
+            ).joinToString(" ┬╖\u00a0")
         }
 
         else -> {
@@ -2218,7 +2232,7 @@ private fun quickSearchItemSubtitle(
             is EpisodeItem -> text.episode
             else -> null
         }
-    return listOfNotNull(type, searchItemSubtitle(item, text).takeIf { it.isNotBlank() }).joinToString(" ·\u00a0")
+    return listOfNotNull(type, searchItemSubtitle(item, text).takeIf { it.isNotBlank() }).joinToString(" ┬╖\u00a0")
 }
 
 @Composable
