@@ -174,6 +174,7 @@ import io.github.museakheeyyy.muse.shared.constants.PlaybackClientStatsLaunchesK
 import io.github.museakheeyyy.muse.shared.constants.PlaybackPitchKey
 import io.github.museakheeyyy.muse.shared.constants.PlaybackSpeedKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerActionsAtBottomKey
+import io.github.museakheeyyy.muse.shared.constants.PlayerBottomButtonsKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerConfigRemoteEtagKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerConfigRemoteSourceUrlKey
 import io.github.museakheeyyy.muse.shared.constants.PlaylistCollectionSortingsKey
@@ -449,6 +450,13 @@ class Settings(
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
     var useRoundedRectPlayButton by preference(false)
     var playerActionsAtBottom by preference(PlayerActionsAtBottomKey, false)
+    var playerBottomButtons by preference(
+        PlayerBottomButtonsKey,
+        PlayerBottomButtons.Default,
+        SettingType.STRING,
+        { key, default -> PlayerBottomButtons.decode(settings.getString(key, default.encode())) },
+        { key, value -> settings.putString(key, value.encode()) },
+    )
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
     var immersivePlayer by preference(false)

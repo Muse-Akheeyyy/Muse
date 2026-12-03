@@ -225,6 +225,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsContrastScrim
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsOffsetEditor
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
+import io.github.museakheeyyy.muse.shared.ui.components.playerBottomButtonOrder
 import io.github.museakheeyyy.muse.shared.ui.components.playerControlBlend
 import io.github.museakheeyyy.muse.shared.ui.components.rememberBottomSheetState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberTrackMarquee
@@ -2586,6 +2587,7 @@ fun PlayerScreen(
                                             // The player menu also opens the sleep timer.
                                             showSleepTimerButton = !playerActionsAtBottom,
                                             compactHandleSpace = usesCompactQueuePeek,
+                                            buttonOrder = playerBottomButtonOrder(isTv),
                                         )
                                     }
                                 },

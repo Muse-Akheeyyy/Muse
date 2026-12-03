@@ -61,6 +61,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.volume
 import io.github.museakheeyyy.muse.shared.model.RepeatMode
 import io.github.museakheeyyy.muse.shared.playback.LocalPlayerSession
 import io.github.museakheeyyy.muse.shared.playback.SleepTimerState
+import io.github.museakheeyyy.muse.shared.settings.PlayerBottomButton
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.focusOutline
@@ -115,6 +116,7 @@ internal fun PlayerBottomControls(
     controlHeight: Dp = QueuePeekHeight,
     touchTarget: Dp = 40.dp,
     showQueueHandle: Boolean = true,
+    buttonOrder: List<PlayerBottomButton>? = null,
 ) {
     val hapticManager = rememberMetrolistHaptics()
     val playerConnection = LocalPlayerSession.current
@@ -257,6 +259,7 @@ internal fun PlayerBottomControls(
                     isVideoActive = isVideoActive,
                     isVideoEnabled = isVideoEnabled,
                     touchTarget = touchTarget,
+                    buttonOrder = buttonOrder,
                 )
             }
 
