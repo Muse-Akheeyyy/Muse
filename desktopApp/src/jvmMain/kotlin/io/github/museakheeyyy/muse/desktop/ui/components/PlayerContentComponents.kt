@@ -73,6 +73,7 @@ import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.settings.PlayerBackgroundStyle
 import io.github.museakheeyyy.muse.shared.settings.PlayerType
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.LiveBadge
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerLikeShareButtons
@@ -80,6 +81,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlayerPrimaryControls
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControls
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControlsText
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.menu.cursorContextMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
@@ -254,7 +256,7 @@ fun PlayerCoreContent(
 
                 Box {
                     PlayerLikeShareButtons(
-                        isLiked = currentTrack?.let { PlayerState.isLiked(it.id) } == true,
+                        isLiked = currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true,
                         onLikeClick = { currentTrack?.let { PlayerState.toggleLike(it) } },
                         onShareClick = {
                             currentTrack?.let { track ->

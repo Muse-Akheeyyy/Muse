@@ -120,6 +120,7 @@ import io.github.museakheeyyy.muse.shared.settings.PlayerType
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.SliderStyle
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.LiveBadge
@@ -128,6 +129,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlayerPrimaryControls
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControls
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControlsText
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberTrackMarquee
 import io.github.museakheeyyy.muse.shared.ui.components.sliders.PlaybackProgressSlider
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -577,7 +579,7 @@ fun StandardBottomPlayer(
             }
 
             val artists = PlayerState.currentTrack?.artists ?: emptyList()
-            val isLiked = PlayerState.currentTrack?.let { PlayerState.isLiked(it.id) } == true
+            val isLiked = PlayerState.currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true
 
             // Component fit: the labeled controls and like and share buttons need 960 dp beside the track info.
             val isCompact = width < 600.dp

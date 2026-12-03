@@ -90,6 +90,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicato
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.screens.AlbumContent
@@ -516,7 +517,7 @@ fun AlbumScreen(
     PopupContent(selectedMenuSong) { song ->
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { selectedMenuSong = null },
             onStartRadio = { playerConnection?.startRadio(song) },
             onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },

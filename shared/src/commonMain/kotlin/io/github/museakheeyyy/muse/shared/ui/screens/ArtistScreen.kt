@@ -1690,7 +1690,7 @@ private fun ArtistSongListItem(
                 color = contentColor,
                 maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
             )
-            if (SongMetadataState.isInLibrary(song)) {
+            if (SongMetadataState.isInLibraryAsState(song)) {
                 Icon(
                     imageVector = SongStatusIcons.Saved,
                     contentDescription = stringResource(Res.string.saved_to_library),

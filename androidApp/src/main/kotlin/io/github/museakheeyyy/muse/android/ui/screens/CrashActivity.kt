@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Metrolist Project (C) 2026
  * Licensed under GPL-3.0 | See git history for contributors
  */
@@ -141,7 +141,7 @@ import java.util.Locale
 
 class CrashActivity : ComponentActivity() {
     companion object {
-        const val ACTION_UPDATES = "io.github.museakheeyyy.muse.music.crash.UPDATES"
+        const val ACTION_UPDATES = "io.github.museakheeyyy.muse.crash.UPDATES"
     }
 
     private val incomingUpdateActionState = mutableStateOf(false)
@@ -642,7 +642,7 @@ private fun CrashUpdateButton(onUpdate: () -> Unit) {
     TextButton(onClick = onUpdate, shapes = ButtonDefaults.shapes()) {
         Text(
             when {
-                release != null -> "${stringResource(Res.string.crash_updates_action)} ·\u00a0${release.version}"
+                release != null -> "${stringResource(Res.string.crash_updates_action)} Â·\u00a0${release.version}"
                 state is AppUpdateState.Checking -> stringResource(Res.string.crash_updates_checking)
                 state is AppUpdateState.Error -> stringResource(Res.string.crash_updates_error)
                 state is AppUpdateState.UpToDate -> stringResource(Res.string.crash_updates_no_updates)

@@ -85,6 +85,7 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
 import io.github.museakheeyyy.muse.shared.state.AlbumLikeToggleAlreadyInProgressException
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
+import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionHeaderNavigation
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionSongsLoadingPlaceholder
@@ -205,8 +206,9 @@ fun AlbumScreen(
             }
         }
     }
+    val songMetadataRevision by SongMetadataState.revision.collectAsState()
     val displayedSongs =
-        remember(page.songs, downloadedSongIds, searchQuery) {
+        remember(page.songs, downloadedSongIds, searchQuery, songMetadataRevision) {
             songs.filterForPlaylistSearch(searchQuery)
         }
 

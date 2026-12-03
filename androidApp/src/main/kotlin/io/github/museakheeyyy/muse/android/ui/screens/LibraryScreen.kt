@@ -147,6 +147,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlaylistDeleteConfirmati
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.ScrollingAddButton
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberScrollingFabState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
@@ -343,7 +344,7 @@ fun LibraryScreen(
         val songs =
             when (type) {
                 "liked" -> {
-                    SongLikeState.likedSongs.ifEmpty {
+                    SongLikeState.likedSongs.value.ifEmpty {
                         database
                             .dao()
                             .likedSongsByCreateDateAsc()
@@ -617,7 +618,7 @@ fun LibraryScreen(
             item is SongItem -> {
                 SongMenu(
                     song = item,
-                    isLiked = SongLikeState.isLiked(item.id),
+                    isLiked = SongLikeState.isLikedAsState(item.id),
                     onDismiss = { menuItem = null },
                     onPlay = { playSong(item, playerConnection, scope) },
                     onStartRadio = { playerConnection?.startRadio(item) },

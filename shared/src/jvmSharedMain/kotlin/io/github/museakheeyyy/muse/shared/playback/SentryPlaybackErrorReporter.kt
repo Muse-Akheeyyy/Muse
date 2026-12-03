@@ -1,7 +1,7 @@
-package io.github.museakheeyyy.muse.shared.playback
+﻿package io.github.museakheeyyy.muse.shared.playback
 
-import io.github.museakheeyyy.muse.innertubex.extraction.StreamDiagnostics
-import io.github.museakheeyyy.muse.innertubex.extraction.StreamResolveException
+import com.metrolist.innertubex.extraction.StreamDiagnostics
+import com.metrolist.innertubex.extraction.StreamResolveException
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.utils.PLAYBACK_FAILURE_LOG_PREFIX
 import io.github.museakheeyyy.muse.shared.utils.redactDiagnosticText

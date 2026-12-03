@@ -218,6 +218,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.SongSwipeActions
 import io.github.museakheeyyy.muse.shared.ui.components.SwipeBackLayout
 import io.github.museakheeyyy.muse.shared.ui.components.UnavailableSongSnackbar
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import io.github.museakheeyyy.muse.shared.ui.components.rememberBottomSheetState
 import io.github.museakheeyyy.muse.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
@@ -1943,7 +1944,7 @@ fun MobileApp(
             }
 
             YouTubeSyncSnackbar(snackbarHostState)
-            PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice) {
+            PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
                 AlertDialog(
                     onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
                     title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
@@ -1966,7 +1967,11 @@ fun MobileApp(
                     },
                 )
             }
-            PopupVisibility(visible = ScrobbleSessions.showLastFmExpiredNotice && !YouTubeSessionState.showExpiredSessionNotice) {
+            PopupVisibility(
+                visible =
+                    ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
+                        !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
+            ) {
                 AlertDialog(
                     onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
                     title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
@@ -2130,7 +2135,7 @@ fun MobileApp(
                                 val miniPlayerActive = !sheetState.isExpanded
                                 val positionMs = playerSession.currentPosition.collectWhilePlayerActive(miniPlayerActive)
                                 val song = playbackState.currentSong
-                                val isLiked = SongLikeState.isLiked(song.id)
+                                val isLiked = SongLikeState.isLikedAsState(song.id)
                                 val artist = song.artists.firstOrNull { !it.id.isNullOrBlank() }
                                 val artistId = artist?.id
                                 val isArtistSubscribed = rememberArtistSubscription(database, artistId)

@@ -38,6 +38,7 @@ import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuPlaybackActions
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
 import io.github.museakheeyyy.muse.shared.ui.playback.LocalPlaybackController
@@ -291,7 +292,7 @@ private fun rememberStatisticsItemMenu(
             is SongItem -> {
                 SongMenu(
                     song = item,
-                    isLiked = SongLikeState.isLiked(item.id),
+                    isLiked = SongLikeState.isLikedAsState(item.id),
                     onDismiss = { menuItem = null },
                     onStartRadio = player?.let { connection -> { connection.startRadio(item) } },
                     onPlayNext = { player?.addToQueue(item, playNext = true) },

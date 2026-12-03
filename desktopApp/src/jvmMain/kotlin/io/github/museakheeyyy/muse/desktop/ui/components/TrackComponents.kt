@@ -99,6 +99,7 @@ import io.github.museakheeyyy.muse.shared.settings.ArtistNameAliases
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
+import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.ListItemTitle
@@ -106,6 +107,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.animateCurrentSongColors
 import io.github.museakheeyyy.muse.shared.ui.components.animatedCurrentSongArtworkShape
 import io.github.museakheeyyy.muse.shared.ui.components.currentSongSemantics
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.components.rememberCurrentSongArtworkRotation
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -143,13 +145,13 @@ fun SongMetadataRow(
     modifier: Modifier = Modifier,
     contentColor: Color = colorScheme.onSurfaceVariant,
 ) {
-    val effectiveSong = SongMetadataState.apply(song)
+    val effectiveSong = SongMetadataState.displayed(song)
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (PlayerState.isLiked(song.id)) {
+        if (SongLikeState.isLikedAsState(song.id)) {
             Icon(
                 imageVector = SongStatusIcons.Liked,
                 contentDescription = stringResource(Res.string.song_liked),
@@ -380,7 +382,7 @@ fun YTListItem(
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 ListItemTitle(
-                    text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: item.displayTitle,
+                    text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: item.displayTitle,
                     isExplicit = (item as? SongItem)?.isExplicit == true,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,

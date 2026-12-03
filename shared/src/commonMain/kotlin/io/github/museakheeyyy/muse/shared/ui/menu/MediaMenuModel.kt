@@ -89,6 +89,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.Material3MenuGroup
 import io.github.museakheeyyy.muse.shared.ui.components.Material3MenuItemData
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
+import io.github.museakheeyyy.muse.shared.ui.components.isInLibraryAsState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.monthlyAudienceText
@@ -216,7 +217,7 @@ fun songMediaMenuModel(
     val unlikeLabel = stringResource(Res.string.unlike)
     val libraryAction =
         if (showLibraryAction && SongLibraryState.canToggle(song)) {
-            val inLibrary = SongLibraryState.isInLibrary(song)
+            val inLibrary = SongLibraryState.isInLibraryAsState(song)
             action(
                 if (inLibrary) MetrolistIcons.Outlined.LibraryMusic else MetrolistIcons.Outlined.LibraryAdd,
                 stringResource(if (inLibrary) Res.string.remove_from_library else Res.string.add_to_library),

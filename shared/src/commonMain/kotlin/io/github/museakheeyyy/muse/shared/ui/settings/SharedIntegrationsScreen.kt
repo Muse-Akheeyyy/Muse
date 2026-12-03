@@ -65,8 +65,8 @@ import io.github.museakheeyyy.muse.shared.discord.DiscordPlaybackUpdate
 import io.github.museakheeyyy.muse.shared.discord.DiscordRpcManager
 import io.github.museakheeyyy.muse.shared.discord.DiscordUser
 import io.github.museakheeyyy.muse.shared.discord.discordPlaybackTimestamps
-import io.github.museakheeyyy.muse.shared.discord.discordSettingsVisible
 import io.github.museakheeyyy.muse.shared.discord.resolveDiscordButtonLabel
+import io.github.museakheeyyy.muse.shared.discord.setDiscordSettingsVisible
 import io.github.museakheeyyy.muse.shared.generated.resources.*
 import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherManager
 import io.github.museakheeyyy.muse.shared.model.SongItem
@@ -130,8 +130,8 @@ fun SharedIntegrationsScreen(
     modifier: Modifier = Modifier,
 ) {
     DisposableEffect(host.platform, Settings.shared.enableDiscordIntegration) {
-        discordSettingsVisible = Settings.shared.enableDiscordIntegration
-        onDispose { discordSettingsVisible = false }
+        setDiscordSettingsVisible(Settings.shared.enableDiscordIntegration)
+        onDispose { setDiscordSettingsVisible(false) }
     }
     val scope = rememberCoroutineScope()
     val accessToken by DiscordRpcManager.accessTokenFlow.collectAsState()
@@ -242,8 +242,8 @@ private fun buildIntegrationsRegistry(
     val discordLoggedIn = !accessToken.isNullOrBlank()
     val discordSettingsEnabled = settings.enableDiscordIntegration && discordLoggedIn
     val showAllDiscordSettings = settings.enableDiscordIntegration && !discordLoggedIn
-    val lastFmAccount = ScrobbleSessions.current(ScrobbleProvider.LAST_FM)
-    val listenBrainzAccount = ScrobbleSessions.current(ScrobbleProvider.LISTEN_BRAINZ)
+    val lastFmAccount = ScrobbleSessions.lastFmAccount.collectAsState().value
+    val listenBrainzAccount = ScrobbleSessions.listenBrainzAccount.collectAsState().value
     val discordStatus =
         when {
             host.discordLoginInProgress || connectionStatus == DiscordRpcManager.Status.Authorizing -> {

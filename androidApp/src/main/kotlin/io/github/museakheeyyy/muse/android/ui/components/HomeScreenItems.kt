@@ -38,6 +38,7 @@ import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.icons.SongStatusIcons
 import kotlinx.coroutines.CoroutineScope
 import org.jetbrains.compose.resources.stringResource
@@ -146,7 +147,7 @@ private fun SongStatusBadges(
     song: SongItem,
     isDownloaded: Boolean = false,
 ) {
-    val isLiked = SongLikeState.isLiked(song.id)
+    val isLiked = SongLikeState.isLikedAsState(song.id)
     if (!isLiked && song.libraryRemoveToken == null && !isDownloaded && !song.isExplicit) return
 
     Row(

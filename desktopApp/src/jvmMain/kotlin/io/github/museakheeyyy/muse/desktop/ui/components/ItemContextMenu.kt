@@ -168,6 +168,8 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
+import io.github.museakheeyyy.muse.shared.ui.components.isDislikedAsState
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.localizedBuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.CursorContextMenuState
@@ -307,8 +309,8 @@ fun SongContextMenu(
     }
     MediaContextMenu(expanded = expanded && !showEditDialog && !showDetails, offset = offset, onDismiss = onDismiss) {
         val playback = LocalPlaybackController.current
-        val isLiked = PlayerState.isLiked(song.id)
-        val isDisliked = PlayerState.isDisliked(song.id)
+        val isLiked = SongLikeState.isLikedAsState(song.id)
+        val isDisliked = SongLikeState.isDislikedAsState(song.id)
         val isGuest = PlayerState.isListenTogetherGuest()
         val downloadState = mediaDownloadState(song.id)
         val isPinned = song.id in HomeState.uiState.speedDialPinnedIds

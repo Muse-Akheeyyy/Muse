@@ -26,6 +26,7 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.BuiltinPlaylistMenuButton
 import io.github.museakheeyyy.muse.shared.ui.screens.DeleteHistoryDialog
@@ -100,7 +101,7 @@ fun HistoryScreen(
         val song = entry.toSongItem()
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { menuEntry = null },
             onStartRadio = { playerConnection.startRadio(song) },
             onPlayNext = { playerConnection.addToQueue(song, playNext = true) },

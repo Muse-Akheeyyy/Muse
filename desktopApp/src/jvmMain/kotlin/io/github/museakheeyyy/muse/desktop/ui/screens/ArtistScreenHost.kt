@@ -42,6 +42,7 @@ import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.playback.fullArtistShelfQueue
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.menu.contextMenuAnchor
@@ -130,6 +131,11 @@ fun ArtistScreenHost() {
     ) {
         ArtistState.refreshAppleMusicArtwork()
     }
+    val likedSongIds by SongLikeState.likedSongIdsForDisplay.collectAsState(
+        remember {
+            SongLikeState.likedSongsForDisplay.mapTo(hashSetOf()) { it.id }
+        },
+    )
     ArtistScreen(
         artist = displayArtist,
         artistId = artistId,
@@ -166,7 +172,7 @@ fun ArtistScreenHost() {
         },
         onSectionClick = { browseId, params, title -> BrowseState.fetchBrowseData(browseId, params, title) },
         onPlayItem = { if (it is AlbumItem) PlaylistAlbumState.playAlbum(it.id) },
-        isSongLiked = PlayerState::isLiked,
+        isSongLiked = { songId -> songId.isNotBlank() && songId in likedSongIds },
         onLikeSong = PlayerState::toggleLike,
         onBackClick = { navigator.goBack() },
         onMenuClick = artistMenu::open,

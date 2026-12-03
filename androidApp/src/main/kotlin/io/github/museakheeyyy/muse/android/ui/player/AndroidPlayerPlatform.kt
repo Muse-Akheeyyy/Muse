@@ -72,6 +72,7 @@ import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
+import io.github.museakheeyyy.muse.shared.ui.components.isDislikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsShareDialog
 import io.github.museakheeyyy.muse.shared.ui.player.PlayerArtworkCrossfade
 import io.github.museakheeyyy.muse.shared.ui.player.PlayerPlatform
@@ -546,7 +547,7 @@ class AndroidPlayerPlatform(
             duration = durationText,
             thumbnailUrl = song.thumbnail,
             isLiked = isLiked,
-            isDisliked = SongLikeState.isDisliked(song.id),
+            isDisliked = SongLikeState.isDislikedAsState(song.id),
             onDislike = { playerConnection.toggleDislike(song) },
             onDismiss = onDismiss,
             onRemoveFromQueue = onRemoveFromQueue,

@@ -487,7 +487,7 @@ fun SpeedDialGridItem(
                 ExplicitBadge()
             }
             Text(
-                text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: displayItem.title,
+                text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 color = Color.White,
