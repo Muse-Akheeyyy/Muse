@@ -97,6 +97,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.playlist_direction
 import io.github.museakheeyyy.muse.shared.generated.resources.playlist_direction_descending
 import io.github.museakheeyyy.muse.shared.generated.resources.song_count
 import io.github.museakheeyyy.muse.shared.generated.resources.try_again
+import io.github.museakheeyyy.muse.shared.generated.resources.you
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.EpisodeItem
@@ -1026,7 +1027,11 @@ private fun LibraryItem(
             is PlaylistItem -> {
                 listOfNotNull(
                     parseDisplayCount(item.songCount)?.let { pluralStringResource(Res.plurals.song_count, it, it) },
-                    item.author?.let { ArtistNameAliases.resolve(null, it) }?.takeIf(String::isNotBlank),
+                    if (item.isLocal) {
+                        stringResource(Res.string.you)
+                    } else {
+                        item.author?.let { ArtistNameAliases.resolve(null, it) }?.takeIf(String::isNotBlank)
+                    },
                 ).joinToString(" • ")
             }
 

@@ -69,6 +69,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.unpin_from_speed_d
 import io.github.museakheeyyy.muse.shared.generated.resources.unsubscribe
 import io.github.museakheeyyy.muse.shared.generated.resources.view_artist
 import io.github.museakheeyyy.muse.shared.generated.resources.view_artists
+import io.github.museakheeyyy.muse.shared.generated.resources.you
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
@@ -585,7 +586,7 @@ fun playlistMediaMenuModel(
 
     return collectionMediaMenuModel(
         title = playlist.title,
-        subtitle = playlist.author?.let { ArtistNameAliases.resolve(null, it) },
+        subtitle = if (playlist.isLocal) stringResource(Res.string.you) else playlist.author?.let { ArtistNameAliases.resolve(null, it) },
         thumbnail = playlist.thumbnail,
         fallbackIcon = fallbackIcon,
         onDismiss = onDismiss,
