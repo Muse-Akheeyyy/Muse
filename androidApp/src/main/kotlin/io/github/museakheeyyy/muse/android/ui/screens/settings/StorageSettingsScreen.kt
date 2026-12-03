@@ -55,6 +55,7 @@ import io.github.museakheeyyy.muse.android.R
 import io.github.museakheeyyy.muse.android.playback.AudioCacheManager
 import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
 import io.github.museakheeyyy.muse.android.ui.player.CanvasCache
+import io.github.museakheeyyy.muse.android.utils.launchSafely
 import io.github.museakheeyyy.muse.shared.api.artwork.AnimatedArtworkService
 import io.github.museakheeyyy.muse.shared.api.musicvideo.MusicVideoResolver
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
@@ -582,7 +583,7 @@ fun StorageSettingsScreen(
             onConfirm = {
                 if (folderAccessFailed) {
                     folderAccessFailed = false
-                    customFolderPickerLauncher.launch(null)
+                    customFolderPickerLauncher.launchSafely(context, null)
                 } else if (!migrationInProgress) {
                     selectDownloadLocation(Settings.shared.downloadLocation)
                 }
@@ -753,7 +754,7 @@ fun StorageSettingsScreen(
                                 onOptionSelected = { location ->
                                     when (location) {
                                         AudioCacheManager.LOCATION_CUSTOM -> {
-                                            customFolderPickerLauncher.launch(null)
+                                            customFolderPickerLauncher.launchSafely(context, null)
                                         }
 
                                         AudioCacheManager.LOCATION_SHARED_MEDIA -> {
@@ -782,7 +783,7 @@ fun StorageSettingsScreen(
                                 SettingsSubScreenItem(
                                     title = stringResource(Res.string.change_folder),
                                     description = stringResource(Res.string.settings_download_folder_summary),
-                                    onClick = { customFolderPickerLauncher.launch(null) },
+                                    onClick = { customFolderPickerLauncher.launchSafely(context, null) },
                                 ),
                             isFirst = false,
                             isLast = true,

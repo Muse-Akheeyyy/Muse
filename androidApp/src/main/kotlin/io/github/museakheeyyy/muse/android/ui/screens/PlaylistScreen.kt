@@ -86,6 +86,7 @@ import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissio
 import io.github.museakheeyyy.muse.android.ui.menu.CollectionExportDialog
 import io.github.museakheeyyy.muse.android.ui.menu.PlaylistMenu
 import io.github.museakheeyyy.muse.android.ui.menu.SongMenu
+import io.github.museakheeyyy.muse.android.utils.launchSafely
 import io.github.museakheeyyy.muse.android.utils.readPlaylistCover
 import io.github.museakheeyyy.muse.android.viewmodels.PlaylistViewModel
 import io.github.museakheeyyy.muse.shared.api.PlaylistRemovalFailedException
@@ -459,7 +460,7 @@ fun PlaylistScreen(
         }
 
     fun launchCoverPicker() {
-        coverPicker.launch(arrayOf("image/*"))
+        coverPicker.launchSafely(context, arrayOf("image/*"))
     }
 
     fun openFullEdit() {

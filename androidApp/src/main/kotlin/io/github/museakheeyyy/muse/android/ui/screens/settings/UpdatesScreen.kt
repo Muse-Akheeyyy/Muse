@@ -63,6 +63,7 @@ import io.github.museakheeyyy.muse.android.update.PrivilegedAccess
 import io.github.museakheeyyy.muse.android.update.UpdateFailure
 import io.github.museakheeyyy.muse.android.update.UpdateInstallMethod
 import io.github.museakheeyyy.muse.android.update.formatReleaseAge
+import io.github.museakheeyyy.muse.android.utils.startActivitySafely
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.action_download
 import io.github.museakheeyyy.muse.shared.generated.resources.back
@@ -282,7 +283,7 @@ fun UpdatesScreen(
                                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else if (enabled && !notificationsAllowed) {
                                 AppSettings.shared.updateNotifications = true
-                                context.startActivity(appNotificationSettingsIntent(context))
+                                context.startActivitySafely(appNotificationSettingsIntent(context))
                             } else {
                                 AppSettings.shared.updateNotifications = enabled
                             }
@@ -291,7 +292,7 @@ fun UpdatesScreen(
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.updates_notification_settings),
                         onClick = {
-                            context.startActivity(appNotificationSettingsIntent(context))
+                            context.startActivitySafely(appNotificationSettingsIntent(context))
                         },
                         description = stringResource(Res.string.settings_notification_access_summary),
                     ),

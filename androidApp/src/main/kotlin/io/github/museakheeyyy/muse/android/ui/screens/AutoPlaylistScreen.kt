@@ -95,6 +95,7 @@ import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissio
 import io.github.museakheeyyy.muse.android.ui.menu.CollectionExportDialog
 import io.github.museakheeyyy.muse.android.ui.menu.PlaylistMenu
 import io.github.museakheeyyy.muse.android.ui.menu.SongMenu
+import io.github.museakheeyyy.muse.android.utils.launchSafely
 import io.github.museakheeyyy.muse.android.viewmodels.AutoPlaylistPresentationInput
 import io.github.museakheeyyy.muse.android.viewmodels.prepareAutoPlaylistSongs
 import io.github.museakheeyyy.muse.android.viewmodels.withSongSorting
@@ -761,8 +762,18 @@ fun AutoPlaylistScreen(
                         val action =
                             when (currentType) {
                                 "liked" -> ({ showCollectionMenu = true })
+
                                 "downloaded", "cached" -> ({ showClearConfirmation = true })
-                                "uploaded" -> ({ uploadLauncher.launch(arrayOf("audio/*", "application/ogg", "application/octet-stream")) })
+
+                                "uploaded" -> (
+                                    {
+                                        uploadLauncher.launchSafely(
+                                            context,
+                                            arrayOf("audio/*", "application/ogg", "application/octet-stream"),
+                                        )
+                                    }
+                                )
+
                                 else -> null
                             }
                         if (currentType != "liked") {
