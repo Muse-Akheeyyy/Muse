@@ -59,7 +59,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.import_error_track
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_unsupported_playlist_entries
 import io.github.museakheeyyy.muse.shared.generated.resources.import_error_youtube_dedicated_flow
 import io.github.museakheeyyy.muse.shared.generated.resources.import_source_text_file
-import io.github.museakheeyyy.muse.shared.generated.resources.import_source_youtube_music
 import io.github.museakheeyyy.muse.shared.generated.resources.import_status_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.import_status_fetching_metadata
 import io.github.museakheeyyy.muse.shared.generated.resources.import_status_fetching_tracks
@@ -80,7 +79,6 @@ import io.github.museakheeyyy.muse.shared.playlistimport.ImportErrorKey
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportException
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportProgressState
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportSourceType
-import io.github.museakheeyyy.muse.shared.playlistimport.ImportedPlaylistData
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportFallbackTitles
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportManager
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportStatusManager
@@ -129,7 +127,6 @@ fun IosPlaylistImportSettings(
     var duplicate by remember { mutableStateOf<ImportProgressState.DuplicateDetected?>(null) }
     val defaultImportedPlaylistTitle = stringResource(Res.string.import_default_imported_playlist_title)
     val textFileSource = stringResource(Res.string.import_source_text_file)
-    val youtubeMusicSource = stringResource(Res.string.import_source_youtube_music)
     val fallbackTitles =
         PlaylistImportFallbackTitles(
             playlist = stringResource(Res.string.playlist),
@@ -171,31 +168,10 @@ fun IosPlaylistImportSettings(
                                     },
                             )
                         } else {
-                            val value = input.trim()
-                            val playlistId = PlaylistImportManager.parsePlaylistId(value)
-                            if (playlistId != null && UnifiedPlaylistImporter.isYouTubePlaylistInput(value)) {
-                                val loaded = manager.loadYouTubePlaylist(playlistId, fallbackTitles.importedPlaylist).getOrThrow()
-                                val (title, songs, coverUrl) = loaded
-                                ImportedPlaylistData(
-                                    title = title,
-                                    tracks =
-                                        songs.map { song ->
-                                            PlaylistImportManager.CsvTrack(
-                                                song.title,
-                                                song.artists.joinToString(", ") { it.name },
-                                                song.id,
-                                            )
-                                        },
-                                    source = youtubeMusicSource,
-                                    sourceYouTubePlaylistId = playlistId,
-                                    coverUrl = coverUrl,
-                                )
-                            } else {
-                                UnifiedPlaylistImporter
-                                    .parseFromInput(value, fallbackTitles) { loaded, total ->
-                                        progress = ImportProgressState.LoadingTracks("", loaded, total)
-                                    }.getOrThrow()
-                            }
+                            manager
+                                .prepareFromInput(input, fallbackTitles) { loaded, total ->
+                                    progress = ImportProgressState.LoadingTracks("", loaded, total)
+                                }.getOrThrow()
                         }
                     tracks = data.tracks
                     pendingCsv = data.csv
@@ -466,7 +442,7 @@ private fun ImportProgressMessage(state: ImportProgressState) {
                 stringResource(
                     Res.string.import_status_fetching_tracks,
                     state.loaded,
-                    state.total?.toString() ?: "…",
+                    state.total?.toString() ?: "ΓÇª",
                 )
             }
 
