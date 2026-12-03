@@ -12,11 +12,6 @@
       }
     },
     {
-      "type": "io.github.museakheeyyy.muse.shared.playback.ffmpeg.PipeWireProcessCallback",
-      "jniAccessible": true,
-      "allDeclaredMethods": true
-    },
-    {
       "type": "io.github.museakheeyyy.muse.shared.playback.ffmpeg.PipeWireStateCallback",
       "jniAccessible": true,
       "allDeclaredMethods": true
