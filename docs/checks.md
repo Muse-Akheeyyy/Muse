@@ -17,7 +17,7 @@ CI runs the commands below for each platform your change affects; do not run the
 
 Run debug verification separately from release packaging. Shared `BuildConfig.DEBUG` depends on requested task names, so adding a release task disables logging that some backend tests expect.
 
-To install a build on a device without a local build, dispatch the **Build Android** workflow (Actions ΓåÆ Build Android ΓåÆ Run workflow) with variant `debug` and install the uploaded artifact with `adb install -r Muse-debug.apk`.
+To install a build on a device without a local build, dispatch the **Build Android** workflow (Actions ╬ô├Ñ├å Build Android ╬ô├Ñ├å Run workflow) with variant `debug` and install the uploaded artifact with `adb install -r Muse-debug.apk`.
 
 `:desktopApp:build` includes desktop ktlint and backend tests, but not shared tests. `:shared:desktopTest` also runs `:shared:testServerWithoutReflection`; that task owns three embedded-server suites and removes them from the general test filter to avoid duplicate runs. To select one of those suites, use `:shared:testServerWithoutReflection --tests <suite>`.
 
@@ -30,6 +30,8 @@ Android lint uses `androidApp/lint-baseline.xml`. Translation and resource check
 `make ios-test` parses all Swift host sources with the iOS Simulator SDK on macOS; it requires Xcode command-line tools.
 
 Live YouTube tests are opt-in and never run in CI. See [InnerTube live tests](innertube.md#live-tests).
+
+Backup restore on Android, desktop and iOS rejects persistent triggers before conversion or migration. The staged database then migrates without app repair callbacks and must match a fresh Room schema before restore-specific writes. Check current and older backups, and reject backups with altered columns, indices or views without changing the live library or settings. `BackupDatabaseValidationTest` covers schema validation and migration.
 
 ## Manual checks
 
