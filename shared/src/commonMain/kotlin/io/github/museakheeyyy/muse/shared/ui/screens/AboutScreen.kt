@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.museakheeyyy.muse.shared.BuildConfig
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
+import io.github.museakheeyyy.muse.shared.generated.resources.about_disclaimer
 import io.github.museakheeyyy.muse.shared.generated.resources.about_play_favorite_song
 import io.github.museakheeyyy.muse.shared.generated.resources.app_name
 import io.github.museakheeyyy.muse.shared.generated.resources.back
@@ -247,6 +248,17 @@ fun AboutScreen(
                     onContributorLongClick = onContributorLongClick,
                 )
             }
+
+            Text(
+                text = stringResource(Res.string.about_disclaimer),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = colorScheme.onSurfaceVariant,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+            )
 
             Text(
                 text = text.licenseDescription,
