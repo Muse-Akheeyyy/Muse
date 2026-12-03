@@ -570,16 +570,18 @@ class LinuxCredentialRecoveryTest {
                 stored.putString(DelegatedSessionIdKey, "previous-page")
                 stored.putString(DelegatedSessionDataSyncIdKey, "previous-account")
                 Settings.replaceSharedForTest(Settings(failing))
-                AuthManager().resolveDelegatedSession { listOf(brand) }
+                AuthManager().restorePersistedSession()
+                assertFailsWith<IllegalStateException> { AuthManager().resolveDelegatedSession { listOf(brand) } }
 
                 stored.putString("dataSyncId", "previous-account")
                 Settings.replaceSharedForTest(Settings(stored))
                 AuthManager().restorePersistedSession()
                 assertNull(GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
 
-                invalidateYouTubeSession(GlobalInnerTube.instance)
-                assertEquals("", Settings.shared.delegatedSessionId)
-                assertEquals("", Settings.shared.delegatedSessionDataSyncId)
+                Settings.shared.dataSyncId = "brand-page"
+                AuthManager().restorePersistedSession()
+                assertTrue(AuthManager().resolveDelegatedSession { listOf(brand) })
+                assertEquals("brand-page", GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
             } finally {
                 GlobalInnerTube.instance.replaceSession(
                     previous.cookie,
