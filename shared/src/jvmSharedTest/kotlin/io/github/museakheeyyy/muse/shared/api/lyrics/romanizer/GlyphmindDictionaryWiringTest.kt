@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Metrolist Project (C) 2026
  * Licensed under GPL-3.0 | See git history for contributors
  */
@@ -58,7 +58,7 @@ class GlyphmindDictionaryWiringTest {
             ) { fixture ->
                 assertTrue(fixture.prepare())
                 assertContentEquals(packBytes, fixture.installed.readBytes())
-                assertEquals("n╟É h╟Äo", fixture.romanizer.romanizeMandarin("Σ╜áσÑ╜"))
+                assertEquals("nǐ hǎo", fixture.romanizer.romanizeMandarin("你好"))
                 assertFalse(fixture.legacy.exists())
                 assertEquals(1, fixture.cleanupCalls)
                 assertTrue(fixture.prepare())
@@ -66,11 +66,11 @@ class GlyphmindDictionaryWiringTest {
                 HttpClient(MockEngine { error("An installed pack must load without a request") }).use { offline ->
                     val dictionaries = createGlyphmindDictionaries(fixture.storage.absolutePath, offline)
                     val restarted = GlyphmindRomanizer(dictionaries)
-                    assertTrue(LyricsRomanizer.prepare("Σ╜áσÑ╜", setOf("Chinese"), romanizer = { restarted }, removeLegacyDictionary = {}))
-                    assertEquals("n╟É h╟Äo", restarted.romanizeMandarin("Σ╜áσÑ╜"))
+                    assertTrue(LyricsRomanizer.prepare("你好", setOf("Chinese"), romanizer = { restarted }, removeLegacyDictionary = {}))
+                    assertEquals("nǐ hǎo", restarted.romanizeMandarin("你好"))
                     assertTrue(LyricsRomanizer.prepareLanguageDetector(dictionaries))
                     assertTrue(LanguageDetector.isReady)
-                    assertTrue(LanguageDetector.hasForeignPassage("πüôπéôπü½πüíπü»Σ╕ûτòî", "pl"))
+                    assertTrue(LanguageDetector.hasForeignPassage("こんにちは世界", "pl"))
                 }
                 assertTrue(PlaybackEventLog.events.value.isEmpty())
             }
@@ -186,10 +186,10 @@ class GlyphmindDictionaryWiringTest {
                 },
             ) { fixture ->
                 assertTrue(
-                    LyricsRomanizer.prepare("φò£Ω╕Ç", setOf("Korean"), romanizer = { fixture.romanizer }, removeLegacyDictionary = {}),
+                    LyricsRomanizer.prepare("한글", setOf("Korean"), romanizer = { fixture.romanizer }, removeLegacyDictionary = {}),
                 )
                 assertContentEquals(coreBytes, fixture.installedCore.readBytes())
-                assertEquals("hangeul", fixture.romanizer.romanize("φò£Ω╕Ç", "φò£Ω╕Ç", setOf("Korean"), false))
+                assertEquals("hangeul", fixture.romanizer.romanize("한글", "한글", setOf("Korean"), false))
                 assertFalse(fixture.installed.exists())
                 assertTrue(PlaybackEventLog.events.value.isEmpty())
             }
@@ -212,7 +212,7 @@ class GlyphmindDictionaryWiringTest {
             withFixture(MockEngine { error("No request expected") }) { fixture ->
                 assertFalse(
                     LyricsRomanizer.prepare(
-                        "Σ╜áσÑ╜",
+                        "你好",
                         setOf("Chinese"),
                         romanizer = { throw IOException("Storage unavailable") },
                         removeLegacyDictionary = fixture::cleanup,
@@ -267,7 +267,7 @@ class GlyphmindDictionaryWiringTest {
         var cleanupCalls = 0
 
         suspend fun prepare(languages: Set<String> = setOf("Chinese")): Boolean =
-            LyricsRomanizer.prepare("Σ╜áσÑ╜", languages, romanizer = { romanizer }, removeLegacyDictionary = ::cleanup)
+            LyricsRomanizer.prepare("你好", languages, romanizer = { romanizer }, removeLegacyDictionary = ::cleanup)
 
         fun cleanup() {
             assertContentEquals(packBytes, installed.readBytes())
