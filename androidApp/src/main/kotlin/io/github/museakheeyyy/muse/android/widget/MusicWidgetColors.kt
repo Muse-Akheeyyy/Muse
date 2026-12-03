@@ -21,6 +21,7 @@ import io.github.museakheeyyy.muse.shared.settings.ThemePaletteStyle
 import io.github.museakheeyyy.muse.shared.ui.theme.orIfIllegible
 import io.github.museakheeyyy.muse.shared.ui.theme.pureBlack
 import io.github.museakheeyyy.muse.shared.ui.theme.resolveThemeSeedColor
+import io.github.museakheeyyy.muse.shared.ui.theme.shouldUseSystemDynamicColors
 import io.github.museakheeyyy.muse.shared.ui.theme.themeColorScheme
 
 internal data class WidgetColorSchemes(
@@ -73,12 +74,18 @@ internal fun resolveWidgetColorSchemes(
         val base =
             when {
                 effectiveArtworkSeed != null -> {
-                    themeColorScheme(effectiveArtworkSeed, isDark, config.paletteStyle, contrast)
+                    themeColorScheme(
+                        seedColor = effectiveArtworkSeed,
+                        isDark = isDark,
+                        paletteStyle = config.paletteStyle,
+                        contrastLevel = contrast,
+                        seedFromArtwork = true,
+                    )
                 }
 
                 config.materialYouEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                     val wallpaperSeed = Color(context.getColor(android.R.color.system_accent1_500))
-                    if (config.paletteStyle == ThemePaletteStyle.TONAL_SPOT) {
+                    if (shouldUseSystemDynamicColors(config.paletteStyle, wallpaperSeed)) {
                         systemDynamicColorScheme(context, isDark).orIfIllegible(isDark) {
                             themeColorScheme(wallpaperSeed, isDark, config.paletteStyle, contrast)
                         }

@@ -23,6 +23,7 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.ThemePaletteStyle
 import io.github.museakheeyyy.muse.shared.ui.theme.orIfIllegible
 import io.github.museakheeyyy.muse.shared.ui.theme.resolveThemeSeedColor
+import io.github.museakheeyyy.muse.shared.ui.theme.shouldUseSystemDynamicColors
 import io.github.museakheeyyy.muse.shared.ui.theme.themeColorScheme
 import io.github.museakheeyyy.muse.shared.utils.artworkColors
 import kotlinx.coroutines.CancellationException
@@ -289,7 +290,7 @@ object CarLights {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && inputs.materialYou && seed == null) {
             val wallpaperSeed = Color(appContext.getColor(android.R.color.system_accent1_500))
             val generated = { themeColorScheme(wallpaperSeed, inputs.dark, inputs.paletteStyle, contrast.toDouble()) }
-            return if (inputs.paletteStyle == ThemePaletteStyle.TONAL_SPOT) {
+            return if (shouldUseSystemDynamicColors(inputs.paletteStyle, wallpaperSeed)) {
                 systemDynamicColorScheme(appContext, inputs.dark).orIfIllegible(inputs.dark) { generated() }
             } else {
                 generated()
@@ -302,7 +303,13 @@ object CarLights {
                 selectedThemeColor = inputs.selectedThemeColor,
                 artworkSeedColor = seed,
             )
-        return themeColorScheme(themeColor, inputs.dark, inputs.paletteStyle, contrast.toDouble())
+        return themeColorScheme(
+            themeColor,
+            inputs.dark,
+            inputs.paletteStyle,
+            contrast.toDouble(),
+            seedFromArtwork = inputs.materialYou && seed != null,
+        )
     }
 
     private fun Color.rgb(): Int = toArgb() and 0xFFFFFF

@@ -37,7 +37,6 @@ import androidx.core.view.WindowCompat
 import io.github.museakheeyyy.muse.android.extensions.findActivity
 import io.github.museakheeyyy.muse.android.utils.isAndroidTv
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.settings.ThemePaletteStyle
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.FocusOutlineProvider
 import io.github.museakheeyyy.muse.shared.ui.haptics.MetrolistHapticsProvider
@@ -47,6 +46,7 @@ import io.github.museakheeyyy.muse.shared.ui.theme.ThemeColorExtractor
 import io.github.museakheeyyy.muse.shared.ui.theme.animateColorScheme
 import io.github.museakheeyyy.muse.shared.ui.theme.orIfIllegible
 import io.github.museakheeyyy.muse.shared.ui.theme.pureBlack
+import io.github.museakheeyyy.muse.shared.ui.theme.shouldUseSystemDynamicColors
 import io.github.museakheeyyy.muse.shared.ui.theme.themeColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,6 +58,7 @@ fun MetrolistTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     pureBlack: Boolean = false,
     themeColor: Color = DefaultThemeColor,
+    themeColorFromArtwork: Boolean = false,
     dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     content: @Composable () -> Unit,
 ) {
@@ -85,7 +86,7 @@ fun MetrolistTheme(
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
             remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {
                 val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, contrast.toDouble()) }
-                if (paletteStyle == ThemePaletteStyle.TONAL_SPOT) {
+                if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
                     systemDynamicColorScheme(context, darkTheme).orIfIllegible(darkTheme) {
                         Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
                         generated()
@@ -96,17 +97,25 @@ fun MetrolistTheme(
             }
         } else {
             val generateScheme = {
-                themeColorScheme(themeColor, darkTheme, paletteStyle, contrast.toDouble())
+                themeColorScheme(
+                    themeColor,
+                    darkTheme,
+                    paletteStyle,
+                    contrast.toDouble(),
+                    seedFromArtwork = themeColorFromArtwork,
+                )
             }
             key(darkTheme, contrast) {
-                val initial = remember { (themeColor to paletteStyle) to generateScheme() }
+                val initial =
+                    remember(themeColorFromArtwork) { (themeColor to themeColorFromArtwork to paletteStyle) to generateScheme() }
                 val scheme by produceState(
                     initialValue = initial.second,
                     key1 = themeColor,
                     key2 = paletteStyle,
+                    key3 = themeColorFromArtwork,
                 ) {
                     value =
-                        if (initial.first == (themeColor to paletteStyle)) {
+                        if (initial.first == (themeColor to themeColorFromArtwork to paletteStyle)) {
                             initial.second
                         } else {
                             withContext(Dispatchers.Default) { generateScheme() }
