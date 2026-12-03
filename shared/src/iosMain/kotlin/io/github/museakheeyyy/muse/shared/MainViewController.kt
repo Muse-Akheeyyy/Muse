@@ -63,6 +63,7 @@ import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherManager
 import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherPresentationText
 import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherTrackResolver
 import io.github.museakheeyyy.muse.shared.listentogether.toSongItem
+import io.github.museakheeyyy.muse.shared.model.canEdit
 import io.github.museakheeyyy.muse.shared.network.createHttpClient
 import io.github.museakheeyyy.muse.shared.playback.IosPlaybackController
 import io.github.museakheeyyy.muse.shared.playback.IosPlayerPlatformServices
@@ -505,22 +506,41 @@ fun MetrolistIOSApp() {
                 MobileApp(
                     onExportStatistics = { IosNativeFiles.shareImage(presenter, it) },
                     onPickPlaylistCover = { pickIosPlaylistCover(presenter) },
-                    onSavePlaylistCover = { playlist, bytes ->
+                    onSavePlaylistCover = { playlist, bytes, uploadToYouTube ->
                         try {
                             val repository = GlobalYouTubeRepository.instance
-                            if (playlist.isLocal) {
-                                val entity = checkNotNull(database.dao().findPlaylistEntity(playlist.id))
-                                storeIosPlaylistCover(bytes, entity.customThumbnailUrl) { path ->
+                            val previousCover =
+                                database.dao().findPlaylistEntity(playlist.id)?.customThumbnailUrl ?: playlist.customThumbnail
+                            if (uploadToYouTube) {
+                                check(!playlist.isLocal && playlist.canEdit && repository.canManagePlaylists())
+                                if (bytes == null) {
+                                    removeStoredPlaylistCover(
+                                        database,
+                                        repository,
+                                        playlist.id,
+                                        playlist,
+                                        removeFromYouTube = true,
+                                    ).getOrThrow()
+                                } else {
+                                    uploadStoredPlaylistCover(database, repository, playlist.id, bytes, playlist).getOrThrow()
+                                }
+                                if (database.dao().findPlaylistEntity(playlist.id)?.customThumbnailUrl != previousCover) {
+                                    storeIosPlaylistCover(null, previousCover) { }
+                                }
+                            } else {
+                                storeIosPlaylistCover(bytes, previousCover) { path ->
                                     if (path == null) {
-                                        removeStoredPlaylistCover(database, repository, playlist.id).getOrThrow()
+                                        removeStoredPlaylistCover(
+                                            database,
+                                            repository,
+                                            playlist.id,
+                                            playlist,
+                                            removeFromYouTube = false,
+                                        ).getOrThrow()
                                     } else {
-                                        setStoredPlaylistCover(database, repository, playlist.id, path).getOrThrow()
+                                        setStoredPlaylistCover(database, repository, playlist.id, path, playlist).getOrThrow()
                                     }
                                 }
-                            } else if (bytes == null) {
-                                removeStoredPlaylistCover(database, repository, playlist.id, playlist).getOrThrow()
-                            } else {
-                                uploadStoredPlaylistCover(database, repository, playlist.id, bytes, playlist).getOrThrow()
                             }
                             Result.success(Unit)
                         } catch (error: CancellationException) {

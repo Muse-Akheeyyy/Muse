@@ -463,6 +463,7 @@ internal fun MobilePlaylistScreen(
     var pageFailed by remember(loader) { mutableStateOf(false) }
     var editingPrepared by remember(loader) { mutableStateOf(false) }
     var cachedSections by remember(loader) { mutableStateOf<Map<String, List<YTItem>>?>(null) }
+    var customThumbnail by remember(playlistId) { mutableStateOf<String?>(null) }
     var storedRemote by remember(loader) { mutableStateOf(false) }
     val playlistData = page?.sections ?: cachedSections
     val selection = rememberSelectionState(playlistId)
@@ -521,6 +522,7 @@ internal fun MobilePlaylistScreen(
         isLoading = true
         loadError = null
         try {
+            customThumbnail = withContext(Dispatchers.Default) { database.dao().findPlaylistEntity(playlistId)?.customThumbnailUrl }
             val started = TimeSource.Monotonic.markNow()
             cachedSections =
                 withContext(Dispatchers.Default) {
@@ -644,15 +646,17 @@ internal fun MobilePlaylistScreen(
                     }
                 }
             val playlist =
-                remember(data, fallbackTitle, songs) {
-                    (data["header"]?.firstOrNull() as? PlaylistItem)
-                        ?: PlaylistItem(
-                            id = playlistId,
-                            title = fallbackTitle.orEmpty(),
-                            thumbnail = songs.firstOrNull()?.thumbnail,
-                            author = null,
-                            songCount = "${songs.size}",
-                        )
+                remember(data, fallbackTitle, songs, customThumbnail) {
+                    val header =
+                        (data["header"]?.firstOrNull() as? PlaylistItem)
+                            ?: PlaylistItem(
+                                id = playlistId,
+                                title = fallbackTitle.orEmpty(),
+                                thumbnail = songs.firstOrNull()?.thumbnail,
+                                author = null,
+                                songCount = "${songs.size}",
+                            )
+                    header.copy(customThumbnail = customThumbnail)
                 }
 
             val bookmark = rememberPlaylistBookmark(playlist, database, scope) { onSwipeFeedback(errorText) }

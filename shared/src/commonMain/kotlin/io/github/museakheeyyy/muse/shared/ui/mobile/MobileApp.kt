@@ -156,6 +156,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.offline_mode
 import io.github.museakheeyyy.muse.shared.generated.resources.play
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_no_playable_stream
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_error_unable_to_play_link
+import io.github.museakheeyyy.muse.shared.generated.resources.playlist_cover_updated
 import io.github.museakheeyyy.muse.shared.generated.resources.queue
 import io.github.museakheeyyy.muse.shared.generated.resources.queued_downloads
 import io.github.museakheeyyy.muse.shared.generated.resources.removed_downloads
@@ -322,7 +323,7 @@ fun MobileApp(
     lyricsShareAction: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
     onExportStatistics: suspend (ImageBitmap) -> Boolean,
     onPickPlaylistCover: suspend () -> ByteArray?,
-    onSavePlaylistCover: suspend (PlaylistItem, ByteArray?) -> Result<Unit>,
+    onSavePlaylistCover: suspend (PlaylistItem, ByteArray?, Boolean) -> Result<Unit>,
     touchExplorationEnabled: Boolean,
     resolveAndPlayVideo: suspend (String) -> Boolean,
     systemCountry: String,
@@ -487,14 +488,18 @@ fun MobileApp(
     val playlistWorkflow = rememberMobilePlaylistWorkflow(database, scope)
     val pickPlaylistCover = rememberUpdatedState(onPickPlaylistCover)
     val savePlaylistCover = rememberUpdatedState(onSavePlaylistCover)
+    val coverUpdatedMessage = rememberUpdatedState(stringResource(Res.string.playlist_cover_updated))
     val playlistEditor =
         remember(database, scope) {
             MobilePlaylistEditor(
                 scope = scope,
                 canEditRemote = { GlobalYouTubeRepository.instance.canManagePlaylists() },
                 pickCover = { pickPlaylistCover.value() },
-                saveCover = { playlist, bytes ->
-                    savePlaylistCover.value(playlist, bytes).onSuccess { libraryViewModel.refresh(force = true) }
+                saveCover = { playlist, bytes, uploadToYouTube ->
+                    savePlaylistCover.value(playlist, bytes, uploadToYouTube).onSuccess {
+                        libraryViewModel.refresh(force = true)
+                        onSwipeFeedback(coverUpdatedMessage.value)
+                    }
                 },
                 update = { playlist, name, description ->
                     val id = playlist.id

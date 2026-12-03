@@ -27,6 +27,7 @@ import io.github.museakheeyyy.muse.shared.db.isHistoryPlaylistId
 import io.github.museakheeyyy.muse.shared.db.refreshHistoryPlaylist
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.dismiss
+import io.github.museakheeyyy.muse.shared.generated.resources.edit_playlist_cover
 import io.github.museakheeyyy.muse.shared.generated.resources.error_occurred
 import io.github.museakheeyyy.muse.shared.generated.resources.play
 import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherManager
@@ -38,6 +39,7 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
+import io.github.museakheeyyy.muse.shared.model.canEdit
 import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.playback.PlayerSession
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
@@ -50,10 +52,12 @@ import io.github.museakheeyyy.muse.shared.storage.trackedDownloadPlaylistId
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.ModalBottomSheet
 import io.github.museakheeyyy.muse.shared.ui.components.localizedBuiltinPlaylist
+import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.BuiltinPlaylistMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaDownloadState
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuPlaybackActions
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuSheetContent
+import io.github.museakheeyyy.muse.shared.ui.menu.action
 import io.github.museakheeyyy.muse.shared.ui.menu.albumMediaMenuModel
 import io.github.museakheeyyy.muse.shared.ui.menu.artistMediaMenuModel
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
@@ -238,6 +242,7 @@ internal fun MobileItemMenu(
 
         is PlaylistItem -> {
             val item = localizedBuiltinPlaylist(item)
+            val canEditPlaylist = item.canEdit && (item.isLocal || GlobalYouTubeRepository.instance.canManagePlaylists())
             val errorText = stringResource(Res.string.error_occurred)
             val bookmark = rememberPlaylistBookmark(item, database, scope) { onError(errorText) }
             val pin = rememberSpeedDialToggle(item, database)
@@ -291,17 +296,13 @@ internal fun MobileItemMenu(
                             isFavorite = bookmark.isBookmarked,
                             onFavorite = bookmark.toggle.takeUnless { item.id.startsWith("auto:") },
                             onRename =
-                                if (item.isLocal ||
-                                    (item.isEditable && GlobalYouTubeRepository.instance.canManagePlaylists())
-                                ) {
+                                if (canEditPlaylist) {
                                     ({ onRenamePlaylist(item) })
                                 } else {
                                     null
                                 },
                             onDelete =
-                                if (item.isLocal ||
-                                    (item.isEditable && GlobalYouTubeRepository.instance.canManagePlaylists())
-                                ) {
+                                if (canEditPlaylist) {
                                     ({ onDeletePlaylist(item) })
                                 } else {
                                     null
@@ -329,6 +330,19 @@ internal fun MobileItemMenu(
                                         onDismiss()
                                         onCopyText(ShareUrls.playlist(item.id))
                                     }
+                                },
+                            additionalActions =
+                                if (!canEditPlaylist && !item.id.startsWith("auto:")) {
+                                    listOf(
+                                        action(
+                                            MetrolistIcons.Outlined.Edit,
+                                            stringResource(Res.string.edit_playlist_cover),
+                                            onDismiss,
+                                            { onRenamePlaylist(item) },
+                                        ),
+                                    )
+                                } else {
+                                    emptyList()
                                 },
                         ),
                     )
