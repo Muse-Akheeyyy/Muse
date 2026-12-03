@@ -3,20 +3,22 @@ package io.github.museakheeyyy.muse.shared.state
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
-import io.github.museakheeyyy.muse.shared.db.entities.Song
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -128,33 +130,6 @@ object SongMetadataState {
                             }
                         }
                     }
-                combine(
-                    database.dao().allSongsWithCustomMetadata().displayMetadataChanges(),
-                    database
-                        .dao()
-                        .knownSongDurations()
-                        .distinctUntilChanged()
-                        .map { rows -> rows.associate { it.id to it.duration } }
-                        .distinctUntilChanged(),
-                    database
-                        .dao()
-                        .songLibraryMemberships()
-                        .distinctUntilChanged()
-                        .map { rows -> rows.associate { it.id to it.inLibrary } }
-                        .distinctUntilChanged(),
-                ) { metadata, durations, libraryMemberships ->
-                    MetadataSnapshot(loaded = true, values = metadata, durations = durations, libraryMemberships = libraryMemberships)
-                }.collect { collected ->
-                    synchronized(snapshotLock) {
-                        if (generation != bindingGeneration || this@SongMetadataState.database !== database) return@synchronized
-                        val reset = snapshot.values.mapValues { (_, value) -> value.copy(customTitle = null, customArtist = null) }
-                        val updated = collected.copy(values = reset + collected.values)
-                        if (snapshot != updated) {
-                            snapshot = updated
-                            _revision.value++
-                        }
-                    }
-                }
             }
         collectionJob?.invokeOnCompletion {
             synchronized(snapshotLock) {
@@ -229,24 +204,6 @@ object SongMetadataState {
         return current.libraryMemberships[song.id] == true || song.libraryRemoveToken != null
     }
 }
-
-internal fun Flow<List<Song>>.displayMetadataChanges(): Flow<Map<String, SongDisplayMetadata>> =
-    map { rows -> rows.associate { it.id to it.displayMetadata() } }.distinctUntilChanged()
-
-private fun Song.displayMetadata(): SongDisplayMetadata =
-    SongDisplayMetadata(
-        canonicalTitle = song.title,
-        canonicalArtists =
-            orderedArtists.map { artist ->
-                ArtistTiny(
-                    id = artist.id.takeUnless { artist.isLocal },
-                    name = artist.name,
-                    thumbnail = artist.thumbnailUrl,
-                )
-            },
-        customTitle = song.customTitle,
-        customArtist = song.customArtist,
-    )
 
 private fun SongItem.embeddedMetadata(
     customTitle: String?,
