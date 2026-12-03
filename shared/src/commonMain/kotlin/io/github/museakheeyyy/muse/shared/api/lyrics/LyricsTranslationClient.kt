@@ -5,6 +5,7 @@
 
 package io.github.museakheeyyy.muse.shared.api.lyrics
 
+import io.github.museakheeyyy.muse.shared.api.lyrics.romanizer.LyricsRomanizer
 import io.github.museakheeyyy.muse.shared.network.ExpectedHttpFailureStatusCodes
 import io.github.museakheeyyy.muse.shared.network.createHttpClient
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -214,13 +215,20 @@ class LyricsTranslationClient(
         targetLanguage: String,
     ): Result<List<Boolean>> =
         withContext(Dispatchers.Default) {
-            val decisions = mutableMapOf<String, Boolean>()
-            Result.success(
-                lines.map { line ->
-                    currentCoroutineContext().ensureActive()
-                    decisions.getOrPut(line) { LanguageDetector.hasForeignPassage(line, targetLanguage) }
-                },
-            )
+            try {
+                check(LyricsRomanizer.prepareLanguageDetector()) { "Glyphmind language detection data is unavailable" }
+                val decisions = mutableMapOf<String, Boolean>()
+                Result.success(
+                    lines.map { line ->
+                        currentCoroutineContext().ensureActive()
+                        decisions.getOrPut(line) { LanguageDetector.hasForeignPassage(line, targetLanguage) }
+                    },
+                )
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
         }
 
     private suspend fun translateWithAiProvider(
