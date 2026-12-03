@@ -191,7 +191,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.desktop_platform_u
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_description
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_title
 import io.github.museakheeyyy.muse.shared.generated.resources.learn_more
-import io.github.museakheeyyy.muse.shared.generated.resources.liked_songs
 import io.github.museakheeyyy.muse.shared.generated.resources.ok
 import io.github.museakheeyyy.muse.shared.generated.resources.play
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_error
@@ -1107,7 +1106,7 @@ private fun runDesktopApp(args: Array<String>) {
             // composition reads them for the first time, Compose rejects states newer than its snapshot and crashes.
             SongLikeState.likedSongIds
             LyricsState.currentLyricsEntries
-            HomeState.setLikedSongsName(runBlocking { getString(Res.string.liked_songs) })
+            HomeState.uiState
             ListenTogetherState.initialize()
             if (OsUtil.isWindows) {
                 listOf("previous.ico", "play.ico", "pause.ico", "next.ico").forEach { IconResources.toTempFile(it) }
