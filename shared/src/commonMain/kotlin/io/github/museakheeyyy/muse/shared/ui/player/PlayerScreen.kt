@@ -620,6 +620,7 @@ fun PlayerScreen(
     NavigationBackHandler(enabled = isPlayerBackHandlerEnabled) {
         when {
             showLyricsOffsetEditor -> showLyricsOffsetEditor = false
+            uiState.isLyricsExpanded -> viewModel.setLyricsExpanded(false)
             uiState.isQueueVisible -> viewModel.setQueueVisible(false)
             isFullscreen && !uiState.isLyricsVisible -> viewModel.toggleFullscreen()
             else -> onClose()
@@ -722,6 +723,7 @@ fun PlayerScreen(
     val playerBackground = Settings.shared.playerBackgroundStyle
     val useRoundedRectPlayButton = Settings.shared.useRoundedRectPlayButton
     val playPauseFocusRequester = remember { FocusRequester() }
+    val lyricsFullscreen = uiState.isLyricsVisible && uiState.isLyricsExpanded
     val showControlsInFullscreen = !Settings.shared.lyricsHideStatusBarInFullscreen
     val controlsVisible = !uiState.isLyricsExpanded || showControlsInFullscreen
     var wasLyricsOffsetEditorOpen by remember { mutableStateOf(false) }
@@ -2289,8 +2291,7 @@ fun PlayerScreen(
 
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) ->
-                                        (!expanded || showControlsInFullscreen) &&
-                                            !minimalUi
+                                        (!expanded || showControlsInFullscreen) && !minimalUi
                                     },
                                     enter = canvasControlsEnter,
                                     exit = canvasControlsExit,
@@ -2442,7 +2443,7 @@ fun PlayerScreen(
                                 }
 
                                 playerControlsTransition.AnimatedVisibility(
-                                    visible = { (_, minimalUi) -> !minimalUi },
+                                    visible = { (_, minimalUi) -> !minimalUi && !lyricsFullscreen },
                                     enter = canvasControlsEnter,
                                     exit = canvasControlsExit,
                                 ) {
@@ -2469,7 +2470,7 @@ fun PlayerScreen(
 
                     if (!useLandscapeLayout) {
                         playerControlsTransition.AnimatedVisibility(
-                            visible = { (_, minimalUi) -> !minimalUi },
+                            visible = { (_, minimalUi) -> !minimalUi && !lyricsFullscreen },
                             enter =
                                 fadeIn(canvasEffectsSpec) +
                                     slideInVertically(canvasSlideSpec) { it },
