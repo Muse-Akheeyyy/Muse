@@ -24,7 +24,6 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.museakheeyyy.muse.desktop.auth.DesktopDiscordLogin
 import io.github.museakheeyyy.muse.desktop.state.app.AppState
 import io.github.museakheeyyy.muse.desktop.state.app.UiState
-import io.github.museakheeyyy.muse.desktop.state.playback.DiscordRpcState
 import io.github.museakheeyyy.muse.desktop.state.playback.ListenTogetherState
 import io.github.museakheeyyy.muse.desktop.state.playback.PlayerState
 import io.github.museakheeyyy.muse.desktop.ui.screens.DiscordLoginDialog
@@ -84,10 +83,6 @@ fun IntegrationsOverlay(colorScheme: ColorScheme) {
                             },
                         onStartDiscordLogin = discordLogin::start,
                         discordLoginInProgress = discordLogin.session != null || discordLogin.exchanging,
-                        onDiscordSettingsChanged = {
-                            DiscordRpcState.discordRpcEnabled = Settings.shared.enableDiscordIntegration
-                            DiscordRpcState.updateDiscordRpc()
-                        },
                         deviceConnect = rememberDeviceConnectSettingsHost(),
                         listenTogetherManager = ListenTogetherState.listenTogetherManager,
                         onOpenUrl = { openDiscordUrl(it, null) },
