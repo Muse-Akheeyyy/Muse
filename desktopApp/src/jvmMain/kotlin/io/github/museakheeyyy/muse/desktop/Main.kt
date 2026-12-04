@@ -208,6 +208,7 @@ import io.github.museakheeyyy.muse.shared.settings.AppLayout
 import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
 import io.github.museakheeyyy.muse.shared.settings.PlayerBackgroundStyle
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.settings.awaitDesktopCredentialChanges
 import io.github.museakheeyyy.muse.shared.settings.defaultOpenTabRoot
 import io.github.museakheeyyy.muse.shared.settings.defaultOpenTabScreen
 import io.github.museakheeyyy.muse.shared.settings.desktopDefaultOpenTab
@@ -1210,7 +1211,7 @@ private fun runDesktopApp(args: Array<String>) {
                             if (!settings.credentialsPending) {
                                 withContext(Dispatchers.Main) { PlayerState.onSessionReady() }
                             }
-                            if (!isLinux) break
+                            if (!isLinux || !awaitDesktopCredentialChanges()) break
                             retryDelayMs = 1_000L
                         }
 
@@ -1234,14 +1235,15 @@ private fun runDesktopApp(args: Array<String>) {
                                 }
                             }
                             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
+                            if (!isLinux) break
                             retryDelayMs = 1_000L
                         }
 
                         false -> {
                             retryDelayMs = (retryDelayMs * 2).coerceAtMost(30_000L)
+                            delay(retryDelayMs)
                         }
                     }
-                    delay(retryDelayMs)
                 }
             }
         }
