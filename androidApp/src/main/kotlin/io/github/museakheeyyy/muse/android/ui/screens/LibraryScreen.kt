@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -135,6 +136,7 @@ import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItems
 import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.initialLibraryFilter
+import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.state.UploadNotificationState
@@ -152,6 +154,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.rememberScrollingFabStat
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
+import io.github.museakheeyyy.muse.shared.ui.menu.toggleAlbumInLibrary
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalRootContentActive
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.screens.LibraryAutoPlaylist
@@ -633,8 +636,17 @@ fun LibraryScreen(
             }
 
             item is AlbumItem -> {
+                val isFavorite by remember(item.id) { AlbumLikeState.albumLiked(item.id) }.collectAsState(false)
                 AlbumMenu(
                     album = item,
+                    isFavorite = isFavorite,
+                    onFavorite = {
+                        scope.launch {
+                            toggleAlbumInLibrary(item, isFavorite) {
+                                Toast.makeText(context, errorOccurredText, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
                     onDismiss = { menuItem = null },
                     onPlay = { playerConnection?.playAlbum(item.id, item.title) },
                     onShuffle = {

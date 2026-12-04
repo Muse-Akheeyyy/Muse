@@ -111,6 +111,7 @@ import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
 import io.github.museakheeyyy.muse.shared.settings.LibraryViewType
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.initialLibraryFilter
+import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.FabMenuPopup
 import io.github.museakheeyyy.muse.shared.ui.components.LibraryItemContainer
@@ -124,6 +125,7 @@ import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.cursorContextMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
+import io.github.museakheeyyy.muse.shared.ui.menu.toggleAlbumInLibrary
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.screens.LibraryAutoPlaylist
 import io.github.museakheeyyy.muse.shared.ui.screens.LibraryContent
@@ -309,10 +311,21 @@ fun LibraryScreen(
                         }
 
                         is AlbumItem -> {
+                            val isFavorite by remember(item.id) { AlbumLikeState.albumLiked(item.id) }.collectAsState(false)
                             AlbumContextMenu(
                                 album = item,
                                 expanded = contextMenu.expanded,
                                 offset = contextMenu.offset,
+                                isFavorite = isFavorite,
+                                onFavorite = {
+                                    AppState.scope.launch {
+                                        toggleAlbumInLibrary(item, isFavorite) {
+                                            AppState.scope.launch {
+                                                AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+                                            }
+                                        }
+                                    }
+                                },
                                 onHideFromLibrary = hideFromLibrary,
                                 pinnedId = pinnedId,
                                 onDismiss = contextMenu::dismiss,

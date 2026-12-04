@@ -9,7 +9,10 @@ import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.toSongItem
+import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
+import io.github.museakheeyyy.muse.shared.state.AlbumLikeToggleAlreadyInProgressException
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
+import kotlinx.coroutines.CancellationException
 
 suspend fun loadMediaItemSongs(item: YTItem): List<SongItem> {
     val repository = GlobalYouTubeRepository.instance
@@ -44,5 +47,29 @@ suspend fun loadMediaItemSongs(item: YTItem): List<SongItem> {
         else -> {
             emptyList()
         }
+    }
+}
+
+/** Adds [album] to the library or removes it; [onError] runs when the change fails. */
+suspend fun toggleAlbumInLibrary(
+    album: AlbumItem,
+    inLibrary: Boolean,
+    onError: () -> Unit,
+) {
+    val songs =
+        try {
+            // Removal keeps the stored album row, so only adding needs the tracklist.
+            if (inLibrary) emptyList() else GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    if (songs == null) {
+        onError()
+        return
+    }
+    AlbumLikeState.toggleAlbumLike(album, songs) { result ->
+        if (result.isFailure && result.exceptionOrNull() !is AlbumLikeToggleAlreadyInProgressException) onError()
     }
 }
