@@ -12,6 +12,7 @@ import io.github.museakheeyyy.muse.desktop.state.app.AppState
 import io.github.museakheeyyy.muse.desktop.state.app.DesktopNavigation
 import io.github.museakheeyyy.muse.shared.api.isMoodsAndGenresBrowseId
 import io.github.museakheeyyy.muse.shared.api.loadBrowsePage
+import io.github.museakheeyyy.muse.shared.api.withoutUncreditedArtistVideos
 import io.github.museakheeyyy.muse.shared.model.BrowsePageData
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
@@ -30,6 +31,8 @@ object BrowseState {
     var selectedBrowseId by mutableStateOf<String?>(null)
     var selectedBrowseParams by mutableStateOf<String?>(null)
     var selectedBrowseTitle by mutableStateOf<String?>(null)
+    var selectedArtistId: String? = null
+        private set
     var browsePageData by mutableStateOf(BrowsePageData())
     private var unfilteredBrowsePageData = BrowsePageData()
     var isBrowseLoading by mutableStateOf(false)
@@ -58,6 +61,7 @@ object BrowseState {
         params: String? = null,
         title: String? = null,
         addToHistory: Boolean = true,
+        artistId: String? = null,
     ) {
         val requestGeneration = ++generation
         pageCount = 1
@@ -71,6 +75,7 @@ object BrowseState {
         selectedBrowseId = browseId
         selectedBrowseParams = params
         selectedBrowseTitle = title
+        selectedArtistId = artistId
         isBrowseLoading = true
         browsePageData = BrowsePageData(title = title)
         unfilteredBrowsePageData = BrowsePageData(title = title)
@@ -81,7 +86,7 @@ object BrowseState {
         ArtistState.selectedArtistId = null
 
         if (addToHistory) {
-            DesktopNavigation.navigate(Screen.Browse(browseId, params, title))
+            DesktopNavigation.navigate(Screen.Browse(browseId, params, title, artistId = artistId))
         }
 
         browseLoadJob?.cancel()
@@ -111,7 +116,7 @@ object BrowseState {
     fun retry() {
         if (!loadFailed) return
         val browseId = selectedBrowseId ?: return
-        fetchBrowseData(browseId, selectedBrowseParams, selectedBrowseTitle, addToHistory = false)
+        fetchBrowseData(browseId, selectedBrowseParams, selectedBrowseTitle, addToHistory = false, artistId = selectedArtistId)
     }
 
     fun loadMore() {
@@ -167,10 +172,16 @@ object BrowseState {
         selectedBrowseId = null
         selectedBrowseParams = null
         selectedBrowseTitle = null
+        selectedArtistId = null
         browsePageData = BrowsePageData()
         unfilteredBrowsePageData = BrowsePageData()
         isBrowseLoading = false
     }
 
-    private fun BrowsePageData.withoutBlockedContent(): BrowsePageData = copy(sections = BlockedContent.filterSections(sections))
+    private fun BrowsePageData.withoutBlockedContent(): BrowsePageData {
+        val artistId = selectedArtistId
+        val sections =
+            if (artistId == null) sections else sections.map { it.copy(items = it.items.withoutUncreditedArtistVideos(artistId)) }
+        return copy(sections = BlockedContent.filterSections(sections))
+    }
 }

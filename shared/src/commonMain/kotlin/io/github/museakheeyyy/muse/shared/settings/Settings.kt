@@ -175,7 +175,6 @@ import io.github.museakheeyyy.muse.shared.constants.PlaybackClientStatsLaunchesK
 import io.github.museakheeyyy.muse.shared.constants.PlaybackPitchKey
 import io.github.museakheeyyy.muse.shared.constants.PlaybackSpeedKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerActionsAtBottomKey
-import io.github.museakheeyyy.muse.shared.constants.PlayerBottomButtonsKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerConfigRemoteEtagKey
 import io.github.museakheeyyy.muse.shared.constants.PlayerConfigRemoteSourceUrlKey
 import io.github.museakheeyyy.muse.shared.constants.PlaylistCollectionSortingsKey
@@ -230,6 +229,7 @@ import io.github.museakheeyyy.muse.shared.constants.VarispeedKey
 import io.github.museakheeyyy.muse.shared.constants.VideoViewerVisibleKey
 import io.github.museakheeyyy.muse.shared.constants.VoiceSearchEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.WrappedCardDismissedYearKey
+import io.github.museakheeyyy.muse.shared.constants.WrappedCardV141ResetKey
 import io.github.museakheeyyy.muse.shared.constants.YouTubeCanvasModeKey
 import io.github.museakheeyyy.muse.shared.constants.YouTubeCanvasQualityKey
 import io.github.museakheeyyy.muse.shared.model.CollectionSort
@@ -271,8 +271,11 @@ class Settings(
 
     private fun migrateInitialSettings() {
         migrateLegacySettings(settings)
-        migratePaletteStyleToDynamic(settings)
         migrateAnimatedArtworkCacheSettings(settings)
+        if (!settings.getBoolean(WrappedCardV141ResetKey, false)) {
+            settings.removeExisting(WrappedCardDismissedYearKey)
+            settings.putBoolean(WrappedCardV141ResetKey, true)
+        }
         settings.getFloatOrNull(SliderTrackThicknessDpKey)?.let { thickness ->
             if (thickness !in 2f..10f) settings.putFloat(SliderTrackThicknessDpKey, thickness.coerceIn(2f, 10f))
         }
@@ -451,13 +454,6 @@ class Settings(
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
     var useRoundedRectPlayButton by preference(false)
     var playerActionsAtBottom by preference(PlayerActionsAtBottomKey, false)
-    var playerBottomButtons by preference(
-        PlayerBottomButtonsKey,
-        PlayerBottomButtons.Default,
-        SettingType.STRING,
-        { key, default -> PlayerBottomButtons.decode(settings.getString(key, default.encode())) },
-        { key, value -> settings.putString(key, value.encode()) },
-    )
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
     var immersivePlayer by preference(false)

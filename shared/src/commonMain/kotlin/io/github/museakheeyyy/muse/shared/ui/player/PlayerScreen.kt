@@ -239,7 +239,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsContrastScr
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsOffsetEditor
 import io.github.museakheeyyy.muse.shared.ui.components.nextArtworkUrl
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
-import io.github.museakheeyyy.muse.shared.ui.components.playerBottomButtonOrder
 import io.github.museakheeyyy.muse.shared.ui.components.playerControlBlend
 import io.github.museakheeyyy.muse.shared.ui.components.previousArtworkUrl
 import io.github.museakheeyyy.muse.shared.ui.components.rememberBottomSheetState
@@ -1258,10 +1257,9 @@ fun PlayerScreen(
             val queueSheetState =
                 rememberBottomSheetState(
                     dismissedBound = 0.dp,
-                    collapsedBound = queuePeekHeight,
+                    collapsedBound = queuePeekHeight + 1.dp,
                     expandedBound = if (useLandscapeLayout) maxHeight else maxHeight - queueSheetTopPadding,
                     initialAnchor = COLLAPSED_ANCHOR,
-                    isDismissible = false,
                 )
 
             fun openQueueSheet() {
@@ -1305,7 +1303,8 @@ fun PlayerScreen(
             val queueHandlesBack by remember(queueSheetState, useLandscapeLayout) {
                 derivedStateOf { !useLandscapeLayout && queueSheetState.progress > 0.2f }
             }
-            val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed
+            val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
+            val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
             // Phone landscape has no room above the controls, so cast and the audio/video switch move into the player menu.
             val landscapeMenuActions =
                 if (useLandscapeLayout && !isTv && !landscapeQueueVisible) {
@@ -1525,6 +1524,7 @@ fun PlayerScreen(
                                             alpha = 1f,
                                             transitionBounds = transitionBounds,
                                             isLandscape = useLandscapeLayout,
+                                            controlsBesideArtwork = controlsBesideArtwork,
                                             canvasReady = animatedCoverReady && isArtworkCover,
                                             canvasKey = currentCanvasLayer?.key,
                                             canvasTall = currentCanvasLayer?.tall == true,
@@ -1599,7 +1599,9 @@ fun PlayerScreen(
                                             onError = { layer -> viewModel.retryMusicVideoCanvas(layer.songId, layer.url) },
                                             modifier = Modifier.fillMaxSize(),
                                         )
-                                        if (usesCanvasThumbnail) {
+                                        if (usesCanvasThumbnail && controlsBesideArtwork) {
+                                            Box(Modifier.fillMaxSize().landscapeControlsScrim(Color.Black, { 0.2f }, 0.65f))
+                                        } else if (usesCanvasThumbnail) {
                                             Box(
                                                 Modifier
                                                     .fillMaxSize()
@@ -2950,7 +2952,6 @@ fun PlayerScreen(
                                             // The player menu also opens the sleep timer.
                                             showSleepTimerButton = !playerActionsAtBottom,
                                             compactHandleSpace = usesCompactQueuePeek,
-                                            buttonOrder = playerBottomButtonOrder(isTv),
                                         )
                                     }
                                 },
