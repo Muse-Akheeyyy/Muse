@@ -148,6 +148,7 @@ import io.github.museakheeyyy.muse.desktop.utils.STOP_OMARCHY_URL
 import io.github.museakheeyyy.muse.desktop.utils.SentryManager
 import io.github.museakheeyyy.muse.desktop.utils.SkiaCacheCleaner
 import io.github.museakheeyyy.muse.desktop.utils.SystemMediaManager
+import io.github.museakheeyyy.muse.desktop.utils.TaskbarProgressManager
 import io.github.museakheeyyy.muse.desktop.utils.ThemeUtils
 import io.github.museakheeyyy.muse.desktop.utils.WaylandScale
 import io.github.museakheeyyy.muse.desktop.utils.WindowsAppIdentity
@@ -812,6 +813,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 runCatching { SongCacheManager.release() }
                 runCatching { DownloadManager.release() }
                 runCatching { SystemMediaManager.shutdown() }
+                runCatching { TaskbarProgressManager.shutdown() }
                 runCatching { AppState.release() }
                 runCatching { PlayerState.player.release() }
                 runCatching { DesktopImageLoader.release() }
@@ -1714,6 +1716,7 @@ private fun runDesktopApp(args: Array<String>) {
                 }
                 SystemMediaManager.initialize()
                 SystemMediaManager.onRaise = ComposeTrayManager::showWindow
+                TaskbarProgressManager.initialize(awtFrame)
             }
 
             LaunchedEffect(awtFrame, taoWindow) {

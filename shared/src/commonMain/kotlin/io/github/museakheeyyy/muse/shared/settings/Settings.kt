@@ -206,6 +206,7 @@ import io.github.museakheeyyy.muse.shared.constants.ShowMiniPlayerPlaylistButton
 import io.github.museakheeyyy.muse.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import io.github.museakheeyyy.muse.shared.constants.ShowPlayerCastButtonKey
 import io.github.museakheeyyy.muse.shared.constants.ShowPlayerVideoButtonKey
+import io.github.museakheeyyy.muse.shared.constants.ShowTaskbarProgressKey
 import io.github.museakheeyyy.muse.shared.constants.SleepTimerDefaultFadeOutKey
 import io.github.museakheeyyy.muse.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import io.github.museakheeyyy.muse.shared.constants.SleepTimerDefaultMinutesKey
@@ -1013,6 +1014,7 @@ class Settings(
     var enableSystemWindowFrame by preference(false)
     var minimizeToTrayOnClose by preference(defaultMinimizeToTrayOnClose())
     var desktopTrayToggleOnClick by preference(true)
+    var showTaskbarProgress by preference(ShowTaskbarProgressKey, false)
     var waylandDefaultFrameApplied by preference(false)
     var disableWaylandScaleFix by preference(false)
     var macDefaultFrameApplied by preference(false)
