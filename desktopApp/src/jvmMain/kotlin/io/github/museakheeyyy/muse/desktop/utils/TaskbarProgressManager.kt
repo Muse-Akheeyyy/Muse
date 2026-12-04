@@ -7,13 +7,13 @@ package io.github.museakheeyyy.muse.desktop.utils
 
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.awt.ComposeWindow
+import dev.nucleusframework.core.runtime.tools.LinuxDesktopFileDetector
+import dev.nucleusframework.taskbarprogress.TaskbarProgress
+import dev.nucleusframework.taskbarprogress.TaskbarProgress.State
 import io.github.museakheeyyy.muse.desktop.state.playback.PlayerState
 import io.github.museakheeyyy.muse.desktop.window.windowsTaskbarExecutor
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.utils.OsUtil
-import dev.nucleusframework.core.runtime.tools.LinuxDesktopFileDetector
-import dev.nucleusframework.taskbarprogress.TaskbarProgress
-import dev.nucleusframework.taskbarprogress.TaskbarProgress.State
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
