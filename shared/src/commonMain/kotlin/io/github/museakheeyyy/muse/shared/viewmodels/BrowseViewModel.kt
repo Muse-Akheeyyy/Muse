@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import io.github.museakheeyyy.muse.shared.api.YouTubeRepository
 import io.github.museakheeyyy.muse.shared.api.isMoodsAndGenresBrowseId
 import io.github.museakheeyyy.muse.shared.api.loadBrowsePage
+import io.github.museakheeyyy.muse.shared.api.withoutUncreditedArtistVideos
 import io.github.museakheeyyy.muse.shared.model.BrowsePageData
 import io.github.museakheeyyy.muse.shared.model.HomeSection
 import io.github.museakheeyyy.muse.shared.model.SongItem
@@ -23,6 +24,7 @@ class BrowseViewModel(
     private val scope: CoroutineScope,
     private val repository: YouTubeRepository = GlobalYouTubeRepository.instance,
     private val initialSection: HomeSection? = null,
+    private val artistId: String? = null,
 ) {
     var page by mutableStateOf(BrowsePageData(title = title, sections = listOfNotNull(initialSection)))
         private set
@@ -123,13 +125,14 @@ class BrowseViewModel(
     }
 
     private fun applyPageTransforms(page: BrowsePageData): BrowsePageData {
-        if (excludedItemIds.isEmpty() && updatedSongs.isEmpty()) return page
+        if (excludedItemIds.isEmpty() && updatedSongs.isEmpty() && artistId == null) return page
         return page.copy(
             sections =
                 page.sections.mapNotNull { section ->
                     val items =
                         section.items
                             .filterNot { canonicalHomeItemId(it) in excludedItemIds }
+                            .let { if (artistId == null) it else it.withoutUncreditedArtistVideos(artistId) }
                             .map { item ->
                                 if (item is SongItem) updatedSongs[item.id]?.let(item::withUpdatedMetadata) ?: item else item
                             }

@@ -1,6 +1,7 @@
 package io.github.museakheeyyy.muse.shared.viewmodels
 
 import io.github.museakheeyyy.muse.shared.api.YouTubeRepository
+import io.github.museakheeyyy.muse.shared.api.withoutUncreditedArtistVideos
 import io.github.museakheeyyy.muse.shared.model.BrowseItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
@@ -67,7 +68,11 @@ class ArtistTracksLoader(
                 if (generation != loadGeneration) return@launch
                 val seen = sectionTokens.getOrPut(title) { mutableSetOf() }
                 if (continuation != null) seen += continuation
-                val additions = sections.flatMap { it.items }.filterNot { it is BrowseItem }
+                val additions =
+                    sections
+                        .flatMap { it.items }
+                        .filterNot { it is BrowseItem }
+                        .let { if (artistId == null) it else it.withoutUncreditedArtistVideos(artistId) }
                 uiState.update { current ->
                     val unfiltered =
                         current.unfilteredSections +
