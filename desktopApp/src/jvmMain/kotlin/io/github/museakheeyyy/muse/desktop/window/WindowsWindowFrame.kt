@@ -78,6 +78,7 @@ import io.github.museakheeyyy.muse.desktop.state.app.UiState
 import io.github.museakheeyyy.muse.desktop.state.playback.PlayerState
 import io.github.museakheeyyy.muse.desktop.ui.components.DesktopTitleBarHeight
 import io.github.museakheeyyy.muse.desktop.utils.AppLogger
+import io.github.museakheeyyy.muse.desktop.utils.TaskbarProgressManager
 import io.github.museakheeyyy.muse.desktop.window.jna.ComposeWindowProcedure
 import io.github.museakheeyyy.muse.desktop.window.jna.User32Extend
 import io.github.museakheeyyy.muse.desktop.window.jna.structure.WinUserConst.HTCLIENT
@@ -445,7 +446,10 @@ fun FrameWindowScope.WindowsWindowFrame(
         }
 
     LaunchedEffect(procedure.taskbarGeneration) {
-        if (procedure.taskbarGeneration > 0) taskbar.taskbarCreated()
+        if (procedure.taskbarGeneration > 0) {
+            taskbar.taskbarCreated()
+            TaskbarProgressManager.refresh()
+        }
     }
 
     // TaskbarButtonCreated can arrive before the procedure is installed; register anyway once the window has settled.
