@@ -229,6 +229,7 @@ import io.github.museakheeyyy.muse.shared.constants.VarispeedKey
 import io.github.museakheeyyy.muse.shared.constants.VideoViewerVisibleKey
 import io.github.museakheeyyy.muse.shared.constants.VoiceSearchEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.WrappedCardDismissedYearKey
+import io.github.museakheeyyy.muse.shared.constants.WrappedCardV141ResetKey
 import io.github.museakheeyyy.muse.shared.constants.YouTubeCanvasModeKey
 import io.github.museakheeyyy.muse.shared.constants.YouTubeCanvasQualityKey
 import io.github.museakheeyyy.muse.shared.model.CollectionSort
@@ -271,6 +272,10 @@ class Settings(
     private fun migrateInitialSettings() {
         migrateLegacySettings(settings)
         migrateAnimatedArtworkCacheSettings(settings)
+        if (!settings.getBoolean(WrappedCardV141ResetKey, false)) {
+            settings.removeExisting(WrappedCardDismissedYearKey)
+            settings.putBoolean(WrappedCardV141ResetKey, true)
+        }
         settings.getFloatOrNull(SliderTrackThicknessDpKey)?.let { thickness ->
             if (thickness !in 2f..10f) settings.putFloat(SliderTrackThicknessDpKey, thickness.coerceIn(2f, 10f))
         }
