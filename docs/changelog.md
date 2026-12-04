@@ -1,3 +1,16 @@
+---v1.0.8
+# Muse 1.0.8
+✨ Synced with upstream through 4 December.
+
+## What's new
+- 🎧 Wrapped shows your Listening Age and ranks your top songs by listening time
+- 🖼️ Smoother player artwork in landscape and fullscreen, using less memory
+- 📚 Remove albums from your library and open crash logs from settings
+- 📊 Fixed stats double-counting and missing uncredited artist videos
+- ▶️ Playback resumes after a restart, and downloads survive a full disk
+- 💻 Desktop gets optional taskbar playback progress
+- 🎨 New installs start with the Tonal spot palette
+
 ---v1.0.7
 # Muse 1.0.7
 Syncs the app with upstream through 30 November.
