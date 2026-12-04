@@ -172,7 +172,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.lyrics.rememberCaptionLy
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.resolveLyricsTextColor
 import io.github.museakheeyyy.muse.shared.ui.components.nextArtworkUrl
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
-import io.github.museakheeyyy.muse.shared.ui.components.playerBottomButtonOrder
 import io.github.museakheeyyy.muse.shared.ui.components.playerControlBlend
 import io.github.museakheeyyy.muse.shared.ui.components.previousArtworkUrl
 import io.github.museakheeyyy.muse.shared.ui.components.rememberTrackMarquee
@@ -652,7 +651,6 @@ internal fun TabletPlayerContent(
                         isListenTogetherGuest = isListenTogetherGuest,
                         controlHeight = if (compactHeight) 48.dp else 56.dp,
                         touchTarget = if (compactWidth) 40.dp else 48.dp,
-                        buttonOrder = playerBottomButtonOrder(isTv),
                     )
                 }
             }
@@ -1091,7 +1089,6 @@ internal fun LandscapePlayerContent(
                                     ?.let(::formatSleepTimerRemaining),
                             sleepTimerContentDescription = sleepTimerContentDescription(sleepTimerState),
                             touchTarget = if (compactHeight) 36.dp else 40.dp,
-                            buttonOrder = playerBottomButtonOrder(isTv),
                         )
 
                         overflowButton()
