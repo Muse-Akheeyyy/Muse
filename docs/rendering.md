@@ -125,7 +125,7 @@ Player lyric captions have a separate alignment setting, centered by default. Th
 
 ## Themes
 
-Dynamic is the default palette for new installs. Updates preserve the saved palette style.
+Tonal spot is the default palette for new installs. Updates preserve the saved palette style.
 
 Generated palettes use MaterialKolor 6's upstream color engine, which corrects Expressive primary and on-primary colors for warm and pale seeds. Tonal spot, Vibrant, Expressive and Neutral use `SPEC_2025`; the other bundled styles resolve to `SPEC_2021` upstream. The 2026 specification applies to CMF, a separate palette that requires a second seed color. The selected palette style and accessibility contrast still apply to artwork, custom colors and Samsung wallpaper palettes. Other Android system palettes use the platform's color roles.
 
