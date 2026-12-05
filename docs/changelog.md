@@ -1,22 +1,22 @@
 ---v1.0.10
-# Muse 1.0.10
-Syncs with upstream through 5 December and fixes playback, downloads and library refreshes.
+# 🎧 Muse 1.0.10
+Synced with upstream through 5 December, with playback, download and library fixes.
 
-## What's new
-- History sorting uses one "Date listened" mode with an ascending/descending toggle
-- Speed Dial on Home fills from your own shelves before recommendations
-- The lifetime activity chart shows your full listening history
-- Dragging songs in a playlist scrolls the list at the edges
-- The top bar fades between screens without moving the status bar
-- DLNA casting sends artist, album and artwork
+## ✨ What's new
+- 🕘 History sorting is now a single **Date listened** mode with an ascending/descending toggle
+- 🏠 Speed Dial fills from your own shelves before recommendations
+- 📊 The lifetime activity chart shows your full listening history
+- 🎵 Dragging songs in a playlist scrolls the list at the edges
+- 🌤️ The top bar fades between screens without moving the status bar
+- 📺 DLNA casting sends artist, album and artwork
 
-## Fixes
-- Rejected streams and SABR attestation failures recover during playback and downloads
-- Cookie-only sign-ins resolve the account identity and keep likes, votes and custom ordering
-- Library changes reload only the affected collections instead of the whole library
-- The recognition service stops when you leave its screen with the back arrow
-- Fixed a crash from recycled media-session artwork
-- The sleep timer fade-out message no longer ends with a period
+## 🐛 Fixes
+- 🔁 Rejected streams and SABR attestation failures recover during playback and downloads
+- 🍪 Cookie-only sign-ins resolve the account identity and keep likes, votes and custom ordering
+- 📚 Library changes reload only the affected collections instead of the whole library
+- 🎙️ The recognition service stops when you leave its screen with the back arrow
+- 🖼️ Fixed a crash from recycled media-session artwork
+- ⏱️ The sleep timer fade-out message no longer ends with a period
 
 ---v1.0.9
 # Muse 1.0.9
