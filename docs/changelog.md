@@ -1,3 +1,10 @@
+---v1.0.9
+# Muse 1.0.9
+Fixes the garbled punctuation that 1.0.8 showed across the interface.
+
+## Fixes
+- Ellipses, bullets, quotes, arrows and non-breaking spaces display correctly again
+
 ---v1.0.8
 # Muse 1.0.8
 ✨ Synced with upstream through 4 December.
