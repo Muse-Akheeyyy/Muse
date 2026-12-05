@@ -992,6 +992,7 @@ internal class LinuxSecretServiceStore(
     private companion object {
         const val REMOVED_PREFIX = "__metrolist_removed__."
         const val CLEAR_KEY = "__metrolist_clear__"
+
         // Portable copies keep their own keyring entry so they never share sign-ins with an installed copy.
         val attributes =
             listOf(
