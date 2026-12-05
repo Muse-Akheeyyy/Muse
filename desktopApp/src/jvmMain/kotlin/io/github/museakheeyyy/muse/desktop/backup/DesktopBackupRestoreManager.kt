@@ -15,6 +15,7 @@ import io.github.museakheeyyy.muse.shared.backup.BackupPlatform
 import io.github.museakheeyyy.muse.shared.backup.LEGACY_SETTINGS_ENTRY
 import io.github.museakheeyyy.muse.shared.backup.checkpointBackupDatabase
 import io.github.museakheeyyy.muse.shared.backup.copyLegacyBackupTables
+import io.github.museakheeyyy.muse.shared.backup.invalidateRestoredDataRepairs
 import io.github.museakheeyyy.muse.shared.backup.requireBackupSize
 import io.github.museakheeyyy.muse.shared.backup.requireSupportedBackupDatabaseVersion
 import io.github.museakheeyyy.muse.shared.backup.requireSupportedFormat
@@ -227,6 +228,7 @@ object DesktopBackupRestoreManager {
                         it.execute("INSERT OR REPLACE INTO history_import_policy (id, enabled) VALUES (1, 0)")
                     }
                 }
+                JdbcSQLiteDriver().open(staged.absolutePath).use(::invalidateRestoredDataRepairs)
             }
             if (arm) markRestoreReady()
         }.onFailure { restoreDir.deleteRecursively() }
