@@ -252,6 +252,7 @@ import io.github.museakheeyyy.muse.shared.utils.PortableMode
 import io.github.museakheeyyy.muse.shared.utils.XdgUtils
 import io.github.museakheeyyy.muse.shared.utils.isCrashReportingAvailable
 import io.github.museakheeyyy.muse.shared.youtube.di.sharedModule
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -1163,7 +1164,7 @@ private fun runDesktopApp(args: Array<String>) {
                 systemLocale = systemJvmLocale,
             )
 
-            // Singleton construction scans storage and creates clients; keep it off the EDT.
+            // Load storage indexes and playback state before the full UI reads their snapshots.
             SongCacheManager.cacheDir
             PlayerState.player
             LibraryState.downloadStates
@@ -1262,6 +1263,15 @@ private fun runDesktopApp(args: Array<String>) {
 
         backendReady = true
         startup.appFrame.await()
+        applicationScope.launch(Dispatchers.IO) {
+            try {
+                SongCacheManager.reconcileStorage()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                AppLogger.warning("Main", "Failed to reconcile song cache", error)
+            }
+        }
         applicationScope.launch(Dispatchers.IO) {
             if (settings.desktopOnboardingComplete) SentryManager.initialize()
             SentryManager.reportPlaybackClientStats()
