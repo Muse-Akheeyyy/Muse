@@ -26,6 +26,7 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.storage.DownloadedPlaylists
+import io.github.museakheeyyy.muse.shared.utils.PortableMode
 import io.github.museakheeyyy.muse.shared.utils.XdgUtils
 import io.github.museakheeyyy.muse.shared.youtube.extraction.models.toContentHints
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
@@ -266,7 +267,7 @@ object DownloadManager {
     fun getDownloadDir(): File =
         Settings.shared.customDownloadPath
             .takeIf(String::isNotBlank)
-            ?.let(::File) ?: getDefaultDownloadDir()
+            ?.let { File(PortableMode.rebase(it)) } ?: getDefaultDownloadDir()
 
     private val directories by lazy {
         DownloadDirectories(getDefaultDownloadDir(), File(downloadMetadataFile.parentFile, "download-directories.json"))

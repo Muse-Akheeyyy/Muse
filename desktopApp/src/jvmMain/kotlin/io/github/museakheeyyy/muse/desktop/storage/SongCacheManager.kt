@@ -27,6 +27,7 @@ import io.github.museakheeyyy.muse.shared.playback.ffmpeg.DirectPlaybackCache
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.storage.audioCacheBudget
+import io.github.museakheeyyy.muse.shared.utils.PortableMode
 import io.github.museakheeyyy.muse.shared.utils.XdgUtils
 import io.github.museakheeyyy.muse.shared.youtube.extraction.models.toContentHints
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
@@ -201,11 +202,18 @@ object SongCacheManager {
                 emptyList()
             } else {
                 runCatching {
-                    json.decodeFromString<List<CachedSongEntry>>(indexFile.readText()).filter {
-                        DownloadManager.isValidSongId(it.songId) &&
-                            safeFile(it.filePath) != null &&
-                            (it.thumbnailPath == null || safeFile(it.thumbnailPath) != null)
-                    }
+                    json
+                        .decodeFromString<List<CachedSongEntry>>(indexFile.readText())
+                        .map {
+                            it.copy(
+                                filePath = PortableMode.rebase(it.filePath),
+                                thumbnailPath = it.thumbnailPath?.let(PortableMode::rebase),
+                            )
+                        }.filter {
+                            DownloadManager.isValidSongId(it.songId) &&
+                                safeFile(it.filePath) != null &&
+                                (it.thumbnailPath == null || safeFile(it.thumbnailPath) != null)
+                        }
                 }.getOrDefault(emptyList())
             }
         }
