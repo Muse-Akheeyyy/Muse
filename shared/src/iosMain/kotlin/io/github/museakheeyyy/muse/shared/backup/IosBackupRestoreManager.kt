@@ -565,6 +565,7 @@ class IosBackupRestoreManager(
             convertLegacyDatabase(path, version)
         }
         validateRoomSchema(path)
+        withConnection(path, ::invalidateRestoredDataRepairs)
     }
 
     private suspend fun validateRoomSchema(path: String) {
