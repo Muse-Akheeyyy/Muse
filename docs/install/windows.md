@@ -6,7 +6,7 @@ Use Windows 10 or later on x64. Muse publishes Android packages only, so build t
 
 ## Install and verify
 
-1. Run the installer, or extract the complete portable ZIP to a writable directory.
+1. Run the installer, or extract the complete portable ZIP to a writable directory. To keep settings, the library and caches in a `.metrolist` folder beside `Muse.exe`, create an empty `portable.txt` next to it now, before the first launch. See [portable mode](../desktop.md#portable-mode).
 2. Launch Muse and check playback and login.
 3. Restart and confirm that saved credentials return.
 
@@ -25,7 +25,7 @@ Scoop adds a Start Menu shortcut. Update with `scoop update metrolist` and remov
 
 ## Update and uninstall
 
-Back up first. Registered installations can use the stable installer update in settings. Portable installations replace their extracted directory after quitting. See [desktop updates](../desktop.md#updates-and-restore).
+Back up first. Registered installations can use the stable installer update in settings. Portable installations replace their extracted directory after quitting. In portable mode, copy `portable.txt` and the `.metrolist` folder into the new directory before launching it; otherwise the new copy uses the user profile instead. See [desktop updates](../desktop.md#updates-and-restore).
 
 Uninstall a registered copy through Windows Settings, Apps. For portable copies, delete the extracted directory and shortcuts. Profile data and music outside it can remain. Sign out first if removing saved credentials.
 

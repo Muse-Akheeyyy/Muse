@@ -1,5 +1,6 @@
 package io.github.museakheeyyy.muse.desktop.storage
 
+import io.github.museakheeyyy.muse.shared.utils.PortableMode
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
@@ -14,7 +15,16 @@ internal class DownloadMetadataStore(
 
     fun load(): List<DownloadedFile> =
         entries ?: (
-            if (Files.notExists(file.toPath())) emptyList() else json.decodeFromString<List<DownloadedFile>>(file.readText())
+            if (Files.notExists(file.toPath())) {
+                emptyList()
+            } else {
+                json.decodeFromString<List<DownloadedFile>>(file.readText()).map {
+                    it.copy(
+                        audioFilePath = PortableMode.rebase(it.audioFilePath),
+                        thumbnailFilePath = it.thumbnailFilePath?.let(PortableMode::rebase),
+                    )
+                }
+            }
         ).also { entries = it }
 
     fun mutate(block: (MutableList<DownloadedFile>) -> Unit): List<DownloadedFile> {

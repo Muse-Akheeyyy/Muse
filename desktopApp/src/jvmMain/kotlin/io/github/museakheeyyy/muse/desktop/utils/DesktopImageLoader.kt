@@ -5,6 +5,7 @@ package io.github.museakheeyyy.muse.desktop.utils
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.annotation.ExperimentalCoilApi
+import coil3.map.Mapper
 import coil3.memory.MemoryCache
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
@@ -15,6 +16,7 @@ import io.github.museakheeyyy.muse.shared.network.sharedOkHttpClient
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.storage.ResizableImageDiskCache
 import io.github.museakheeyyy.muse.shared.utils.ArtworkSizingInterceptor
+import io.github.museakheeyyy.muse.shared.utils.PortableMode
 import io.github.museakheeyyy.muse.shared.utils.XdgUtils
 import io.github.museakheeyyy.muse.shared.utils.evictArtworkCache
 import okio.Path.Companion.toPath
@@ -42,6 +44,8 @@ object DesktopImageLoader {
             ImageLoader
                 .Builder(context)
                 .components {
+                    // Custom covers keep absolute paths; follow a moved portable directory.
+                    add(Mapper<String, String> { data, _ -> PortableMode.rebase(data).takeIf { it != data } })
                     add(ArtworkSizingInterceptor { loader })
                     add(
                         OkHttpNetworkFetcherFactory(

@@ -47,7 +47,7 @@ internal fun registerDesktopDiscordCallback(displayName: String): Boolean =
                     return@runCatching true
                 }
                 val executable = linuxDiscordLauncher(System.getenv("APPIMAGE"), launcher) ?: return@runCatching false
-                val desktopFile = File(XdgUtils.getXdgDataHome(), "applications/$DISCORD_DESKTOP_FILE")
+                val desktopFile = File(XdgUtils.getSystemXdgDataHome(), "applications/$DISCORD_DESKTOP_FILE")
                 desktopFile.parentFile.mkdirs()
                 desktopFile.writeText(linuxDiscordDesktopEntry(executable.absolutePath, displayName))
                 runRegistrationCommand(linuxDiscordRegistrationCommand()) != null &&
