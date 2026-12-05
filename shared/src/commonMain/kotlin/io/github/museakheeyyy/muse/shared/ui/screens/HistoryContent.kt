@@ -66,8 +66,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.artist
 import io.github.museakheeyyy.muse.shared.generated.resources.artists
 import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
-import io.github.museakheeyyy.muse.shared.generated.resources.collection_sort_newest
-import io.github.museakheeyyy.muse.shared.generated.resources.collection_sort_oldest
 import io.github.museakheeyyy.muse.shared.generated.resources.delete
 import io.github.museakheeyyy.muse.shared.generated.resources.delete_selected_count
 import io.github.museakheeyyy.muse.shared.generated.resources.edit
@@ -86,6 +84,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.history_no_search_
 import io.github.museakheeyyy.muse.shared.generated.resources.history_refresh
 import io.github.museakheeyyy.muse.shared.generated.resources.history_remote_delete_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.history_remove_item_message
+import io.github.museakheeyyy.muse.shared.generated.resources.history_sort_date_listened
 import io.github.museakheeyyy.muse.shared.generated.resources.history_sort_listening_time
 import io.github.museakheeyyy.muse.shared.generated.resources.last_week
 import io.github.museakheeyyy.muse.shared.generated.resources.menu
@@ -218,7 +217,7 @@ fun HistoryContent(
     val day = Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(timeZone).date
     val grouped =
         remember(displayedEntries, sortMode, day, timeZone, bucketLabels, formatMonth, LocalLocale.current) {
-            if (sortMode == HistorySortMode.NEWEST || sortMode == HistorySortMode.OLDEST) {
+            if (sortMode == HistorySortMode.DATE_LISTENED || sortMode == HistorySortMode.DATE_LISTENED) {
                 groupHistory(displayedEntries, nowMs, bucketLabels, formatMonth, timeZone)
             } else {
                 linkedMapOf("" to displayedEntries)
@@ -333,8 +332,7 @@ fun HistoryContent(
                                                 HistorySortMode.entries.associateWith {
                                                     stringResource(
                                                         when (it) {
-                                                            HistorySortMode.NEWEST -> Res.string.collection_sort_newest
-                                                            HistorySortMode.OLDEST -> Res.string.collection_sort_oldest
+                                                            HistorySortMode.DATE_LISTENED -> Res.string.history_sort_date_listened
                                                             HistorySortMode.TITLE -> Res.string.title
                                                             HistorySortMode.ARTIST -> Res.string.artist
                                                             HistorySortMode.PLAY_TIME -> Res.string.history_sort_listening_time

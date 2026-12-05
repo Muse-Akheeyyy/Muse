@@ -25,12 +25,14 @@ import io.github.museakheeyyy.muse.android.R
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.playback.IncompleteAudioDownloadException
+import io.github.museakheeyyy.muse.shared.playback.findPlaybackHttpStatusCode
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.storage.DownloadedPlaylists
 import io.github.museakheeyyy.muse.shared.storage.trackedDownloadPlaylistId
 import io.github.museakheeyyy.muse.shared.youtube.extraction.models.toContentHints
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
+import io.github.museakheeyyy.muse.shared.youtube.playback.WebPoTokenHealth
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -276,7 +278,27 @@ class SongDownloadManager(
                         resolve = { refresh -> resolve(song, refresh) },
                         isCancelled = { task.control.isCancelled },
                     ) { resource ->
-                        audioCacheManager.downloadSong(song = song, resource = resource, control = task.control, onProgress = onProgress)
+                        try {
+                            audioCacheManager.downloadSong(
+                                song = song,
+                                resource = resource,
+                                control = task.control,
+                                onProgress = onProgress,
+                            )
+                        } catch (error: DownloadTransferException) {
+                            if (!task.control.isCancelled) {
+                                error.findPlaybackHttpStatusCode()?.takeIf { it in 400..599 }?.let { status ->
+                                    GlobalYouTubeRepository.streamResolver?.reportPlaybackFailure(
+                                        resource.videoId,
+                                        resource.clientName,
+                                        status,
+                                        resource.profileId,
+                                        song.toContentHints().forAudioDownload(),
+                                    )
+                                }
+                            }
+                            throw error
+                        }
                     }
                 }
                 synchronized(queueLock) {
@@ -464,7 +486,7 @@ class SongDownloadManager(
         refresh: Boolean,
     ): PlaybackResource? {
         val resolver = GlobalYouTubeRepository.streamResolver ?: return null
-        val hints = song.toContentHints().forAudioDownload(preferSabr = refresh)
+        val hints = song.toContentHints().forAudioDownload(preferSabr = refresh && !WebPoTokenHealth.tokensRejected())
         val quality = playbackAudioQuality()
         return resolver.resolveRemote(song.id, hints, quality, sourceSong = song, refresh = refresh)
     }
@@ -649,7 +671,7 @@ internal suspend fun <T : Any> downloadWithResourceRefresh(
     throw checkNotNull(lastFailure)
 }
 
-private const val DOWNLOAD_RESOURCE_ATTEMPTS = 2
+private const val DOWNLOAD_RESOURCE_ATTEMPTS = 3
 
 internal fun pendingPlaylistDownloads(
     songs: List<SongItem>,

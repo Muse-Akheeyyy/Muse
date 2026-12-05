@@ -36,6 +36,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Rating
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
@@ -46,6 +47,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
+import androidx.media3.session.SizeLimitedBitmapLoader
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.FutureCallback
 import com.google.common.util.concurrent.Futures
@@ -1257,7 +1259,17 @@ class MusicService :
         )
     }
 
+    @SuppressLint("DiscouragedApi")
     private fun setupMediaSession() {
+        val platformBitmapLimit = MediaSession.getBitmapDimensionLimit(this)
+        // Some ROMs use this integer instead of Media3's dimension resource and recycle oversized artwork.
+        val romBitmapLimitId = resources.getIdentifier("config_maxBitmapSizePx", "integer", "android")
+        val bitmapLimit =
+            if (romBitmapLimitId == 0) {
+                platformBitmapLimit
+            } else {
+                resources.getInteger(romBitmapLimitId).takeIf { it > 0 }?.coerceAtMost(platformBitmapLimit) ?: platformBitmapLimit
+            }
         val sessionActivityPendingIntent =
             PendingIntent.getActivity(
                 this,
@@ -1272,7 +1284,16 @@ class MusicService :
         mediaSession =
             MediaLibrarySession
                 .Builder(this, media3Player!!, AutomotiveSessionCallback())
-                .setCommandButtonsForMediaItems(
+                .setBitmapLoader(
+                    SizeLimitedBitmapLoader(
+                        DataSourceBitmapLoader
+                            .Builder(this)
+                            .setMaximumOutputDimension(bitmapLimit * 2 - 1)
+                            .build(),
+                        bitmapLimit,
+                        false,
+                    ),
+                ).setCommandButtonsForMediaItems(
                     listOf(
                         CommandButton
                             .Builder(CommandButton.ICON_QUEUE_ADD)
@@ -1677,13 +1698,7 @@ class MusicService :
             failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
                 ?: lastHttpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
                 ?: lastFailure.media3PlaybackFailureCategory()
-        val excludedProfiles =
-            PlaybackRecoveryPolicy
-                .recoveryExclusions(
-                    failureCategory,
-                    failedResource,
-                    failure.playbackPositionMs,
-                ).toMutableSet()
+        val excludedProfiles = mutableSetOf<String>()
         var budget =
             (streamRecoveryBudget ?: PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()))
                 .forPlaybackFailure(failure.playbackPositionMs, SystemClock.elapsedRealtime(), failureCategory)
@@ -1714,7 +1729,8 @@ class MusicService :
                 )
             budget = decision.budget
             if (decision.action == PlaybackRecoveryAction.NONE) break
-            excludedProfiles += PlaybackRecoveryPolicy.recoveryExclusions(failureCategory, failedResource, failure.playbackPositionMs)
+            excludedProfiles +=
+                PlaybackRecoveryPolicy.recoveryExclusions(failureCategory, failedResource, failure.playbackPositionMs, decision.action)
             PlaybackEventLog.info(
                 kind = PlaybackEventKind.RECOVERY,
                 message = "Trying Android playback recovery action ${decision.action}.",
@@ -1733,10 +1749,12 @@ class MusicService :
 
             failedResource
                 ?.takeIf {
-                    decision.action == PlaybackRecoveryAction.RETRY_CLIENT ||
-                        failureCategory == PlaybackFailureCategory.CDN_FORBIDDEN ||
-                        failureCategory == PlaybackFailureCategory.SABR_PROTOCOL ||
-                        failureCategory == PlaybackFailureCategory.SABR_ATTESTATION
+                    decision.action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG && (
+                        decision.action == PlaybackRecoveryAction.RETRY_CLIENT ||
+                            failureCategory == PlaybackFailureCategory.CDN_FORBIDDEN ||
+                            failureCategory == PlaybackFailureCategory.SABR_PROTOCOL ||
+                            failureCategory == PlaybackFailureCategory.SABR_ATTESTATION
+                    )
                 }?.let { resource ->
                     streamResolver.reportPlaybackFailure(
                         videoId = videoId,
@@ -1890,7 +1908,10 @@ class MusicService :
                     PlaybackRecoveryBudget
                         .starting(
                             SystemClock.elapsedRealtime(),
-                        ).copy(urlRefreshesRemaining = budget.urlRefreshesRemaining)
+                        ).copy(
+                            urlRefreshesRemaining = budget.urlRefreshesRemaining,
+                            playerConfigReloaded = budget.playerConfigReloaded,
+                        )
                 return
             }
         }
@@ -2237,8 +2258,8 @@ class MusicService :
                         }
                 }
                 var budget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
-                while (budget.canStart(SystemClock.elapsedRealtime())) {
-                    if (!canCommitSelection()) return@withQueueLoading false
+                // Prepare the resolved replacement even when it consumed the final recovery request.
+                while (canCommitSelection()) {
                     val currentQueueSong =
                         selectionQueueSong(stagedQueueReplacement = stagedShouldCommit != null, sourceSong = sourceSong) {
                             player.songQueue.value
@@ -2269,6 +2290,7 @@ class MusicService :
                             urlRecoveryBudget =
                                 PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()).copy(
                                     urlRefreshesRemaining = budget.urlRefreshesRemaining,
+                                    playerConfigReloaded = budget.playerConfigReloaded,
                                 )
                         }
                         return@withQueueLoading true
@@ -2302,19 +2324,23 @@ class MusicService :
                             category = category,
                             budget = budget,
                             nowMs = SystemClock.elapsedRealtime(),
+                            resource = resource,
+                            positionMs = playbackPosition,
                         )
                     budget = decision.budget
                     val action = decision.action
                     if (action == PlaybackRecoveryAction.NONE) break
 
                     if (
-                        action == PlaybackRecoveryAction.RETRY_CLIENT ||
-                        (
-                            currentFailure.isMediaTransportFailure() &&
+                        action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG && (
+                            action == PlaybackRecoveryAction.RETRY_CLIENT ||
                                 (
-                                    category == PlaybackFailureCategory.CDN_FORBIDDEN ||
-                                        category == PlaybackFailureCategory.SABR_PROTOCOL ||
-                                        category == PlaybackFailureCategory.SABR_ATTESTATION
+                                    currentFailure.isMediaTransportFailure() &&
+                                        (
+                                            category == PlaybackFailureCategory.CDN_FORBIDDEN ||
+                                                category == PlaybackFailureCategory.SABR_PROTOCOL ||
+                                                category == PlaybackFailureCategory.SABR_ATTESTATION
+                                        )
                                 )
                         )
                     ) {
