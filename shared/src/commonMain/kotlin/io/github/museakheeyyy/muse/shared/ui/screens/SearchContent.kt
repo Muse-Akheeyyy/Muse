@@ -1327,7 +1327,7 @@ private fun TopResultCard(
                                             mainItem.monthlyListeners?.let {
                                                 monthlyAudienceText(it, text.monthlyAudienceShort)
                                             } ?: mainItem.subscribers,
-                                        ).joinToString(" ΓÇó "),
+                                        ).joinToString(" • "),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -1477,7 +1477,7 @@ private fun TopResultCard(
                                                 mainItem.monthlyListeners?.let {
                                                     monthlyAudienceText(it, text.monthlyAudienceShort)
                                                 } ?: mainItem.subscribers,
-                                            ).joinToString(" ΓÇó "),
+                                            ).joinToString(" • "),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -1596,7 +1596,7 @@ private fun TopResultCard(
                                                     color = subtitleColor,
                                                 )
                                                 Text(
-                                                    text = " ΓÇó ",
+                                                    text = " • ",
                                                     style = subtitleStyle,
                                                     color = subtitleColor,
                                                 )
@@ -1614,11 +1614,11 @@ private fun TopResultCard(
                                                     listOfNotNull(
                                                         mainItem.duration?.let { formatDuration(it * 1000) },
                                                         mainItem.playCountText,
-                                                    ).joinToString(" ΓÇó ")
+                                                    ).joinToString(" • ")
                                                 if (suffix.isNotEmpty()) {
                                                     FittingText(
-                                                        text = " ΓÇó $suffix",
-                                                        compactText = " ΓÇó ${suffix.withoutPlaybackCountLabel()}",
+                                                        text = " • $suffix",
+                                                        compactText = " • ${suffix.withoutPlaybackCountLabel()}",
                                                         style = subtitleStyle,
                                                         color = subtitleColor,
                                                     )
@@ -1864,10 +1864,10 @@ private fun TopResultItem(
                         listOfNotNull(
                             item.duration?.let { formatDuration(it * 1000) },
                             item.playCountText,
-                        ).joinToString(" ΓÇó ")
+                        ).joinToString(" • ")
 
                     if (metadata.isNotEmpty()) {
-                        val separator = if (artists.isEmpty()) "" else " ΓÇó "
+                        val separator = if (artists.isEmpty()) "" else " • "
                         FittingText(
                             text = "$separator$metadata",
                             compactText = "$separator${metadata.withoutPlaybackCountLabel()}",
@@ -2183,14 +2183,14 @@ private fun searchItemSubtitle(
                 item.artists.joinToString(", ") { it.displayName }.takeIf { it.isNotBlank() },
                 item.duration?.let { formatDuration(it * 1000) },
                 item.playCountText,
-            ).joinToString(" ┬╖\u00a0")
+            ).joinToString(" ·\u00a0")
         }
 
         is AlbumItem -> {
             listOfNotNull(
                 item.artists.joinToString(", ") { it.displayName }.takeIf { it.isNotBlank() },
                 item.year,
-            ).joinToString(" ┬╖\u00a0")
+            ).joinToString(" ·\u00a0")
         }
 
         is ArtistItem -> {
@@ -2198,11 +2198,11 @@ private fun searchItemSubtitle(
         }
 
         is PlaylistItem -> {
-            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount).joinToString(" ┬╖\u00a0")
+            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount).joinToString(" ·\u00a0")
         }
 
         is PodcastItem -> {
-            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.episodeCount).joinToString(" ┬╖\u00a0")
+            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.episodeCount).joinToString(" ·\u00a0")
         }
 
         is EpisodeItem -> {
@@ -2210,7 +2210,7 @@ private fun searchItemSubtitle(
                 item.author?.displayName,
                 item.publishDateText,
                 item.duration?.let { formatDuration(it * 1000) },
-            ).joinToString(" ┬╖\u00a0")
+            ).joinToString(" ·\u00a0")
         }
 
         else -> {
@@ -2232,7 +2232,7 @@ private fun quickSearchItemSubtitle(
             is EpisodeItem -> text.episode
             else -> null
         }
-    return listOfNotNull(type, searchItemSubtitle(item, text).takeIf { it.isNotBlank() }).joinToString(" ┬╖\u00a0")
+    return listOfNotNull(type, searchItemSubtitle(item, text).takeIf { it.isNotBlank() }).joinToString(" ·\u00a0")
 }
 
 @Composable

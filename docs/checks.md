@@ -17,7 +17,7 @@ CI runs the commands below for each platform your change affects; do not run the
 
 Run debug verification separately from release packaging. Shared `BuildConfig.DEBUG` depends on requested task names, so adding a release task disables logging that some backend tests expect.
 
-To install a build on a device without a local build, dispatch the **Build Android** workflow (Actions ╬ô├Ñ├å Build Android ╬ô├Ñ├å Run workflow) with variant `debug` and install the uploaded artifact with `adb install -r Muse-debug.apk`.
+To install a build on a device without a local build, dispatch the **Build Android** workflow (Actions → Build Android → Run workflow) with variant `debug` and install the uploaded artifact with `adb install -r Muse-debug.apk`.
 
 `:desktopApp:build` includes desktop ktlint and backend tests, but not shared tests. `:shared:desktopTest` also runs `:shared:testServerWithoutReflection`; that task owns three embedded-server suites and removes them from the general test filter to avoid duplicate runs. To select one of those suites, use `:shared:testServerWithoutReflection --tests <suite>`.
 

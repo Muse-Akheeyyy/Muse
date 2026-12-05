@@ -1007,7 +1007,7 @@ fun M3ExpressiveSearchBar(
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
     )
 
-    val shortcutBadgeText = if (OsUtil.isMac) "ΓîÿK" else "Ctrl+K"
+    val shortcutBadgeText = if (OsUtil.isMac) "⌘K" else "Ctrl+K"
 
     val searchMusicDesc = stringResource(Res.string.search_music)
 

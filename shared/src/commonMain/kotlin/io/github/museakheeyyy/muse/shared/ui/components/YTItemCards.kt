@@ -380,7 +380,7 @@ fun SongListItem(
                 )
 
                 if (showAlbum && effectiveSong.album != null) {
-                    Text(text = " ΓÇó ", style = MaterialTheme.typography.bodySmall, color = subtitleColor)
+                    Text(text = " • ", style = MaterialTheme.typography.bodySmall, color = subtitleColor)
                     MetadataLink(
                         text = effectiveSong.album.name,
                         id = effectiveSong.album.id,
@@ -397,7 +397,7 @@ fun SongListItem(
                     val mins = it / 60
                     val secs = it % 60
                     Text(
-                        text = " ΓÇó $mins:${secs.toString().padStart(2, '0')}",
+                        text = " • $mins:${secs.toString().padStart(2, '0')}",
                         style = MaterialTheme.typography.bodySmall,
                         color = subtitleColor,
                         maxLines = 1,
@@ -677,7 +677,7 @@ fun YTGridItem(
 
                     is PlaylistItem -> {
                         listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount)
-                            .joinToString(" ΓÇó ")
+                            .joinToString(" • ")
                             .ifEmpty { stringResource(Res.string.playlist) }
                     }
 
@@ -729,12 +729,12 @@ fun YTGridItem(
                                 if (year !=
                                     null
                                 ) {
-                                    listOfNotNull(year, trackCount).joinToString(" ΓÇó ")
+                                    listOfNotNull(year, trackCount).joinToString(" • ")
                                 } else {
                                     trackCount ?: item.year
                                 }
                             SuffixedSubtitle(
-                                fullSuffix = listOfNotNull(type, detail).joinToString(" ΓÇó "),
+                                fullSuffix = listOfNotNull(type, detail).joinToString(" • "),
                                 compactSuffix = year ?: type,
                                 style = subtitleStyle,
                                 color = subtitleColor,
@@ -896,7 +896,7 @@ fun YTListItem(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             val type = item.type ?: stringResource(Res.string.album_type)
                             Text(
-                                text = "$type ΓÇó ",
+                                text = "$type • ",
                                 style = subtitleStyle,
                                 color = subtitleColor,
                                 maxLines = 1,
@@ -914,7 +914,7 @@ fun YTListItem(
                             val detail = count ?: item.year
                             if (detail != null) {
                                 Text(
-                                    text = " ΓÇó $detail",
+                                    text = " • $detail",
                                     style = subtitleStyle,
                                     color = subtitleColor,
                                     maxLines = 1,
@@ -936,14 +936,14 @@ fun YTListItem(
                                 listOfNotNull(
                                     item.author?.let { ArtistNameAliases.resolve(null, it) },
                                     item.songCount,
-                                ).joinToString(" ΓÇó ")
+                                ).joinToString(" • ")
                             }
 
                             is PodcastItem -> {
                                 listOfNotNull(
                                     item.author?.let { ArtistNameAliases.resolve(null, it) },
                                     item.episodeCount,
-                                ).joinToString(" ΓÇó ")
+                                ).joinToString(" • ")
                             }
 
                             is EpisodeItem -> {
@@ -951,7 +951,7 @@ fun YTListItem(
                                     item.author?.displayName,
                                     item.publishDateText,
                                     item.duration?.let { formatDuration(it * 1000) },
-                                ).joinToString(" ΓÇó ")
+                                ).joinToString(" • ")
                             }
 
                             is BrowseItem -> {
@@ -1036,7 +1036,7 @@ private fun SuffixedSubtitle(
             artistLine()
             for (suffix in listOf(fullSuffix, compactSuffix)) {
                 Text(
-                    if (suffix.isEmpty()) "" else " ΓÇó $suffix",
+                    if (suffix.isEmpty()) "" else " • $suffix",
                     style = style,
                     color = color,
                     maxLines = 1,

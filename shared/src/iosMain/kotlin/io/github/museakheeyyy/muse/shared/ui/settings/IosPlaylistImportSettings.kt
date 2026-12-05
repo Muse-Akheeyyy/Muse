@@ -442,7 +442,7 @@ private fun ImportProgressMessage(state: ImportProgressState) {
                 stringResource(
                     Res.string.import_status_fetching_tracks,
                     state.loaded,
-                    state.total?.toString() ?: "ΓÇª",
+                    state.total?.toString() ?: "…",
                 )
             }
 
