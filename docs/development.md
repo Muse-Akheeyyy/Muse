@@ -482,7 +482,7 @@ Android account imports from Deezer, Tidal and Amazon Music handle one playlist 
 
 The existing 15-second request deadlines in Deezer, Apple Music, Tidal and Amazon Music imports report incomplete-source failures, not user cancellations. Cancel and parent deadlines still cancel the import.
 
-Apple Music album URL imports follow the track relationship╬ô├ç├ûs continuation links, preserving order and repeated tracks. Failed or incomplete pages fail the import instead of returning a partial album.
+Apple Music album URL imports follow the track relationship’s continuation links, preserving order and repeated tracks. Failed or incomplete pages fail the import instead of returning a partial album.
 
 Deezer album URL imports use the paginated track-list endpoint, not the truncated track preview embedded in album details. Failed continuations and incomplete track lists fail the import instead of saving a partial album.
 
