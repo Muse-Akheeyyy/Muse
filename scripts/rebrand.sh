@@ -80,6 +80,9 @@ done < <(find . -type d -name 'com.metrolist.*' -not -path './.git/*' -prune 2>/
 strings_file=shared/src/commonMain/composeResources/values/strings.xml
 if [ -f "$strings_file" ] && [ -f branding/strings.txt ]; then
     while IFS='=' read -r key value; do
+        # A Windows checkout hands the value back with its CR; strip it so the
+        # brand string never gains a stray carriage return.
+        value=${value%$'\r'}
         case "$key" in ''|'#'*) continue ;; esac
         [ -n "$value" ] || continue
         KEY=$key VALUE=$value perl -0pi -e \
@@ -98,6 +101,7 @@ if [ -d branding/overlay ]; then
 fi
 if [ -f branding/delete.txt ]; then
     while IFS= read -r path; do
+        path=${path%$'\r'}
         [ -n "$path" ] || continue
         rm -f "$path"
     done <branding/delete.txt

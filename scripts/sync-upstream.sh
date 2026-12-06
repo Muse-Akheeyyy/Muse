@@ -30,6 +30,7 @@ command -v python3 >/dev/null 2>&1 || python=python
 is_ours() {
     local path=$1 pattern
     while IFS= read -r pattern; do
+        pattern=${pattern%$'\r'}
         case "$pattern" in ''|'#'*) continue ;; esac
         # shellcheck disable=SC2254
         case "$path" in $pattern) return 0 ;; esac
