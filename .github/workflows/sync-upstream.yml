@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: sync-upstream
@@ -99,3 +100,13 @@ jobs:
               --title "chore(sync): merge upstream Metrolist" \
               --body "$body"
           fi
+
+      # A push made with GITHUB_TOKEN does not start other workflows, so the sync
+      # branch would reach its pull request without checks. Run CI on the branch
+      # explicitly; the skip-input keeps the macOS job out of a routine sync.
+      - name: Start CI on the sync branch
+        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && inputs.push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref sync/upstream

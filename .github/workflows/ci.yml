@@ -7,6 +7,11 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
+    inputs:
+      ios:
+        description: Run the iOS checks for a manual run
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -92,7 +97,7 @@ jobs:
   ios:
     name: iOS
     needs: changes
-    if: needs.changes.outputs.ios == 'true' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios'))
+    if: needs.changes.outputs.ios == 'true' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios')) && (github.event_name != 'workflow_dispatch' || inputs.ios)
     uses: ./.github/workflows/reusable-ios-build.yml
     with:
       cache-read-only: ${{ github.event_name == 'pull_request' }}
