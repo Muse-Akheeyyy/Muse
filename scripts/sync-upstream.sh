@@ -132,12 +132,14 @@ if [ "$conflicted" = 1 ]; then
         fi
 
         scripts/rebrand.sh
-        git add -A
     fi
 fi
 
 cleanup
 trap - EXIT
+
+# Stage the rebranding too: it edits the working tree and `git commit` only takes the index.
+git add -A
 
 if ! scripts/rebrand.sh --check >/dev/null 2>&1; then
     echo "branding drifted after the merge" >&2
