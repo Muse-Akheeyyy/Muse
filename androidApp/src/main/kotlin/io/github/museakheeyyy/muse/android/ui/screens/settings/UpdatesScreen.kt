@@ -137,8 +137,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.updates_release_da
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_release_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_retry
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_root_unavailable
-import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_apk
-import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_apk_error
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_app
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_site
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_shizuku_denied
@@ -164,6 +162,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.text.DateFormat
 import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import java.util.Date
 import io.github.museakheeyyy.muse.shared.settings.Settings as AppSettings
 
@@ -310,7 +311,6 @@ fun UpdatesScreen(
                 listOf(
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.updates_share_site),
-                        icon = MetrolistIcons.Outlined.Share,
                         onClick = {
                             val sendIntent =
                                 Intent(Intent.ACTION_SEND).apply {
@@ -327,6 +327,7 @@ fun UpdatesScreen(
         if (releases.isNotEmpty()) {
             val locale = LocalConfiguration.current.locales[0]
             val formatter = remember(locale) { RelativeDateTimeFormatter.getInstance(locale) }
+            val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("dd/MM/yyyy", locale) }
             val now by produceState(Instant.now()) {
                 while (true) {
                     delay(60_000)
@@ -340,14 +341,17 @@ fun UpdatesScreen(
                         SettingsSubScreenItem(
                             title = release.version,
                             description =
-                                settingsPageSubtitle(
-                                    stringResource(Res.string.settings_release_overview),
-                                    release.publishedAt?.let { publishedAt ->
-                                        val date = publishedAt.substringBefore('T')
-                                        val age = formatReleaseAge(publishedAt, now, formatter)
-                                        if (age == null) date else stringResource(Res.string.updates_release_date_age, date, age)
-                                    },
-                                ),
+                                release.publishedAt?.let { publishedAt ->
+                                    val rawDate = publishedAt.substringBefore('T')
+                                    val date =
+                                        try {
+                                            LocalDate.parse(rawDate).format(dateFormatter)
+                                        } catch (_: DateTimeParseException) {
+                                            rawDate
+                                        }
+                                    val age = formatReleaseAge(publishedAt, now, formatter)
+                                    if (age == null) date else stringResource(Res.string.updates_release_date_age, date, age)
+                                },
                             onClick = { expandedRelease = release },
                         )
                     },
