@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import com.metrolist.listentogether.codec.MessageCodec
 import com.russhwolf.settings.MapSettings
 import io.github.museakheeyyy.muse.listentogether.codec.MessageCodec
 import io.github.museakheeyyy.muse.shared.listentogether.network.ApproveSuggestionPayload

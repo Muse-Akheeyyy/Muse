@@ -27,6 +27,7 @@ if [ ${#files[@]} -gt 0 ]; then
             -e 's/com\.metrolist\.android\b/io.github.museakheeyyy.muse.android/g' \
             -e 's/com\.metrolist\.desktop\b/io.github.museakheeyyy.muse.desktop/g' \
             -e 's/com\.metrolist\.music\b/io.github.museakheeyyy.muse/g' \
+            -e 's/com\.metrolist\.listentogether\b/io.github.museakheeyyy.muse.listentogether/g' \
             -e 's/com\.metrolist\.MetrolistApp\b/io.github.museakheeyyy.muse/g' \
             -e 's#com/metrolist/shared\b#io/github/museakheeyyy/muse/shared#g' \
             -e 's#com/metrolist/android\b#io/github/museakheeyyy/muse/android#g' \
@@ -64,6 +65,7 @@ while IFS= read -r dir; do
         shared|shared/*) relocate "$dir" "$prefix/io/github/museakheeyyy/muse/$rel" ;;
         android|android/*) relocate "$dir" "$prefix/io/github/museakheeyyy/muse/$rel" ;;
         desktop|desktop/*) relocate "$dir" "$prefix/io/github/museakheeyyy/muse/$rel" ;;
+        listentogether|listentogether/*) relocate "$dir" "$prefix/io/github/museakheeyyy/muse/$rel" ;;
     esac
 done < <(find androidApp shared desktopApp iosApp listenTogetherProto -type d \
     -path '*/com/metrolist/*' -prune 2>/dev/null | sort)
