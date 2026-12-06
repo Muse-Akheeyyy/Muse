@@ -6,7 +6,9 @@ from Metrolist stays mechanical.
 - `strings.txt` — English catalog keys whose values Muse owns. `scripts/rebrand.sh`
   writes these values after every merge. Add a line here before changing a brand
   string by hand, otherwise the next sync re-applies the old value.
-- `keep-ours.txt` — paths where the Muse version wins on a merge conflict.
+- `keep-ours.txt` — paths where the Muse version wins on a merge conflict. A path
+  listed here is owned by Muse: upstream changes to it arrive only when someone
+  merges them by hand.
 - `overlay/` — files copied over the tree after a merge: app icons, launcher
   icons, logos, badges, README.
 - `delete.txt` — upstream paths Muse removes, such as icon sets the fork does not

@@ -1,5 +1,9 @@
 # Paths where Muse owns the content. On a merge conflict the Muse version wins,
 # because these files are branding, not upstream code. Prefix globs, one per line.
+# The Android Updates screen drives Muse's own release channel (update manager,
+# nightly channel, install methods), so Muse keeps its version and follows
+# upstream rewrites of it by hand.
+androidApp/src/main/kotlin/io/github/museakheeyyy/muse/android/ui/screens/settings/UpdatesScreen.kt
 README.md
 AGENTS.md
 branding/*
