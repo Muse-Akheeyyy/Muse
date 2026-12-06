@@ -33,7 +33,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -106,6 +105,7 @@ import io.github.museakheeyyy.muse.shared.model.groupHistory
 import io.github.museakheeyyy.muse.shared.model.historyEntryTimeText
 import io.github.museakheeyyy.muse.shared.model.toggleDisplayedHistorySelection
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
+import io.github.museakheeyyy.muse.shared.ui.components.CollapsingTopAppBar
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.HistoryEntryGroupPosition
 import io.github.museakheeyyy.muse.shared.ui.components.HistoryEntryRow
@@ -253,8 +253,8 @@ fun HistoryContent(
                 moreEnabled = true,
             )
         } else if (onNavigateBack != null) {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(Res.string.history), fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight) },
+            CollapsingTopAppBar(
+                title = stringResource(Res.string.history),
                 navigationIcon = {
                     IconButton(
                         onClick = onNavigateBack,

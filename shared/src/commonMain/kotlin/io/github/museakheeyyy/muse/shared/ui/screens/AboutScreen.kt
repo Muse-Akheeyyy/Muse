@@ -32,7 +32,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -85,7 +84,9 @@ import io.github.museakheeyyy.muse.shared.generated.resources.build_type_release
 import io.github.museakheeyyy.muse.shared.generated.resources.devmode_already_active
 import io.github.museakheeyyy.muse.shared.generated.resources.devtools_enabled
 import io.github.museakheeyyy.muse.shared.generated.resources.play
+import io.github.museakheeyyy.muse.shared.generated.resources.stands_with_palestine
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.ui.components.CollapsingTopAppBar
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
@@ -165,8 +166,8 @@ fun AboutScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (onNavigateBack != null) {
-                LargeFlexibleTopAppBar(
-                    title = { Text(text.title) },
+                CollapsingTopAppBar(
+                    title = text.title,
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                             Icon(
