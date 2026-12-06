@@ -1,0 +1,10 @@
+# Paths where Muse owns the content. On a merge conflict the Muse version wins,
+# because these files are branding, not upstream code. Prefix globs, one per line.
+README.md
+AGENTS.md
+branding/*
+assets/*
+androidApp/src/main/res/*
+shared/src/commonMain/composeResources/drawable/*
+desktopApp/src/desktopMain/resources/*
+iosApp/*
