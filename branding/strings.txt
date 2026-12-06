@@ -1,0 +1,17 @@
+# Brand strings for shared/src/commonMain/composeResources/values/strings.xml.
+# Format: key=value (XML-escaped exactly as it should appear between the tags).
+# scripts/rebrand.sh overwrites the value of each key after every upstream merge.
+app_name=Muse
+account_menu_license=GPL-3.0 Muse-Akheeyyy
+classic_recommendations_desc=Build Quick picks from your own listening history and play your personal YouTube up next in order, like the classic layout
+classic_recommendations_desc_desktop=Play your personal YouTube up next in order, like the classic layout
+credits_creator=Creator of Muse
+support_prompt_message=Support Muse's development by supporting the developers behind it. Tap someone to open their support page.
+credits_license_desc=Muse is licensed under GPL-3.0
+about_disclaimer=Muse is an unofficial app made by a music lover, for free music enjoyment. It is not affiliated with YouTube or Google and is offered free of charge.
+discord_listen_to_metrolist=Listen to Muse
+discord_button2_text_default=Visit Muse
+discord_error_connection_failed=Could not connect to Discord. Muse will retry automatically.
+settings_updates_available_description=A new Muse update is available
+settings_about_title=About Muse
+appearance_app_icon_credit=Muse icon variants

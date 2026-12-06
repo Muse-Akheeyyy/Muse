@@ -28,6 +28,21 @@ The local machine is for editing code and running git only. Never build, lint or
 - The only local command allowed on changed code is `ktlint --format`, because CI checks formatting but never fixes it.
 - Only an explicit human request can override this rule.
 
+## Upstream sync
+
+Muse shares history with upstream Metrolist: `main` descends from `upstream/main`, so
+updates are ordinary merges. History before that graft is on `legacy/muse-2026-12-06`.
+
+- Run `scripts/sync-upstream.sh` to merge upstream and re-apply branding. It stops
+  instead of guessing when a file changed on both sides.
+- Without this machine, dispatch the **Sync upstream** workflow. It runs the same script
+  on a runner, pushes `sync/upstream`, opens or updates the pull request and starts CI.
+- `scripts/rebrand.sh` owns the `com.metrolist.*` to `io.github.museakheeyyy.muse.*`
+  rename, the brand strings and `branding/overlay`. Never hand-merge those package
+  lines; `scripts/rebrand.sh --check` must pass after a manual merge.
+- Change branding through `branding/` and `scripts/save-branding.sh`, not by editing
+  a synced file alone.
+
 ## Releases
 
 Android releases are published by GitHub Actions from `v*.*.*` tags: bump `appVersion` and

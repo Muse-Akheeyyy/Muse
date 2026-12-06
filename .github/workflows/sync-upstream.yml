@@ -1,0 +1,112 @@
+name: Sync upstream
+
+on:
+  workflow_dispatch:
+    inputs:
+      push:
+        description: Push the merged branch and open a pull request
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Merge Metrolist
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Configure git
+        shell: bash
+        run: |
+          git config user.name "Muse sync"
+          git config user.email "sync@users.noreply.github.com"
+
+      - name: Add upstream remote
+        shell: bash
+        run: |
+          git remote add upstream https://github.com/MetrolistGroup/Metrolist.git
+
+      - name: Merge upstream
+        id: merge
+        shell: bash
+        run: |
+          set +e
+          output="$(scripts/sync-upstream.sh sync/upstream 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          {
+            printf '### Upstream sync\n\n```\n'
+            printf '%s\n' "$output"
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if git rev-parse --verify --quiet refs/heads/sync/upstream >/dev/null; then
+            echo "ready=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Report a conflict that needs a decision
+        if: steps.merge.outputs.status == '3'
+        shell: bash
+        run: |
+          echo "Upstream changed the same lines Muse changed in the files listed above." >&2
+          echo "Nothing was pushed. Resolve those files in a branch, then run this workflow again." >&2
+          exit 1
+
+      - name: Report branding drift
+        if: steps.merge.outputs.status == '4'
+        shell: bash
+        run: |
+          echo "scripts/rebrand.sh could not bring the merged tree back in sync." >&2
+          exit 1
+
+      - name: Fail on an unexpected error
+        if: steps.merge.outputs.status != '0' && steps.merge.outputs.status != '3' && steps.merge.outputs.status != '4'
+        shell: bash
+        run: |
+          echo "scripts/sync-upstream.sh exited with ${{ steps.merge.outputs.status }}" >&2
+          exit 1
+
+      - name: Push the merged branch
+        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && inputs.push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git push --force-with-lease origin sync/upstream
+          body="Merge the latest Metrolist changes into Muse. Review the diff and merge once CI is green.
+
+          AI usage: DeepSeek V4.1 Flash Free authored scripts/sync-upstream.sh and scripts/rebrand.sh, which produced this merge."
+          if gh pr list --head sync/upstream --json number --jq '.[0].number' | grep -q .; then
+            gh pr comment sync/upstream --body "Updated with the latest upstream commits."
+          else
+            gh pr create --head sync/upstream --base main \
+              --title "chore(sync): merge upstream Metrolist" \
+              --body "$body"
+          fi
+
+      # A push made with GITHUB_TOKEN does not start other workflows, so the sync
+      # branch would reach its pull request without checks. Run CI on the branch
+      # explicitly; the skip-input keeps the macOS job out of a routine sync.
+      - name: Start CI on the sync branch
+        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && inputs.push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref sync/upstream
