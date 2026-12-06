@@ -51,6 +51,7 @@ import io.github.museakheeyyy.muse.shared.listentogether.network.UserReconnected
 import io.github.museakheeyyy.muse.shared.listentogether.network.knownMessageTypes
 import io.github.museakheeyyy.muse.shared.listentogether.network.payloadMatchesMessageType
 import io.github.museakheeyyy.muse.shared.listentogether.network.payloadlessMessageTypes
+import io.github.museakheeyyy.muse.shared.listentogether.network.validatePlaybackPayload
 import io.github.museakheeyyy.muse.shared.listentogether.network.validateRoomResponse
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -497,7 +498,7 @@ class MessageCodec(
         require(payloadBytes.size <= MAX_PAYLOAD_BYTES) { "Listen Together payload exceeds the size limit" }
         if (payloadBytes.isEmpty() && msgType in payloadlessMessageTypes) return null
 
-        return decodeProtobufPayload(msgType, payloadBytes)
+        return decodeProtobufPayload(msgType, payloadBytes).also(::validatePlaybackPayload)
     }
 
     private fun decodeProtobufPayload(

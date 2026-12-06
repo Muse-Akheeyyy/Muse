@@ -54,7 +54,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -141,6 +140,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.statistics_plays_l
 import io.github.museakheeyyy.muse.shared.generated.resources.statistics_time
 import io.github.museakheeyyy.muse.shared.generated.resources.wrapped
 import io.github.museakheeyyy.muse.shared.generated.resources.wrapped_short
+import io.github.museakheeyyy.muse.shared.ui.components.CollapsingTopAppBar
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveFilterChip
 import io.github.museakheeyyy.muse.shared.ui.components.HeaderPlaybackButtons
 import io.github.museakheeyyy.muse.shared.ui.components.LoadingScreen
@@ -175,6 +175,8 @@ import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.isPullToRefreshSupported
+import kotlin.math.roundToInt
+import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
@@ -188,8 +190,6 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
-import kotlin.time.Clock
 
 enum class StatisticsPeriod {
     WEEK,
@@ -333,14 +333,8 @@ fun StatisticsScreen(
                         Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
                             val showWrapped =
                                 (today.month == Month.DECEMBER && today.day >= 3) || (today.month == Month.JANUARY && today.day == 1)
-                            LargeFlexibleTopAppBar(
-                                title = {
-                                    Text(
-                                        stringResource(Res.string.statistics),
-                                        fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
-                                        modifier = Modifier.semantics { heading() },
-                                    )
-                                },
+                            CollapsingTopAppBar(
+                                title = stringResource(Res.string.statistics),
                                 navigationIcon = { onNavigateBack?.let { BackButton(it) } },
                                 actions = {
                                     if (showWrapped) {

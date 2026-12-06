@@ -240,6 +240,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsOffsetEdito
 import io.github.museakheeyyy.muse.shared.ui.components.nextArtworkUrl
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.components.playerControlBlend
+import io.github.museakheeyyy.muse.shared.ui.components.playerInactiveControlContainerColor
 import io.github.museakheeyyy.muse.shared.ui.components.previousArtworkUrl
 import io.github.museakheeyyy.muse.shared.ui.components.rememberBottomSheetState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberTrackMarquee
@@ -257,6 +258,10 @@ import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -270,10 +275,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.abs
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
@@ -1794,7 +1795,7 @@ fun PlayerScreen(
                                         .windowInsetsPadding(
                                             WindowInsets.mandatorySystemGestures.only(WindowInsetsSides.Bottom),
                                         ).padding(horizontal = 24.dp)
-                                        .padding(top = 16.dp),
+                                        .padding(top = 4.dp),
                             ) {
                                 AnimatedContent(
                                     targetState = uiState.isLyricsVisible,
@@ -1853,7 +1854,6 @@ fun PlayerScreen(
                                                             videoDescription = videoText,
                                                             isVideoActive = isVideoActive,
                                                             isResolving = isVideoResolving,
-                                                            contentColor = textBackgroundColor,
                                                             onSongClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
                                                                 playerConnection?.setVideoMode(false)
@@ -1893,14 +1893,15 @@ fun PlayerScreen(
                                                                         contentPadding = PaddingValues(0.dp),
                                                                         colors =
                                                                             ToggleButtonDefaults.colors(
-                                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                                containerColor = playerInactiveControlContainerColor(),
+                                                                                contentColor =
+                                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
                                                                                 checkedContainerColor = MaterialTheme.colorScheme.primary,
                                                                                 checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                                                                                 disabledContainerColor =
-                                                                                    MaterialTheme.colorScheme.surfaceVariant,
+                                                                                    playerInactiveControlContainerColor(),
                                                                                 disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
                                                                             ),
                                                                         modifier =
                                                                             Modifier
@@ -1974,14 +1975,15 @@ fun PlayerScreen(
                                                                         contentPadding = PaddingValues(0.dp),
                                                                         colors =
                                                                             ToggleButtonDefaults.colors(
-                                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                                containerColor = playerInactiveControlContainerColor(),
+                                                                                contentColor =
+                                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
                                                                                 checkedContainerColor = MaterialTheme.colorScheme.primary,
                                                                                 checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                                                                                 disabledContainerColor =
-                                                                                    MaterialTheme.colorScheme.surfaceVariant,
+                                                                                    playerInactiveControlContainerColor(),
                                                                                 disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
                                                                             ),
                                                                         modifier =
                                                                             Modifier
@@ -2078,8 +2080,9 @@ fun PlayerScreen(
                                                         shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                         colors =
                                                             IconButtonDefaults.filledIconButtonColors(
-                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                containerColor = playerInactiveControlContainerColor(),
+                                                                contentColor =
+                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
                                                             ),
                                                         modifier =
                                                             Modifier
@@ -2114,13 +2117,13 @@ fun PlayerScreen(
                                                                             if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.primary
                                                                             } else {
-                                                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                                                                playerInactiveControlContainerColor()
                                                                             },
                                                                         contentColor =
                                                                             if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.onPrimary
                                                                             } else {
-                                                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                                                                MaterialTheme.colorScheme.onSecondaryContainer
                                                                             },
                                                                     ),
                                                                 modifier = Modifier.size(36.dp).playerControlBlend(),
@@ -2597,8 +2600,8 @@ fun PlayerScreen(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     showPlayerMenu = true
                                                 },
-                                                buttonColor = metadataColor,
-                                                onButtonColor = vintageOnButtonColor(metadataColor),
+                                                buttonColor = playerInactiveControlContainerColor(),
+                                                onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                             )
                                         } else {
                                             PlayerActionRow(
@@ -2645,11 +2648,17 @@ fun PlayerScreen(
                                             viewModel = viewModel,
                                             duration = duration,
                                             isPlaying = isPlaying,
-                                            textBackgroundColor = textBackgroundColor,
+                                            textBackgroundColor = metadataColor,
                                             canSeek = !isListenTogetherGuest,
                                             isCasting = castState.isConnected,
                                             songId = currentSong?.id,
-                                            progressColor = textBackgroundColor.takeIf { playerType == PlayerType.CLASSIC },
+                                            // Over fullscreen artwork the Modern seek bar takes the title's contrast-checked colour;
+                                            // Vintage and Classic keep the Material You primary.
+                                            progressColor =
+                                                metadataColor.takeIf {
+                                                    currentArtworkContrast != null &&
+                                                        playerType == PlayerType.MODERN
+                                                },
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
                                         )
                                     }
@@ -2731,9 +2740,9 @@ fun PlayerScreen(
                                                                             root.localBoundingBoxOf(coordinates, clipBounds = false)
                                                                     }
                                                                 },
-                                                        contentColor = textBackgroundColor,
-                                                        buttonColor = textBackgroundColor,
-                                                        onButtonColor = vintageOnButtonColor(textBackgroundColor),
+                                                        contentColor = MaterialTheme.colorScheme.primary,
+                                                        buttonColor = MaterialTheme.colorScheme.primary,
+                                                        onButtonColor = MaterialTheme.colorScheme.onPrimary,
                                                         modifier = Modifier.fillMaxWidth(),
                                                         buttonSize = primaryControlSize,
                                                     )
@@ -2765,7 +2774,7 @@ fun PlayerScreen(
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             viewModel.next()
                                                         },
-                                                        sideButtonColor = textBackgroundColor,
+                                                        sideButtonColor = MaterialTheme.colorScheme.primary,
                                                         modifier = Modifier.fillMaxWidth(),
                                                     )
                                                 }

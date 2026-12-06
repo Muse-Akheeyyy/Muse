@@ -31,9 +31,15 @@ import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.storage.DownloadedPlaylists
 import io.github.museakheeyyy.muse.shared.storage.trackedDownloadPlaylistId
 import io.github.museakheeyyy.muse.shared.youtube.extraction.models.toContentHints
+import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
+import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import io.github.museakheeyyy.muse.shared.youtube.playback.WebPoTokenHealth
 import io.ktor.client.plugins.HttpRequestTimeoutException
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +48,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -49,10 +57,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import timber.log.Timber
-import java.net.SocketException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
-import java.util.concurrent.ConcurrentHashMap
 
 class SongDownloadManager(
     private val context: Context,
@@ -266,6 +270,7 @@ class SongDownloadManager(
                     return@withContext true
                 }
                 showAggregateNotification(force = true)
+                PlaybackEventLog.info(PlaybackEventKind.OTHER, "Starting queued audio download.", videoId = song.id)
                 transferStarted = true
                 val onProgress: (Long, Long?) -> Unit = { downloadedBytes, totalBytes ->
                     task.downloadedBytes = downloadedBytes
@@ -275,7 +280,7 @@ class SongDownloadManager(
                 }
                 if (!downloadFromCache(song, task.control, onProgress)) {
                     downloadWithResourceRefresh(
-                        resolve = { refresh -> resolve(song, refresh) },
+                        resolve = { refresh -> withAudioDownloadControl(task.control) { resolve(song, refresh) } },
                         isCancelled = { task.control.isCancelled },
                     ) { resource ->
                         try {
@@ -315,7 +320,8 @@ class SongDownloadManager(
                     showAggregateNotification(force = true)
                 }
             } catch (e: Exception) {
-                if (e is CancellationException) throw e
+                // A cancelled resolver flight must not cancel the queue worker while its own job is still active.
+                currentCoroutineContext().ensureActive()
                 synchronized(queueLock) {
                     if (!task.control.isCancelled) {
                         updateRequestLocked(song.id) {
@@ -329,6 +335,9 @@ class SongDownloadManager(
                     }
                     showAggregateNotification(force = true)
                     Timber.tag(TAG).w(e, "download failed songId=%s", song.id)
+                    if (!task.control.isCancelled) {
+                        PlaybackEventLog.error(PlaybackEventKind.OTHER, "Queued audio download failed.", videoId = song.id, error = e)
+                    }
                 }
             } finally {
                 val removeCancelledDownload =
@@ -651,9 +660,8 @@ internal suspend fun <T : Any> downloadWithResourceRefresh(
         val resource =
             try {
                 requireNotNull(resolve(attempt > 0)) { "No playback resource available" }
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 if (isCancelled()) throw e
                 lastFailure = e
                 return@repeat
@@ -661,10 +669,9 @@ internal suspend fun <T : Any> downloadWithResourceRefresh(
         try {
             download(resource)
             return
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
-            if (isCancelled() || e !is DownloadTransferException) throw e
+            currentCoroutineContext().ensureActive()
+            if (isCancelled() || (e !is DownloadTransferException && e !is CancellationException)) throw e
             lastFailure = e
         }
     }
@@ -848,11 +855,7 @@ internal fun downloadFailureCode(error: Throwable): DownloadFailureCode {
 
         causes.any {
             it is SocketException || it is SocketTimeoutException || it is UnknownHostException ||
-                it is HttpRequestTimeoutException ||
-                (
-                    it is StreamResolveException && it.reason == StreamResolveException.Reason.NETWORK &&
-                        it.cause is TimeoutCancellationException
-                )
+                it is HttpRequestTimeoutException || it is TimeoutCancellationException
         } -> DownloadFailureCode.NETWORK
 
         causes.any {
