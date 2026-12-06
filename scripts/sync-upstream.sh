@@ -13,7 +13,10 @@ cd "$(git rev-parse --show-toplevel)"
 
 # The merge stages everything in the tree and the abort below cleans untracked
 # files, so any uncommitted work would be swept into the sync commit or lost.
-if [ -n "$(git status --porcelain)" ]; then
+# `git status` counts every file a Windows checkout rewrote with LF endings, so
+# compare content instead and only treat real edits and new files as work.
+if [ -n "$(git ls-files --others --exclude-standard)" ] ||
+    ! git diff --quiet || ! git diff --cached --quiet; then
     echo "commit or stash your changes before syncing" >&2
     exit 5
 fi
