@@ -12,7 +12,6 @@ import Sentry
 import Shared
 import SwiftUI
 import UIKit
-import WidgetKit
 
 @main
 struct MetrolistApp: App {
@@ -25,10 +24,6 @@ struct MetrolistApp: App {
         }
         configureAppAudioSession()
         IosNowPlayingAnimatedArtworkBridge.shared.register(provider: IosNowPlayingAnimatedArtworkHost())
-        IosNowPlayingWidget.shared.register(reloader: WidgetTimelineReloader())
-        if #available(iOS 17.0, *) {
-            PlaybackControlIntent.handler = { IosNowPlayingWidget.shared.handle(command: $0) }
-        }
         if UserDefaults.standard.object(forKey: "iosOnboardingComplete") == nil {
             let existingDatabase = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
                 .first?.appendingPathComponent("metrolist/metrolist.db")
@@ -63,8 +58,8 @@ struct MetrolistApp: App {
 }
 
 private final class AutomaticBackupAppDelegate: NSObject, UIApplicationDelegate {
-    private static let taskIdentifier = "com.metrolist.automatic-backup"
-    private let settingsChanged = Notification.Name("com.metrolist.automaticBackupSettingsChanged")
+    private static let taskIdentifier = "io.github.museakheeyyy.muse.automatic-backup"
+    private let settingsChanged = Notification.Name("io.github.museakheeyyy.muse.automaticBackupSettingsChanged")
 
     func application(
         _ application: UIApplication,
@@ -124,12 +119,6 @@ private final class AutomaticBackupAppDelegate: NSObject, UIApplicationDelegate 
     }
 }
 
-private final class WidgetTimelineReloader: NSObject, IosWidgetTimelineReloader {
-    func reloadTimelines() {
-        WidgetCenter.shared.reloadAllTimelines()
-    }
-}
-
 private struct AppHostView: View {
     @State private var statusBarHidden = false
     @State private var sentryEnabled = UserDefaults.standard.bool(forKey: "sentryEnabled")
@@ -144,7 +133,7 @@ private struct AppHostView: View {
             .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
                 syncSentryConsent()
             }
-            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("com.metrolist.statusBarVisibilityChanged"))) { notification in
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("io.github.museakheeyyy.muse.statusBarVisibilityChanged"))) { notification in
                 statusBarHidden = (notification.object as? NSNumber)?.boolValue ?? false
             }
             .onOpenURL { url in

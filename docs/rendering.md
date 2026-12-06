@@ -111,7 +111,7 @@ The expressive mini-player title and artist stay on one line and show an ellipsi
 
 ## Lyrics
 
-Shared lyrics live under `shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/lyrics/`. Read the selected renderer and its position/visibility inputs before changing timing. Keep song offsets, global offsets and retimed timestamps consistent with tap-to-seek diagnostics.
+Shared lyrics live under `shared/src/commonMain/kotlin/io/github/museakheeyyy/muse/shared/ui/components/lyrics/`. Read the selected renderer and its position/visibility inputs before changing timing. Keep song offsets, global offsets and retimed timestamps consistent with tap-to-seek diagnostics.
 
 Lyrics and player lyric captions disable standard font ligatures so letters such as `fi` stay separate. Background vocals, translations and romanization inherit this text style.
 
@@ -129,7 +129,7 @@ Player lyric captions have a separate alignment setting, centered by default. Th
 
 ## Themes
 
-Dynamic is the default palette for new installs. Updates preserve the saved palette style.
+Tonal spot is the default palette for new installs. Updates preserve the saved palette style.
 
 Generated palettes use MaterialKolor 6's upstream color engine, which corrects Expressive primary and on-primary colors for warm and pale seeds. Tonal spot, Vibrant, Expressive and Neutral use `SPEC_2025`; the other bundled styles resolve to `SPEC_2021` upstream. The 2026 specification applies to CMF, a separate palette that requires a second seed color. The selected palette style and accessibility contrast still apply to artwork, custom colors and Samsung wallpaper palettes. Other Android system palettes use the platform's color roles.
 

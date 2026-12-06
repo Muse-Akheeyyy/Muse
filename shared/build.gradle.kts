@@ -3,11 +3,10 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.provider.Property
-import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -57,9 +56,6 @@ val jdkVendor =
     }
 
 val ffmpegVersion = "8.1.2-1.5.14"
-val cachedFfmpegJar = providers.environmentVariable("METROLIST_FFMPEG_JAR").orNull?.let(::File)
-val isCi = providers.environmentVariable("CI").orNull == "true"
-val useBytedecoFfmpeg = cachedFfmpegJar == null && !isCi
 val javacppPlatform =
     System.getProperty("org.bytedeco.javacpp.platform") ?: run {
         val osName = System.getProperty("os.name").lowercase()
@@ -78,15 +74,13 @@ val javacppPlatform =
 val ffmpegNativeSource = configurations.create("ffmpegNativeSource") { isTransitive = false }
 // Bytedeco publishes no windows-arm64 natives; build its JNI libraries from the platform-neutral preset classes instead.
 val windowsArm64FfmpegClasspath =
-    if (useBytedecoFfmpeg && javacppPlatform == "windows-arm64") {
+    if (javacppPlatform == "windows-arm64") {
         configurations.create("windowsArm64FfmpegClasspath") { isTransitive = false }.also {
             dependencies.add(it.name, "org.bytedeco:ffmpeg:$ffmpegVersion")
             dependencies.add(it.name, "org.bytedeco:javacpp:${ffmpegVersion.substringAfter('-')}")
         }
     } else {
-        if (useBytedecoFfmpeg) {
-            dependencies.add(ffmpegNativeSource.name, "org.bytedeco:ffmpeg:$ffmpegVersion:$javacppPlatform")
-        }
+        dependencies.add(ffmpegNativeSource.name, "org.bytedeco:ffmpeg:$ffmpegVersion:$javacppPlatform")
         null
     }
 val ffmpegNativeSourceJar = ffmpegNativeSource.elements.map { it.single().asFile }
@@ -96,7 +90,6 @@ interface ArchiveOps {
     val archiveOperations: ArchiveOperations
 }
 val archiveOps = objects.newInstance<ArchiveOps>().archiveOperations
-
 val windowsArm64FfmpegNatives =
     windowsArm64FfmpegClasspath?.incoming?.files?.let { classpath ->
         val java =
@@ -143,32 +136,12 @@ val desktopFfmpegNatives =
     tasks.register<Jar>("desktopFfmpegNatives") {
         // JavaCPP caches natives by JAR name; keep old cached audio libraries out of the new extraction directory.
         val audioSuffix = if (javacppPlatform.startsWith("linux-")) "-system-audio" else ""
-        check(cachedFfmpegJar != null || !isCi) {
-            "CI desktop jobs must run the .github/actions/desktop-ffmpeg action before Gradle to set METROLIST_FFMPEG_JAR"
-        }
-        if (cachedFfmpegJar != null) {
-            check(cachedFfmpegJar.isFile) { "METROLIST_FFMPEG_JAR does not point to a file: $cachedFfmpegJar" }
-        }
-        val cacheSuffix =
-            cachedFfmpegJar
-                ?.nameWithoutExtension
-                ?.substringAfter("ffmpeg-$ffmpegVersion-$javacppPlatform-")
-                ?.let {
-                    "-minimal-$it"
-                }.orEmpty()
-        archiveFileName.set("ffmpeg-$ffmpegVersion-$javacppPlatform$cacheSuffix$audioSuffix.jar")
+        archiveFileName.set("ffmpeg-$ffmpegVersion-$javacppPlatform$audioSuffix.jar")
         destinationDirectory.set(layout.buildDirectory.dir("platform-libs"))
         isPreserveFileTimestamps = false
         isReproducibleFileOrder = true
         manifest.attributes["Multi-Release"] = "true"
-        if (cachedFfmpegJar != null) {
-            from(archiveOps.zipTree(cachedFfmpegJar)) {
-                exclude("META-INF/MANIFEST.MF")
-                if (javacppPlatform.startsWith("linux-")) {
-                    exclude("**/libasound.so*", "**/libpulse*.so*", "**/libjack*.so*", "**/libpipewire-*.so*", "**/libspa-*.so*")
-                }
-            }
-        } else if (windowsArm64FfmpegNatives != null) {
+        if (windowsArm64FfmpegNatives != null) {
             from(windowsArm64FfmpegNatives)
         } else {
             from(ffmpegNativeSourceJar.map(archiveOps::zipTree)) {
@@ -210,11 +183,11 @@ abstract class GenerateRoomMigrationTestSchemas : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val output = outputDirectory.file("com/metrolist/shared/db/HistoricalRoomSchemas.kt").get().asFile
+        val output = outputDirectory.file("io/github/museakheeyyy/muse/shared/db/HistoricalRoomSchemas.kt").get().asFile
         output.parentFile.mkdirs()
         output.writeText(
             buildString {
-                appendLine("package com.metrolist.shared.db")
+                appendLine("package io.github.museakheeyyy.muse.shared.db")
                 appendLine("import kotlin.io.encoding.Base64")
                 appendLine("internal fun historicalRoomSchema(version: Int): String = when (version) {")
                 schemaDirectory
@@ -237,7 +210,7 @@ abstract class GenerateRoomMigrationTestSchemas : DefaultTask() {
 
 val generateRoomMigrationTestSchemas =
     tasks.register<GenerateRoomMigrationTestSchemas>("generateRoomMigrationTestSchemas") {
-        schemaDirectory.set(layout.projectDirectory.dir("schemas/com.metrolist.shared.db.MusicDatabase"))
+        schemaDirectory.set(layout.projectDirectory.dir("schemas/io.github.museakheeyyy.muse.shared.db.MusicDatabase"))
         outputDirectory.set(layout.buildDirectory.dir("generated/source/roomMigrationTest/kotlin"))
     }
 
@@ -251,11 +224,11 @@ abstract class GenerateOpusTestFixture : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val destination = outputDirectory.file("com/metrolist/shared/playback/opus/OpusTestFixture.kt").get().asFile
+        val destination = outputDirectory.file("io/github/museakheeyyy/muse/shared/playback/opus/OpusTestFixture.kt").get().asFile
         destination.parentFile.mkdirs()
         val encoded = Base64.getEncoder().encodeToString(fixture.get().asFile.readBytes())
         destination.writeText(
-            "package com.metrolist.shared.playback.opus\n" +
+            "package io.github.museakheeyyy.muse.shared.playback.opus\n" +
                 "import kotlin.io.encoding.Base64\n" +
                 "internal fun opusWebmFixture(): ByteArray = Base64.decode(\"$encoded\")\n",
         )
@@ -305,7 +278,7 @@ val bundledLanguageTags =
 
 kotlin {
     android {
-        namespace = "com.metrolist.shared"
+        namespace = "io.github.museakheeyyy.muse.shared"
         compileSdk {
             version = release(37) { minorApiLevel = 2 }
         }
@@ -542,7 +515,7 @@ val prepareComposeResourceAliases =
     }
 
 compose.resources {
-    packageOfResClass = "com.metrolist.shared.generated.resources"
+    packageOfResClass = "io.github.museakheeyyy.muse.shared.generated.resources"
     publicResClass = true
     customDirectory("commonMain", layout.dir(prepareComposeResourceAliases.map { it.destinationDir }))
 }
@@ -665,11 +638,11 @@ val generateBuildConfig =
         outputs.cacheIf { false }
 
         doLast {
-            val configFile = outputDir.resolve("com/metrolist/shared/BuildConfig.kt")
+            val configFile = outputDir.resolve("io/github/museakheeyyy/muse/shared/BuildConfig.kt")
             configFile.parentFile.mkdirs()
             configFile.writeText(
                 """
-                package com.metrolist.shared
+                package io.github.museakheeyyy.muse.shared
 
                 import kotlin.experimental.ExperimentalObjCRefinement
                 import kotlin.native.HiddenFromObjC
@@ -1054,7 +1027,7 @@ tasks.register("verifyDesktopJarIntegrity") {
             val notice = licenseDirectory.resolve("NOTICE.md").readText()
             val referencedLicenses = Regex("`(licenses/[^`]+)`").findAll(notice).map { it.groupValues[1] }.toList() + "LICENSE"
             check(referencedLicenses.all { licenseDirectory.resolve(it).isFile }) { "Glyphmind NOTICE references missing license files" }
-            val resourcePrefix = "composeResources/com.metrolist.shared.generated.resources/files/licenses/glyphmind/"
+            val resourcePrefix = "composeResources/io.github.museakheeyyy.muse.shared.generated.resources/files/licenses/glyphmind/"
             val missingLicenses =
                 licenseDirectory
                     .walkTopDown()

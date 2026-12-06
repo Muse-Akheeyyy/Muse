@@ -88,7 +88,7 @@ configurations.matching { it.name.startsWith("jvm") }.configureEach {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
-group = "com.metrolist"
+group = "io.github.museakheeyyy.muse"
 val appVersion = providers.gradleProperty("appVersion").get()
 version = appVersion
 
@@ -635,7 +635,10 @@ val sentrySourceRevision =
         .filter { it.matches(Regex("[0-9a-fA-F]{40}")) }
         .orElse("local")
         .get()
-val sentryBundleId = UUID.nameUUIDFromBytes("com.metrolist.desktop:$platform:$appVersion:$sentrySourceRevision".encodeToByteArray())
+val sentryBundleId =
+    UUID.nameUUIDFromBytes(
+        "io.github.museakheeyyy.muse.desktop:$platform:$appVersion:$sentrySourceRevision".encodeToByteArray(),
+    )
 val generateSentryDebugMetaProperties =
     tasks.register<WriteProperties>("generateSentryDebugMetaProperties") {
         destinationFile.set(sentryDebugMetaProperties)
@@ -654,7 +657,7 @@ tasks.named<ProcessResources>("jvmProcessResources") {
 }
 
 compose.resources {
-    packageOfResClass = "com.metrolist.desktop.generated.resources"
+    packageOfResClass = "io.github.museakheeyyy.muse.desktop.generated.resources"
 }
 
 // Compose strips command-line tools from its runtime; temporarily restore java to generate the base CDS archive.
@@ -740,27 +743,19 @@ compose.desktop {
             }
         }
 
-        mainClass = "com.metrolist.desktop.MainKt"
+        mainClass = "io.github.museakheeyyy.muse.desktop.MainKt"
         javaHome =
-            (
-                providers.gradleProperty("metrolist.desktop.javaHome").orNull?.let { home ->
-                    val release = Properties().apply { file("$home/release").inputStream().use(::load) }
-                    val architecture = release.getProperty("OS_ARCH").trim('"')
-                    val expectedArchitectures = if (isArm64) setOf("aarch64", "arm64") else setOf("x86_64", "amd64")
-                    require(architecture in expectedArchitectures) {
-                        "Packaging JDK architecture $architecture does not match $targetArchitecture"
-                    }
-                    home
-                } ?: desktopJavaLauncher
-                    .get()
-                    .metadata.installationPath.asFile.absolutePath
-            ).also { home ->
+            providers.gradleProperty("metrolist.desktop.javaHome").orNull?.let { home ->
                 val release = Properties().apply { file("$home/release").inputStream().use(::load) }
-                val javaVersion = Runtime.Version.parse(release.getProperty("JAVA_VERSION").trim('"'))
-                require(javaVersion.feature() == 25 && javaVersion >= Runtime.Version.parse("25.0.5.1")) {
-                    "Packaging requires Java 25.0.5.1 or a newer Java 25 update to fix CVE-2026-114938; found $javaVersion."
+                val architecture = release.getProperty("OS_ARCH").trim('"')
+                val expectedArchitectures = if (isArm64) setOf("aarch64", "arm64") else setOf("x86_64", "amd64")
+                require(architecture in expectedArchitectures) {
+                    "Packaging JDK architecture $architecture does not match $targetArchitecture"
                 }
-            }
+                home
+            } ?: desktopJavaLauncher
+                .get()
+                .metadata.installationPath.asFile.absolutePath
         jvmArgs +=
             listOf(
                 "--enable-native-access=ALL-UNNAMED",
@@ -781,7 +776,7 @@ compose.desktop {
                 "mac" -> targetFormats(TargetFormat.Dmg)
                 else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             }
-            packageName = "Metrolist"
+            packageName = "Muse"
             val versionMatch =
                 Regex("""^(\d+)\.(\d+)\.(\d+)(?:-[A-Za-z0-9][A-Za-z0-9._-]*)?(?:\+[0-9A-Za-z.-]+)?$""")
                     .matchEntire(appVersion)
@@ -806,9 +801,9 @@ compose.desktop {
                 } else {
                     versionComponents.joinToString(".")
                 }
-            description = "Metrolist"
-            copyright = "© 2026 Metrolist"
-            vendor = "MetrolistGroup"
+            description = "Muse"
+            copyright = "© 2026 Muse"
+            vendor = "Muse-Akheeyyy"
 
             appResourcesRootDir.set(nativeResourcesDir)
 
@@ -855,14 +850,14 @@ compose.desktop {
                 jvmArgs += listOf("-Djava.locale.providers=CLDR,SPI", "-Dwebkit.disable.dmabuf.renderer=1")
             }
             macOS {
-                bundleID = "com.metrolist.desktop"
+                bundleID = "io.github.museakheeyyy.muse.desktop"
                 // Bytedeco's FFmpeg dylibs are built for macOS 15; older systems fail to load them at playback.
                 minimumSystemVersion = "15.0"
                 infoPlist {
                     extraKeysRawXml =
                         """
                         <key>NSLocalNetworkUsageDescription</key>
-                        <string>Metrolist uses the local network to find and control casting devices.</string>
+                        <string>Muse uses the local network to find and control casting devices.</string>
                         <key>NSBonjourServices</key>
                         <array>
                             <string>_fcast._tcp</string>
@@ -872,10 +867,10 @@ compose.desktop {
                         <array>
                             <dict>
                                 <key>CFBundleURLName</key>
-                                <string>Metrolist URL</string>
+                                <string>Muse URL</string>
                                 <key>CFBundleURLSchemes</key>
                                 <array>
-                                    <string>metrolist</string>
+                                    <string>muse</string>
                                     <string>metrolist-auth</string>
                                 </array>
                             </dict>
@@ -884,7 +879,7 @@ compose.desktop {
                 }
                 iconFile.set(project.file("src/desktopMain/resources/logo.icns"))
                 dmgPackageVersion = packageVersion
-                dockName = "Metrolist"
+                dockName = "Muse"
             }
         }
     }
@@ -892,8 +887,8 @@ compose.desktop {
 
 val cdsCache =
     when (platform) {
-        "win" -> "\$LOCALAPPDATA/Metrolist/cache"
-        "mac" -> "\$HOME/Library/Caches/com.metrolist.desktop"
+        "win" -> "\$LOCALAPPDATA/Muse/cache"
+        "mac" -> "\$HOME/Library/Caches/io.github.museakheeyyy.muse.desktop"
         else -> "\$METROLIST_CDS_CACHE"
     }
 // Compose assigns launcherJvmArgs while registering its tasks after project evaluation.

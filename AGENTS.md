@@ -1,6 +1,6 @@
 # Agent guide
 
-Metrolist is a YouTube Music client for Android, desktop and iOS.
+Muse is a YouTube Music client for Android, desktop and iOS.
 
 ## One task per PR
 
@@ -14,9 +14,26 @@ Metrolist is a YouTube Music client for Android, desktop and iOS.
 - Never force push to `main`. On other branches, use `--force-with-lease` when an authorized history rewrite requires a force push.
 - Prefer a PR over a direct push to the target branch, including when write permissions allow direct pushes. Permission to write is not permission to bypass review.
 - Do **not** bump app version
-- Build before requesting review; ask humans when requirements are unclear
+- Never build locally; see [Builds run on GitHub](#builds-run-on-github). Ask humans when requirements are unclear
 - Match existing code style; comment only non-obvious logic
 - Do **not** use hardcoded English (`"en"`) or country (`"US"`) defaults. Always derive locale from system locale, user settings, or resource directories. Never silently fall back to English.
+
+## Builds run on GitHub
+
+The local machine is for editing code and running git only. Never build, lint or test locally.
+
+- Do not run `./gradlew`, `gradle.ps1`, `build-release.ps1`, `:androidApp:assembleDebug`, `:androidApp:assembleRelease`, `lint`, `test` or any packaging task on this machine.
+- CI is the only verification. Push the branch and watch it with `gh pr checks --watch`. Never report a check as passing until that job is green.
+- To test on a device, dispatch the **Build Android** workflow with variant `debug` and install the uploaded artifact with `adb install -r Muse-debug.apk`. Do not build an APK locally.
+- The only local command allowed on changed code is `ktlint --format`, because CI checks formatting but never fixes it.
+- Only an explicit human request can override this rule.
+
+## Releases
+
+Android releases are published by GitHub Actions from `v*.*.*` tags: bump `appVersion` and
+`versionCode`, add a `---vX.Y.Z` changelog entry, push `main`, push the tag. Read
+[releasing](docs/releasing.md) before release work. The CI build is the artifact users
+install; never build or upload an APK from the local machine.
 
 ## Rejected features
 
@@ -60,11 +77,11 @@ Explain this policy and ask for a maintainer decision before coding a rejected f
 - **No hardcoded fallback values.** Never use hardcoded language codes (e.g. `"en"`, `"de"`, `"it"`, `"es"`) as fallbacks or defaults. Derive locale-specific values from resource directories, system locale, or user settings at runtime.
 - **No placeholders or workarounds.** Do not introduce placeholder values, hardcoded fallback strings, or workaround hacks. If a value depends on configuration, resolve it properly from settings or resources.
 - **No hardcoded lists of supported languages.** Never hardcode `listOf("en", "de", "es", "it")` or similar. Derive bundled languages dynamically from the `composeResources/values*/` directory structure.
-- **No inline fully qualified class names.** Always use proper `import` statements. Never write `com.metrolist.shared.viewmodels.UserPlaylist` inline; import it and use `UserPlaylist`.
+- **No inline fully qualified class names.** Always use proper `import` statements. Never write `io.github.museakheeyyy.muse.shared.viewmodels.UserPlaylist` inline; import it and use `UserPlaylist`.
 - **No foreign strings in resource files.** Each `values-XX/strings.xml` must contain only text in language XX. The base `values/strings.xml` must contain only English. Never mix languages across resource files (e.g. no Italian in `values/strings.xml`, no English in `values-it/strings.xml`).
 - **Desktop homepage sections:** Do not show library or locally-sourced sections on the desktop home page. Personalized API recommendation sections and Speed Dial are allowed, but filter out all `FEmusic_library*` browse IDs and library/local-only sections.
 - **Content language must respect user settings.** When `contentLanguage` or `contentCountry` is set to `SYSTEM`, use the JVM system locale. When set to a specific code, use that code. Never silently fall back to English.
-- **Shared strings:** Android and desktop string resources live only in `shared/src/commonMain/composeResources/values*/strings.xml`. Desktop uses `com.metrolist.shared.generated.resources.Res`; Android gets a generated subset containing only the keys it references (see `docs/strings.md`).
+- **Shared strings:** Android and desktop string resources live only in `shared/src/commonMain/composeResources/values*/strings.xml`. Desktop uses `io.github.museakheeyyy.muse.shared.generated.resources.Res`; Android gets a generated subset containing only the keys it references (see `docs/strings.md`).
 
 ## Modules
 
@@ -96,7 +113,7 @@ Use [development.md](docs/development.md) for setup and the code map. Before bui
 ## Strings and locale
 
 - Never hardcode user-facing Kotlin text. Add English to `shared/src/commonMain/composeResources/values/strings.xml` and use `stringResource(Res.string.<key>)` or `pluralStringResource(Res.plurals.<key>, ...)`.
-- Desktop uses `com.metrolist.shared.generated.resources.Res`; Android generates its referenced subset. Do not create platform-local catalogs.
+- Desktop uses `io.github.museakheeyyy.muse.shared.generated.resources.Res`; Android generates its referenced subset. Do not create platform-local catalogs.
 - Add English only to `values/strings.xml`, including KMP-only keys. The shared XML catalogs are the single source of truth; translators maintain `values-*/strings.xml` only through Weblate as described in [strings.md](docs/strings.md). Missing UI translations fall back to the base English resources at runtime. Do not add translation side tables or copy English into locale catalogs. Never add, remove or rename keys in `values-*/strings.xml`, even to delete a key you removed from the base catalog; Weblate syncs locale catalogs and manual edits break its merges.
 - Derive locale defaults and fallbacks from system locale, settings or resources. Never silently fall back to English or hardcode language or country defaults. Derive bundled languages from `composeResources/values*/`, never a hardcoded list.
 - When `contentLanguage` or `contentCountry` is `SYSTEM`, use the JVM system locale. Otherwise use the selected code.
@@ -123,9 +140,9 @@ If a change breaks an existing test that falls outside the list, delete that tes
 ## Verify and report
 
 - Follow [Tests](#tests). Do not add or maintain coded UI tests.
-- Build affected code and run relevant [checks](docs/checks.md) before review. Fix failures you introduce; report unrelated blockers without expanding scope.
+- Verification runs on GitHub, not on the local machine; see [Builds run on GitHub](#builds-run-on-github). Fix failures you introduce; report unrelated blockers without expanding scope.
 - After pushing, check the PR's CI jobs. A failing job is a real result: fix it, or report the job, failing step and log excerpt. Do not describe a failing or unfinished job as passing, absent or irrelevant, even when the failure comes from the base branch.
-- Format changed Kotlin with `ktlint --format`. Documentation-only edits need link checks and `git diff --check`, not an app rebuild.
+- Format changed Kotlin with `ktlint --format` before pushing; CI only checks formatting, it never fixes it. Documentation-only edits need link checks and `git diff --check`, not an app rebuild.
 - Live YouTube tests are opt-in and never run in CI. Ask for device or emulator testing when backend checks are insufficient.
 - Review the final diff for unrelated changes, debug code and secrets. Report actual changes, commands, results and unverified behavior. Never invent verification.
 

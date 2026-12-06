@@ -248,7 +248,7 @@ sentry {
 }
 
 android {
-    namespace = "com.metrolist.android"
+    namespace = "io.github.museakheeyyy.muse.android"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
@@ -261,10 +261,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "io.github.museakheeyyy.muse"
         minSdk = 24
         targetSdk = 37
-        versionCode = 156
+        versionCode = 11
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -302,7 +302,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "Metrolist"
+            manifestPlaceholders["appLabel"] = "Muse"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -325,7 +325,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
+            manifestPlaceholders["appLabel"] = "Muse Debug"
         }
     }
 
@@ -419,7 +419,7 @@ androidComponents {
 }
 
 val composeStringsResource =
-    "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
+    "assets/composeResources/io.github.museakheeyyy.muse.shared.generated.resources/values/strings.commonMain.cvr"
 
 listOf("debug", "release", "benchmark", "izzy").forEach { variant ->
     val verification =

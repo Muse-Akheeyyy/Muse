@@ -12,7 +12,6 @@ import subprocess
 import zipfile
 
 from verify_linux_audio import verify_linux_audio
-from toolchain import require_patched
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -157,7 +156,7 @@ def package(image, target, destination, version, graal=None):
             digest = hashlib.file_digest(stream, 'sha256').hexdigest()
         if digest != checksum.read_text().strip():
             raise ValueError('Windows login helper checksum mismatch')
-        (image / 'install-manifest.json').write_text(json.dumps({'schema':1,'appId':'com.metrolist.desktop','version':version,'platform':'windows','architecture':'x86_64','launcher':'Metrolist.exe'},indent=2)+'\n')
+        (image / 'install-manifest.json').write_text(json.dumps({'schema':1,'appId':'io.github.museakheeyyy.muse.desktop','version':version,'platform':'windows','architecture':'x86_64','launcher':'Metrolist.exe'},indent=2)+'\n')
         output = destination / (name + '.zip')
         archive(image, output)
     elif target == 'macos-arm64':
@@ -179,7 +178,7 @@ def package(image, target, destination, version, graal=None):
         with (app / 'Info.plist').open('wb') as stream:
             plistlib.dump({
                 'CFBundleExecutable': 'Metrolist',
-                'CFBundleIdentifier': 'com.metrolist.desktop',
+                'CFBundleIdentifier': 'io.github.museakheeyyy.muse.desktop',
                 'CFBundleName': 'Metrolist',
                 'CFBundleDisplayName': 'Metrolist',
                 'CFBundlePackageType': 'APPL',
@@ -212,8 +211,6 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--graalvm', type=Path, default=Path(os.environ['GRAALVM_HOME']) if os.environ.get('GRAALVM_HOME') else None)
     args = parser.parse_args()
-    if args.graalvm and args.platform == 'macos-arm64':
-        require_patched(args.graalvm.resolve())
     # Same precedence as Gradle: an ORG_GRADLE_PROJECT_ override beats gradle.properties.
     version = os.environ.get('ORG_GRADLE_PROJECT_appVersion') or next(line.split('=',1)[1] for line in (ROOT/'gradle.properties').read_text().splitlines() if line.startswith('appVersion='))
     output = package(args.image.resolve(), args.platform, args.output.resolve(), version, args.graalvm.resolve() if args.graalvm else None)

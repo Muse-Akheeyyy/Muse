@@ -1,6 +1,6 @@
 # Checks and CI
 
-Run the commands for each platform your change affects. Changes to common code require Android, desktop and iOS verification. iOS compilation and rendering need macOS.
+CI runs the commands below for each platform your change affects; do not run them on the local machine. On pull requests, Android runs by default and desktop and iOS verification is opt-in through the `desktop` and `ios` labels. Pushes to `main` run every platform the diff affects. iOS compilation and rendering need macOS runners.
 
 ## Platform checks
 
@@ -17,13 +17,15 @@ Run the commands for each platform your change affects. Changes to common code r
 
 Run debug verification separately from release packaging. Shared `BuildConfig.DEBUG` depends on requested task names, so adding a release task disables logging that some backend tests expect.
 
+To install a build on a device without a local build, dispatch the **Build Android** workflow (Actions → Build Android → Run workflow) with variant `debug` and install the uploaded artifact with `adb install -r Muse-debug.apk`.
+
 `:desktopApp:build` includes desktop ktlint and backend tests, but not shared tests. `:shared:desktopTest` also runs `:shared:testServerWithoutReflection`; that task owns three embedded-server suites and removes them from the general test filter to avoid duplicate runs. To select one of those suites, use `:shared:testServerWithoutReflection --tests <suite>`.
 
 Android unit tests include the generated shared Compose catalog on their runtime classpath so backend viewmodel tests can resolve localized messages.
 
 Android lint uses `androidApp/lint-baseline.xml`. Translation and resource checks cannot see all shared Compose accessors, so lint disables `MissingTranslation`, `MissingQuantity`, `PluralsCandidate` and `UnusedResources`.
 
-`.editorconfig` changes run Android and desktop ktlint checks. Dispatch `verify-repository-checks.yml` to parse the Flatpak manifest and dry-run its Makefile targets.
+`.editorconfig` changes select Android and desktop ktlint checks. Dispatch `verify-repository-checks.yml` to parse the Flatpak manifest and dry-run its Makefile targets.
 
 `make ios-test` parses all Swift host sources with the iOS Simulator SDK on macOS; it requires Xcode command-line tools.
 
@@ -255,7 +257,7 @@ For channel switching, use an account with personal and brand channels and a non
 
 ## Repository scripts
 
-Run the relevant tests when changing scripts, translations, hooks or packaging:
+CI runs these tests when changing scripts, translations, hooks or packaging. Run one locally only to debug a specific failure:
 
 ```bash
 node --test .github/scripts/*.test.cjs
@@ -280,16 +282,17 @@ python3 -m unittest discover -s scripts -p 'test_collect_android_apks.py'
 python3 scripts/test_generate_android_strings.py
 
 # Not run in CI
+python3 scripts/test_deps.py
 python3 scripts/test_find_unused_strings.py
 ```
 
-CI runs the cheap repository checks in its selection job on every PR and scheduled run, including docs-only changes. The workflow tests cover path selection, manual packaging, task arguments and release verification without starting builds.
+CI runs the cheap repository checks in its selection job on every push and PR, including docs-only changes. The workflow tests cover path selection, manual packaging, task arguments and release verification without starting builds.
 
 `test_generate_android_strings.py` compiles the production task and source filters in an isolated Gradle build, then checks scanning, missing keys, XML escaping and stale output removal. It runs in Android debug CI. Set `GRADLE` to use a different Gradle executable.
 
 `test_dmg_packaging.py` runs the production DMG task in an isolated Gradle build with mocked macOS tools. It checks both artwork updates, a single conversion cycle, and cleanup after tool and detach failures. It also checks target selection, release JAR trimming and loose Skiko natives for native and cross-architecture builds on simulated Apple Silicon and Intel hosts. `test_macos_packaging.py` rejects bundles whose configured Skiko library path has no matching loose dylib. Set `GRADLE` to use a different Gradle executable. Verify the real Finder layout and volume icon on macOS before release.
 
-The escape check rejects Android-only `\'` and `%%`, which Compose renders literally. The Weblate workflow and pruning are described in [strings.md](strings.md). Dictionary verification commands are in [romanization.md](romanization.md#verification).
+The escape check rejects Android-only `\'` and `%%`, which Compose renders literally. The translation check ignores locale keys the base catalog no longer has, because Weblate's cleanup add-on removes them. The Weblate workflow and pruning are described in [strings.md](strings.md). Dictionary verification commands are in [romanization.md](romanization.md#verification).
 
 ## Hooks
 
@@ -319,19 +322,19 @@ Desktop packaging jobs run `scripts/desktop_smoke.py` against the final AppImage
 
 The smoke test uses temporary XDG directories on every platform and a temporary JVM home for legacy preferences. It pre-seeds completed onboarding, disables Sentry and enables detailed logging. Linux runs under Xvfb with Mesa and Skiko software rendering because the virtual display has no GPU. After 45 seconds it captures the desktop, requests shutdown and allows ten seconds for the app's two-second watchdog and JVM exit. Early exit, HotSpot reports, fatal or uncaught exception log records, native linkage errors, missing logs, screenshot failures and shutdown failures fail the step. Ordinary network errors do not. The Windows packaging runner has no interactive desktop session, so on Windows the script probes a screen capture first and reports the launch as skipped with a warning when it fails; check Windows launches manually.
 
-Each attempted launch uploads a `desktop-smoke-<platform>-<arch>` artifact, with the caller's optional prefix, even after failure. It contains `desktop.png`, `app.log` and any rotated logs or HotSpot reports, `stdout.log` with both output streams, and `result.txt`. The step also prints the result, failing log tails and a 960 px JPEG of the screenshot to the job log, since uploads fail while the artifact quota is full. Decode it with `sed -n '/BEGIN SCREENSHOT/,/END SCREENSHOT/p' job.log | sed '1d;$d' | base64 -d > shot.jpg`. Review screenshots for blank or broken windows before release. The smoke test does not exercise playback or prove that every lazily loaded native library works. Run `python3 scripts/test_desktop_smoke.py` for the local script checks, then dispatch `build-desktop.yml` to verify the real packages on their runners.
+Each attempted launch uploads a `desktop-smoke-<platform>-<arch>` artifact, with the caller's optional prefix, even after failure. It contains `desktop.png`, `app.log` and any rotated logs or HotSpot reports, `stdout.log` with both output streams, and `result.txt`. The step also prints the result, failing log tails and a 960 px JPEG of the screenshot to the job log, since uploads fail while the artifact quota is full. Decode it with `sed -n '/BEGIN SCREENSHOT/,/END SCREENSHOT/p' job.log | sed '1d;$d' | base64 -d > shot.jpg`. Review screenshots for blank or broken windows before release. The smoke test does not exercise playback or prove that every lazily loaded native library works. Run `python3 scripts/test_desktop_smoke.py` only to debug that script locally; CI runs it otherwise. Dispatch `build-desktop.yml` to verify the real packages on their runners.
 
 ## CI path selection
 
-[CI](../.github/workflows/ci.yml) handles PRs, a daily 02:00 UTC run on main and manual dispatches with one selection job. Pushes to main start no CI; the scheduled run checks every platform and writes the Gradle caches that PRs only read. Draft PRs skip CI until they are marked ready for review. That job also runs the cheap repository checks, including translation validation. Docs-only changes stop there. New runs cancel unfinished checks for the same PR or branch.
+[CI](../.github/workflows/ci.yml) handles PRs and pushes to main with one selection job. That job also runs the cheap repository checks, including translation validation. Docs-only changes stop there. New runs cancel unfinished checks for the same PR or branch.
 
 `.github/scripts/ci_paths.py` owns the path rules. Common production code and Compose resources select Android, desktop and iOS. Common tests and JVM shared sources select Android and desktop. Platform source sets select their platform. Gradle scripts, catalogs, wrapper files, shared actions, release workflows and unknown paths select every platform. Deleted paths and both sides of renames count. An unreadable diff selects every platform. Version-only release bumps reuse the source revision's checks through the [release gate](releasing.md#reuse-verification).
 
-Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. Desktop verifies Linux x64 with ktlint, shared and desktop tests, and integrity checks. PRs also request desktop compilation. On the daily run, Nightly supplies Android APK and Linux/Windows native builds, so CI omits debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. iOS runs Swift validation and simulator backend tests on macOS. PRs run it only for iOS, Apple, build-input or iOS workflow changes, because macOS minutes cost about ten times Linux ones; common-code changes get iOS coverage from the daily and release runs. Linux cannot compile Apple SDK targets.
+Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. Desktop verifies Linux x64 with ktlint, shared and desktop tests, and integrity checks. PRs also request desktop compilation. On main, Nightly supplies Android APK and Linux/Windows native builds, so CI omits debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. iOS runs Swift validation and simulator backend tests on macOS for common production, iOS or build-input changes. Linux cannot compile Apple SDK targets.
 
 ARM64 desktop verification, macOS and Windows packaging, Arch builds, Flatpak validation and packaged launch checks run only through manual workflows or the existing release paths. Native Nightly builds skip launch probes; native stable release jobs run them. Arch compilation can take an hour and Flatpak validation installs extra tools, so neither runs automatically for packaging edits. Dispatch `build-desktop.yml`, `verify-aur-package.yml` or `verify-repository-checks.yml` when changing their inputs. `release.yml` keeps its verification gate, signing, Sentry finalization and publication steps.
 
-The table counts jobs that acquire a runner, including selection jobs and Nightly's five jobs on eligible main pushes. It excludes skipped jobs, tags and manual runs. The before counts use the former path rules. The table predates daily CI and Nightly; main pushes now start no runner jobs. The [main desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43665327533) had both Linux architectures. The [sample PR desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43663069470) had Linux x64 only; its four sibling Verify workflows added five runner jobs.
+The table counts jobs that acquire a runner, including selection jobs and Nightly's five jobs on eligible main pushes. It excludes skipped jobs, tags and manual runs. The before counts use the former path rules. The [main desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43665327533) had both Linux architectures. The [sample PR desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43663069470) had Linux x64 only; its four sibling Verify workflows added five runner jobs.
 
 | Change | Before | After |
 | --- | ---: | ---: |
@@ -341,7 +344,7 @@ The table counts jobs that acquire a runner, including selection jobs and Nightl
 | Desktop source-only main push | 13 | 7 |
 | Sample desktop PR, `8964d2a` | 7 | 2 |
 
-A PR touching global build inputs now runs four jobs. Run `python3 -m unittest discover -s .github/tests` and `actionlint` after workflow edits. Verification uses Ubuntu 26.04; AppImage packaging keeps Ubuntu 24.04 for its older glibc baseline.
+A PR touching global build inputs now runs four jobs. CI runs `python3 -m unittest discover -s .github/tests` and `actionlint` after workflow edits. Verification uses Ubuntu 26.04; AppImage packaging keeps Ubuntu 24.04 for its older glibc baseline.
 
 ## CI cache rules
 

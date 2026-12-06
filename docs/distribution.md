@@ -1,12 +1,12 @@
 # Distribution packaging
 
-## FFmpeg build dependency
-
-Desktop CI packages use the [FFmpeg Actions cache](build-performance.md#ffmpeg-cache). Cache misses build and verify the dependency before packaging. The warmer has read-only repository permissions and creates no dependency releases or tags. AUR and Flatpak source builds outside CI use Bytedeco FFmpeg automatically; they need no GitHub cache access or pinned release URL.
+Muse publishes Android APKs only. `release.yml` has no distribution, WinGet, Homebrew or
+Flatpak job, so this fork generates no recipes; the packaging paths below stay as
+reference for the upstream desktop build.
 
 ## Generate recipes
 
-`release.yml` generates recipes after stable publication. The asset names and checksums come from the published release, not a latest-version placeholder. Run locally with an authenticated GitHub CLI and an existing stable `tag`:
+Upstream's `release.yml` generates recipes after stable publication. The asset names and checksums come from the published release, not a latest-version placeholder. Run locally with an authenticated GitHub CLI and an existing stable `tag`:
 
 ```sh
 mkdir -p build
@@ -30,13 +30,13 @@ The workflow keeps `distribution-recipes` for 30 days. Cleanup removes only inte
 
 Run `winget validate --manifest PATH` on Windows, then test clean install, upgrade and uninstall before submission. Do not request elevation or purge user data.
 
-After each stable release, the `winget` job in `release.yml` runs [winget-releaser](https://github.com/vedantmgoyal9/winget-releaser), which copies the previous version's manifests from `microsoft/winget-pkgs`, points them at the new installer and opens the upstream PR from the `MetrolistGroup/winget-pkgs` fork. It needs the `WINGET_TOKEN` secret, a classic token with `public_repo` and `workflow` scopes, and skips without it. `fork-user: MetrolistGroup` points it at the org fork. Keep these templates in step with the published manifests, because the generator still renders them for review.
+After each stable release, upstream's `winget` job runs [winget-releaser](https://github.com/vedantmgoyal9/winget-releaser), which copies the previous version's manifests from `microsoft/winget-pkgs`, points them at the new installer and opens the upstream PR from the `MetrolistGroup/winget-pkgs` fork. Muse does not run this job. It needs the `WINGET_TOKEN` secret, a classic PAT with `public_repo` and `workflow` scopes, and skips without it. Keep these templates in step with the published manifests, because the generator still renders them for review.
 
 ## Homebrew
 
 [MetrolistGroup/homebrew-tap](https://github.com/MetrolistGroup/homebrew-tap) publishes the `metrolist` cask and formula for macOS and Linux. The cask installs the DMG on macOS and the AppImage on Linux. The formula adds a `metrolist` command. On Linux it unpacks the release AppImage, and on macOS it installs the app from the DMG. Asset names and `SHA256SUMS` entries for the DMGs and AppImages must stay stable for it. `packaging/homebrew/metrolist.rb.in` remains the generator's cask template; keep it in step with the tap. Preserve Gatekeeper and user data.
 
-Nothing polls for releases. After publication, the `homebrew` job in `release.yml` calls the tap's reusable `update.yml`, which points both at the new release using its `SHA256SUMS` and pushes with a write deploy key, passed in as the `HOMEBREW_TAP_DEPLOY_KEY` secret. The push starts the tap's `test.yml`, which runs `brew style`, `brew audit` and an install of each on macOS and Linux. The tap stores the same key as `DEPLOY_KEY`, so you can rerun `update.yml` there by hand.
+Upstream's `homebrew` job sends a `metrolist-release` repository dispatch to the tap so it updates right after publication instead of at the next poll. Muse does not run this job. It needs the `HOMEBREW_TAP_TOKEN` secret, a fine-grained token with Contents write access to the tap, and skips without it.
 
 Run `brew style --cask PATH` and `brew audit --cask --online TOKEN` in the tap. Test both architectures and follow [unsigned-app installation](install/macos.md#install-and-verify).
 
@@ -67,11 +67,11 @@ The root flake reads the committed `packaging/release.json`, so `nix run github:
 
 ## Flatpak
 
-Metrolist is distributed as a Flatpak only through [flatpark](https://github.com/flatpark/flatpark), which repackages the release AppImage as `com.metrolist.desktop` and diffs its permissions against [our source manifest](../flatpak/com.metrolist.desktop.yaml). Keep that manifest's path, app ID and permissions current. Metrolist is not submitted to Flathub.
+Muse publishes no Flatpak. [flatpark](https://github.com/flatpark/flatpark) repackages the upstream release AppImage as `com.metrolist.desktop` and diffs its permissions against [the source manifest](../flatpak/com.metrolist.desktop.yaml). Keep that manifest's path, app ID and permissions current if the recipe is ever reused. Muse is not submitted to Flathub.
 
-The `flatpark` job in `release.yml` runs [flatpark/publish-action](https://github.com/flatpark/publish-action) after publication, so flatpark picks up the release within minutes instead of at its twice-daily sweep. It needs no secret.
+Upstream's `flatpark` job runs [flatpark/publish-action](https://github.com/flatpark/publish-action) after publication, so flatpark picks up the release within minutes instead of at its twice-daily sweep. Muse does not run this job. It needs no secret.
 
-The source manifest builds the committed `main` branch of the local checkout with Gradle and network access (`make flatpak-bundle`). It pins Temurin 25.0.5.1+2 for x64 and ARM64, with the vendor's SHA-256 checksums. The JDK stays unstripped because jlink rejects modified JDK libraries. It uses GNOME 51, matching flatpark.
+The source manifest builds the committed `main` branch of the local checkout with Gradle and network access (`make flatpak-bundle`). Its Temurin 25 JDK stays unstripped because jlink rejects modified JDK libraries. It uses GNOME 51, matching flatpark.
 
 Permissions cover Wayland, X11, IPC, DRI, the PipeWire socket at `xdg-run/pipewire-0`, PulseAudio fallback, network, Secret Service, the app's MPRIS name, the tray watcher and tray item name (`org.kde.StatusNotifierItem-2-1`, the app runs as PID 2 in the sandbox), the Unity launcher entry (`com.canonical.Unity` and `com.canonical.Unity.LauncherEntry`, for taskbar playback progress), Downloads and Music. Both JVM and GraalVM native-image builds use the Wayland socket automatically through Nucleus Tao when the X11 socket is disabled. The manifest grants neither the whole home directory nor the session bus. Inside the sandbox the Wayland scale probes cannot reach the compositor and fall back to environment variables, and the download folder chooser sees only Downloads and Music. Omarchy detection requires its OS identity or version tool to be visible inside the sandbox; `OMARCHY_PATH` alone does not trigger rejection. Check login, credentials, local files, downloads, native PipeWire audio and PulseAudio fallback, tray, MPRIS, taskbar progress and GPU rendering in the sandbox.
 

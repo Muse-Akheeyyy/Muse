@@ -1,27 +1,129 @@
----v14.1.0
-# Metrolist Wrapped is here
-Share your Wrapped recaps on [Discord](https://dsc.gg/metrolist) or [r/metrolist](https://www.reddit.com/r/metrolist/).
+---v1.0.10
+# 🎧 Muse 1.0.10
+Synced with upstream through 5 December, with playback, download and library fixes.
 
-## Highlights
-- Metrolist Wrapped recaps your year with shareable cards (@nyxiereal @toohiggh @mostafaalagamy)
-- Desktop apps launch much faster, use less CPU and memory and gain portable mode (@nyxiereal)
-- Better layouts across screens, album-colored default themes and redesigned Android widgets (@nyxiereal @l6t9)
-- iOS gets music videos, animated covers, a widget, Siri recognition and backup import (@kairosci @nyxiereal)
+## ✨ What's new
+- 🕘 History sorting is now a single **Date listened** mode with an ascending/descending toggle
+- 🏠 Speed Dial fills from your own shelves before recommendations
+- 📊 The lifetime activity chart shows your full listening history
+- 🎵 Dragging songs in a playlist scrolls the list at the edges
+- 🌤️ The top bar fades between screens without moving the status bar
+- 📺 DLNA casting sends artist, album and artwork
 
-## New features
-- Scheduled backups and Last.fm plays in Statistics (@kairosci @nyxiereal)
-- Word-by-word lyrics, Kilo AI translation and desktop miniplayer lyrics (@nyxiereal @alfa-reza @hilmoo)
-- Auto-resume on launch, full-song caching and root or Shizuku updates (@ImMALWARE @M3RT1N99 @nyxiereal)
-- Playlist song suggestions, story share cards and updated app icons (@alfa-reza @kairosci @nyxiereal)
+## 🐛 Fixes
+- 🔁 Rejected streams and SABR attestation failures recover during playback and downloads
+- 🍪 Cookie-only sign-ins resolve the account identity and keep likes, votes and custom ordering
+- 📚 Library changes reload only the affected collections instead of the whole library
+- 🎙️ The recognition service stops when you leave its screen with the back arrow
+- 🖼️ Fixed a crash from recycled media-session artwork
+- ⏱️ The sleep timer fade-out message no longer ends with a period
+
+---v1.0.9
+# Muse 1.0.9
+Fixes the garbled punctuation that 1.0.8 showed across the interface.
 
 ## Fixes
-- Sped up Android startup and repaired YouTube sync (@nyxiereal @mostafaalagamy @Nerzouille @sahuadarsh0)
-- Fixed Android audio, equalizer, Bluetooth and watch controls (@nyxiereal @rylydou @adrielGGmotion)
-- Resolved Linux, macOS, download, casting, Listen Together and iOS bugs (@nyxiereal @mayuur-naik @hehbveh @kairosci @adrielGGmotion)
+- Ellipses, bullets, quotes, arrows and non-breaking spaces display correctly again
 
-New contributors: @rylydou (#5113), @Revilo0509 (#5050), @ibrahim-iqbal (#5043), @alfa-reza (#4869), @noelpatata (#4813), @isyanpcr (#4923), @sahuadarsh0 (#5297), @M3RT1N99 (#5179), @Maseeek (#5197), @Ziyadisalive (#5334), @BadCmdName (#5363), @NumanLUAU (#5417), @hehbveh (#5440), @MetaPixxl (#5435), @toohiggh (#5431), @hilmoo (#5386), @xonha (#5464), @rifatno1 (#5536), @ImMALWARE (#5519), @En-drip (#5532), @ItsDeadlyProgrammer (#5525), @SDRRAUT (#5493), @SledgeSune (#5512), @SachinD6 (#5554), @Nerzouille (#5413) and @Massi03dev (#5192)
+---v1.0.8
+# Muse 1.0.8
+✨ Synced with upstream through 4 December.
 
-Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/v14.0.1...v14.1.0
+## What's new
+- 🎧 Wrapped shows your Listening Age and ranks your top songs by listening time
+- 🖼️ Smoother player artwork in landscape and fullscreen, using less memory
+- 📚 Remove albums from your library and open crash logs from settings
+- 📊 Fixed stats double-counting and missing uncredited artist videos
+- ▶️ Playback resumes after a restart, and downloads survive a full disk
+- 💻 Desktop gets optional taskbar playback progress
+- 🎨 New installs start with the Tonal spot palette
+
+---v1.0.7
+# Muse 1.0.7
+Syncs the app with upstream through 30 November.
+
+## Highlights
+- Dependency and toolchain updates, including Gradle 9.9.2 and Android Gradle Plugin 9.5.3
+- Shared Skia code for desktop and iOS replaces duplicated platform implementations
+- Navigation and pane layouts use Material 3 window breakpoints
+
+---v1.0.6
+# Muse 1.0.6
+## Highlights
+- New installs open the player with blurred artwork and the wavy seek bar
+
+## Notes
+- Existing installs keep their current player background and seek bar
+
+---v1.0.5
+# Muse 1.0.5
+Syncs the app with upstream through 26 November.
+
+## Highlights
+- Library shelves animate layout and column transitions
+- Home speed dial reshuffles on refresh, and signed-out YouTube Music shows the signed-out state instead of an empty feed
+- Downloaded songs keep their artwork while offline
+- Listen Together guests stay in sync and suggestions stay reliable
+- Spotify Canvas lookups retry without an album match
+- Manual lyrics sources render correctly in the settings column
+- Audio focus is checked against the raw app-op mode
+- Builds now require Java 25.0.5.1 (CVE-2026-114938)
+
+---v1.0.4
+# Muse 1.0.4
+Syncs the app with upstream through 25 November.
+
+## Highlights
+- Statistics include Last.fm scrobbles
+- New equalizer presets (Commute, Loudness, Pop, Electronic, Acoustic) with peak protection
+- Downloads and Podcasts can be set as the default open tab
+- Shizuku and root in-app updates, song.link sharing and a custom ListenBrainz server
+- Swipe to remove from the queue, and Start radio from a single song or an album track
+- YouTube captions can be turned off in the lyrics menu, and recent searches clear immediately
+- Playback, queue, login, canvas and colour fixes, including keeping the queue after a paused notification is dismissed
+
+---v1.0.3
+# Muse 1.0.3
+Third maintenance release.
+
+## Highlights
+- The About screen uses the new creator portrait
+
+---v1.0.2
+# Muse 1.0.2
+Second maintenance release.
+
+## Highlights
+- The creator portrait on the About screen is centred in its avatar shape
+
+---v1.0.1
+# Muse 1.0.1
+First maintenance release after the Muse launch.
+
+## Highlights
+- Lavender Leap is now the default icon, and the Original and Gradient icons are gone
+- New installs start on the linear wavy seek bar
+- Moods & Genres pages list the Songs shelf last, after playlists, videos and albums
+- Update and share prompts point at the Muse site instead of a raw APK link
+- The About screen shows the new creator portrait
+
+## Notes
+- Existing installs keep their current icon and slider choice
+
+---v1.0.0
+# First Muse release
+Muse is an independent GPL-3.0 fork of Metrolist, rebuilt under its own application id, package and update channel.
+
+## Highlights
+- New Muse identity: launcher icon, About screen, desktop logo and app name
+- Android, desktop and iOS sources moved to `io.github.museakheeyyy.muse`
+- Share and deep links use `muse-akheeyyy.pages.dev` and the `muse://` scheme
+- Website rewritten for Muse, with a privacy policy that matches this build
+
+## Notes
+- Installs alongside Metrolist; import a Metrolist backup to bring your library over
+- No telemetry and no crash reporting; Last.fm scrobbling is not available in this build
+- Upstream fixes from Metrolist are merged into future releases
 
 ---v14.0.1
 # Fixes after 14.0.0

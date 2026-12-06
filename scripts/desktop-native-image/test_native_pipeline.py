@@ -169,6 +169,16 @@ class PipelineTest(unittest.TestCase):
             root=Path(directory); home=toolchain.install('macos-arm64',root/'cache',root/'jdk',pin)
             self.assertTrue((home.parent/'MacOS/libjli.dylib').is_file())
 
+    def test_linux_builder_always_takes_bounded_scope(self):
+        if sys.platform != 'linux':
+            self.skipTest('Linux scope')
+        with tempfile.TemporaryDirectory() as directory, patch('fcntl.flock') as lock, patch('subprocess.run') as run, patch.object(sys,'argv',['native_image.py','--work',directory]):
+            native_image.main()
+            lock.assert_called_once()
+            args=run.call_args.args[0]
+            for value in ('MemoryMax=16G','MemorySwapMax=2G','CPUWeight=50','--inside-scope'):
+                self.assertIn(value,args)
+
     def test_cross_compile_rejected_before_starting_tools(self):
         with tempfile.TemporaryDirectory() as directory, patch('subprocess.run') as run:
             root=Path(directory)
@@ -392,6 +402,15 @@ class PipelineTest(unittest.TestCase):
                 package.macos_rpath(Path('Metrolist'))
                 run.assert_not_called()
 
+    def test_packager_uses_ci_graalvm_home_and_allows_explicit_override(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for override in ([], ['--graalvm', str(root/'explicit')]):
+                argv = ['package.py', '--platform', 'macos-arm64', '--image', str(root/'image'), '--output', str(root/'dist'), *override]
+                with patch.dict(os.environ, {'GRAALVM_HOME': str(root/'ci-graal')}, clear=True), patch.object(sys, 'argv', argv), patch.object(package, 'package', return_value=root/'artifact.zip') as pack, patch('builtins.print'):
+                    package.main()
+                self.assertEqual(pack.call_args.args[-1], root/('explicit' if override else 'ci-graal'))
+
     def test_macos_arguments_pin_link_target_and_keep_compatibility(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
             work = Path(directory); (work/'classpath.txt').write_text('app.jar')
@@ -402,7 +421,7 @@ class PipelineTest(unittest.TestCase):
             self.assertIn('-H:NativeLinkerOption=-mmacosx-version-min=11.0', command)
             self.assertIn(f'-H:NativeLinkerOption={work / "macos-awt.o"}', command)
             self.assertIn('-J--add-exports=org.graalvm.nativeimage.builder/com.oracle.svm.core.jdk=ALL-UNNAMED', command)
-            self.assertIn('--features=com.metrolist.desktop.nativeimage.MacosAwtFeature', command)
+            self.assertIn('--features=io.github.museakheeyyy.muse.desktop.nativeimage.MacosAwtFeature', command)
             with patch.dict(os.environ, MACOSX_DEPLOYMENT_TARGET='13.2'), patch('subprocess.check_output') as otool:
                 command = native_image.arguments(work/'graal', work, work/'Metrolist', 'macos-arm64')
                 self.assertIn('-H:NativeLinkerOption=-mmacosx-version-min=13.2', command)

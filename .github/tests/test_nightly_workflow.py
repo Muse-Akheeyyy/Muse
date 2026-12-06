@@ -11,12 +11,24 @@ import unittest
 
 from test_release_workflows import ROOT, step_script
 
-WORKFLOW = ROOT / '.github/workflows/nightly.yml'
+WORKFLOW = next(
+    path for path in (
+        ROOT / '.github/workflows/nightly.yml',
+        ROOT / '.github/workflows/nightly.yml.disabled',
+    ) if path.exists()
+)
 
 
 class NightlyWorkflowTest(unittest.TestCase):
     def test_triggers_permissions_and_build_dependencies(self):
         workflow = WORKFLOW.read_text()
+        events = workflow.split('on:\n', 1)[1].split('\npermissions:', 1)[0]
+        self.assertEqual(['push', 'workflow_dispatch'], re.findall(r'^  (\w+):', events, re.MULTILINE))
+        self.assertIn('branches: [main]', events)
+        self.assertEqual(
+            ['docs/**', '**/*.md', 'fastlane/**', 'assets/**'],
+            re.findall(r"^      - '([^']+)'$", events, re.MULTILINE),
+        )
         self.assertIn('concurrency:\n  group: nightly\n  cancel-in-progress: true', workflow)
         self.assertIn('permissions:\n  contents: read', workflow)
         jobs = dict(re.findall(r'(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:|\Z)', workflow.split('jobs:\n', 1)[1]))
