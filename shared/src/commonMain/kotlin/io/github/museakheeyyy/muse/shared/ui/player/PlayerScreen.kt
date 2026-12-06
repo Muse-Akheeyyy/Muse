@@ -245,7 +245,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.previousArtworkUrl
 import io.github.museakheeyyy.muse.shared.ui.components.rememberBottomSheetState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberTrackMarquee
 import io.github.museakheeyyy.muse.shared.ui.components.sheetBackContent
-import io.github.museakheeyyy.muse.shared.ui.components.vintageOnButtonColor
 import io.github.museakheeyyy.muse.shared.ui.haptics.HapticEvent
 import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -258,10 +257,6 @@ import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
-import kotlin.math.abs
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -275,6 +270,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L

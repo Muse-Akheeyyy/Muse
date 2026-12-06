@@ -36,12 +36,6 @@ import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import io.github.museakheeyyy.muse.shared.youtube.playback.sabrAudioPlaybackChunks
 import io.github.museakheeyyy.muse.shared.youtube.playback.toPlaybackLogDetails
 import io.github.museakheeyyy.muse.shared.youtube.playback.withClientPlaybackNonce
-import java.util.WeakHashMap
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicLong
-import kotlin.math.abs
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +66,12 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
+import java.util.WeakHashMap
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 @OptIn(ExperimentalSabrApi::class)
 class MusicPlayer(

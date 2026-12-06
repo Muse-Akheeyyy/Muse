@@ -36,10 +36,6 @@ import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import io.github.museakheeyyy.muse.shared.youtube.playback.WebPoTokenHealth
 import io.ktor.client.plugins.HttpRequestTimeoutException
-import java.net.SocketException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +53,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import timber.log.Timber
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.util.concurrent.ConcurrentHashMap
 
 class SongDownloadManager(
     private val context: Context,

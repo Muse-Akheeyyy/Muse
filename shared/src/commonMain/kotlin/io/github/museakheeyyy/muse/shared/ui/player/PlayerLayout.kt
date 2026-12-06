@@ -176,7 +176,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.playerControlBlend
 import io.github.museakheeyyy.muse.shared.ui.components.playerInactiveControlContainerColor
 import io.github.museakheeyyy.muse.shared.ui.components.previousArtworkUrl
 import io.github.museakheeyyy.muse.shared.ui.components.rememberTrackMarquee
-import io.github.museakheeyyy.muse.shared.ui.components.vintageOnButtonColor
 import io.github.museakheeyyy.muse.shared.ui.haptics.HapticEvent
 import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -186,8 +185,8 @@ import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
-import kotlin.math.max
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.max
 
 // Header, metadata, actions, playback controls, fixed bottom row and outer padding.
 private val TabletPlayerChromeHeight = 574.dp
