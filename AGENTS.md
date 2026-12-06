@@ -37,6 +37,7 @@ updates are ordinary merges. History before that graft is on `legacy/muse-2026-1
   instead of guessing when a file changed on both sides.
 - Without this machine, dispatch the **Sync upstream** workflow. It runs the same script
   on a runner, pushes `sync/upstream`, opens or updates the pull request and starts CI.
+  It also runs every Monday on a schedule and opens the pull request on its own.
 - `scripts/rebrand.sh` owns the `com.metrolist.*` to `io.github.museakheeyyy.muse.*`
   rename, the brand strings and `branding/overlay`. Never hand-merge those package
   lines; `scripts/rebrand.sh --check` must pass after a manual merge.
