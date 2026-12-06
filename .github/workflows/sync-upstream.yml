@@ -1,6 +1,9 @@
 name: Sync upstream
 
 on:
+  schedule:
+    # Mondays 03:00 IST. GitHub cron has no timezone field and runs in UTC.
+    - cron: "30 21 * * 0"
   workflow_dispatch:
     inputs:
       push:
@@ -83,7 +86,7 @@ jobs:
           exit 1
 
       - name: Push the merged branch
-        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && inputs.push
+        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && (github.event_name == 'schedule' || inputs.push)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -105,7 +108,7 @@ jobs:
       # branch would reach its pull request without checks. Run CI on the branch
       # explicitly; the skip-input keeps the macOS job out of a routine sync.
       - name: Start CI on the sync branch
-        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && inputs.push
+        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && (github.event_name == 'schedule' || inputs.push)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
