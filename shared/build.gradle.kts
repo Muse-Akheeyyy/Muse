@@ -18,7 +18,6 @@ import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import java.io.File
 import java.io.OutputStream
 import java.net.URI
@@ -298,20 +297,6 @@ kotlin {
         compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-    ).forEach { iosTarget ->
-        iosTarget.compilations.getByName("main").cinterops.create("playbackObservation") {
-            definitionFile.set(project.file("src/iosMain/cinterop/playbackObservation.def"))
-        }
-        iosTarget.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
-            freeCompilerArgs += "-Xadd-light-debug=enable"
-        }
-    }
-
     jvmToolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
         vendor.set(jdkVendor)
@@ -427,7 +412,7 @@ kotlin {
                 implementation(libs.media3.datasource)
             }
         }
-        // Desktop and iOS both render through Skia.
+        // The desktop target renders through Skia.
         val skikoMain =
             create("skikoMain") {
                 dependsOn(getByName("commonMain"))
@@ -456,17 +441,6 @@ kotlin {
                 implementation(libs.coil.network.okhttp)
                 implementation(libs.junit4)
                 implementation(libs.ktor.client.cio)
-            }
-        }
-        getByName("iosMain") {
-            dependsOn(skikoMain)
-            dependencies {
-                implementation("io.coil-kt.coil3:coil-network-ktor3:${libs.versions.coil.get()}") {
-                    exclude(group = "org.jetbrains.skiko", module = "skiko")
-                }
-                implementation(libs.ktor.client.darwin)
-                implementation(libs.sqlite.bundled)
-                implementation("no.synth:kmp-zip:2.1.0")
             }
         }
     }
@@ -676,8 +650,6 @@ dependencies {
     add("androidRuntimeClasspath", libs.ui.tooling)
     add("kspAndroid", libs.room.compiler)
     add("kspDesktop", libs.room.compiler)
-    add("kspIosArm64", libs.room.compiler)
-    add("kspIosSimulatorArm64", libs.room.compiler)
 }
 
 class RoomSchemaArgProvider(
@@ -861,12 +833,6 @@ val signedOutProbeVideoId =
 
 val javaToolchainService = extensions.getByType<JavaToolchainService>()
 
-tasks.withType<KotlinNativeSimulatorTest>().configureEach {
-    // AVFoundation needs the media services of a booted simulator.
-    standalone.set(false)
-    testLogging.exceptionFormat = TestExceptionFormat.FULL
-}
-
 tasks.withType<Test>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
     javaLauncher.set(
@@ -876,9 +842,6 @@ tasks.withType<Test>().configureEach {
         },
     )
     inputs.property("runLiveLyricsTests", runLiveLyricsTests)
-    inputs.property("runLiveAppleMusicTests", providers.environmentVariable("RUN_LIVE_APPLE_MUSIC_TESTS").orElse("false"))
-    inputs.property("appleMusicTestCountry", providers.environmentVariable("APPLE_MUSIC_TEST_COUNTRY").orElse(""))
-    inputs.property("appleMusicTestLanguage", providers.environmentVariable("APPLE_MUSIC_TEST_LANGUAGE").orElse(""))
     inputs.property("runLiveInnerTubeClientTests", runLiveInnerTubeClientTests)
     inputs.property("runLiveInnerTubeClientBenchmarks", runLiveInnerTubeClientBenchmarks)
     inputs.property("runLiveSignedOutPlaybackMatrix", runLiveSignedOutPlaybackMatrix)
