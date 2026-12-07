@@ -51,6 +51,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.refresh_home
 import io.github.museakheeyyy.muse.shared.generated.resources.search
 import io.github.museakheeyyy.muse.shared.generated.resources.search_ellipsis
 import io.github.museakheeyyy.muse.shared.generated.resources.search_music
+import io.github.museakheeyyy.muse.shared.ui.components.PlayerControlColors
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.stringResource
@@ -124,7 +125,9 @@ fun TopBarWithPlayer(
 
                 Spacer(Modifier.weight(1f))
             }
-            StandardBottomPlayer(colorScheme, toggleWindowFullscreen)
+            PlayerControlColors {
+                StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+            }
         }
     }
 }

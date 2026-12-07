@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.museakheeyyy.muse.android.car.isCarTemplatesEnabled
+import io.github.museakheeyyy.muse.android.car.setCarTemplatesEnabled
 import io.github.museakheeyyy.muse.android.playback.MusicService
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
@@ -56,6 +58,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_playl
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_quick_add_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_song_playback_mode
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_song_playback_mode_desc
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_templates
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_templates_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_title
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_youtube_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.cached_playlist
@@ -104,6 +108,7 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
     var refreshKey by remember { mutableIntStateOf(0) }
     var showPlaylistDialog by remember { mutableStateOf(false) }
     var draftPins by remember { mutableStateOf(pinnedPlaylists) }
+    var carTemplatesEnabled by remember { mutableStateOf(isCarTemplatesEnabled(context)) }
 
     LaunchedEffect(refreshKey) {
         loadingYoutubePlaylists = true
@@ -206,6 +211,16 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
         SettingsSubScreenGroup(
             items =
                 listOf(
+                    switchSettingsItem(
+                        title = stringResource(Res.string.android_auto_templates),
+                        description = stringResource(Res.string.android_auto_templates_desc),
+                        checked = carTemplatesEnabled,
+                        onCheckedChange = { enabled ->
+                            setCarTemplatesEnabled(context, enabled)
+                            carTemplatesEnabled = enabled
+                        },
+                        isBeta = true,
+                    ),
                     listChooserSettingsItem(
                         title = stringResource(Res.string.android_auto_quick_add_playlist),
                         options = listOf("") + editablePlaylists.map { it.id },
