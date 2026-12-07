@@ -23,7 +23,6 @@ paths=(
     shared/src/commonMain/composeResources/drawable/logo.png
     shared/src/commonMain/composeResources/drawable/creator_avatar.webp
     desktopApp/src/desktopMain/resources
-    iosApp/iosApp/Assets.xcassets
     README.md
 )
 for dir in androidApp/src/main/res/mipmap*; do
