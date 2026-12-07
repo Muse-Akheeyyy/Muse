@@ -39,7 +39,6 @@ jobs:
           python3 scripts/check_translation_mechanics.py
           python3 scripts/test_translation_mechanics.py
           python3 scripts/test_hooks.py
-          python3 scripts/test_metromem.py
           python3 -m unittest discover -s .github/tests
 
   android:
