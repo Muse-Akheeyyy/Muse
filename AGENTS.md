@@ -35,13 +35,9 @@ updates are ordinary merges. History before that graft is on `legacy/muse-2026-1
 
 - Run `scripts/sync-upstream.sh` to merge upstream and re-apply branding. It stops
   instead of guessing when a file changed on both sides.
-- Without this machine, dispatch the **Sync upstream** workflow. It runs the same script
-  on a runner, pushes `sync/upstream`, opens or updates the pull request and starts CI.
-  It also runs every Monday on a schedule and opens the pull request on its own.
-- Opening that pull request needs the `SYNC_TOKEN` secret, a fine-grained token with
-  contents and pull requests write, because the organisation forbids `GITHUB_TOKEN`
-  from creating pull requests. Without the secret the branch is still pushed and CI
-  still starts; the pull request has to be opened by hand.
+- Sync runs on this machine only; the merge, the rebranding and the pull request are
+  manual. `branding/prune.txt` lists the desktop and iOS surface upstream still ships,
+  and `scripts/rebrand.sh` deletes it so a merge cannot bring it back.
 - `scripts/rebrand.sh` owns the `com.metrolist.*` to `io.github.museakheeyyy.muse.*`
   rename, the brand strings and `branding/overlay`. Never hand-merge those package
   lines; `scripts/rebrand.sh --check` must pass after a manual merge.

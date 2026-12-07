@@ -8,6 +8,7 @@
 #   2. source tree move of newly added upstream files
 #   3. brand strings in the English catalog (branding/strings.txt)
 #   4. branding assets from branding/overlay, minus branding/delete.txt
+#   5. deletion of the platform surface Muse does not ship (branding/prune.txt)
 #
 # com.metrolist.innertubex is an external library and is never renamed.
 set -euo pipefail
@@ -107,6 +108,18 @@ if [ -f branding/delete.txt ]; then
         [ -n "$path" ] || continue
         rm -f "$path"
     done <branding/delete.txt
+fi
+
+# 5. Paths Muse does not ship at all, such as the desktop and iOS apps upstream
+#    still carries. Deleting them here keeps a merge from resurrecting them.
+if [ -f branding/prune.txt ]; then
+    while IFS= read -r path; do
+        path=${path%$'\r'}
+        case "$path" in ''|'#'*) continue ;; esac
+        # Stage tracked paths so a merge conflict inside one is resolved by removal.
+        git rm -r -q -f --ignore-unmatch -- "$path" >/dev/null 2>&1 || true
+        rm -rf -- "$path"
+    done <branding/prune.txt
 fi
 
 if [ "$check" = 1 ]; then

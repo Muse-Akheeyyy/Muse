@@ -13,6 +13,9 @@ from Metrolist stays mechanical.
   icons, logos, badges, README.
 - `delete.txt` — upstream paths Muse removes, such as icon sets the fork does not
   ship.
+- `prune.txt` — whole trees Muse does not ship at all: the desktop and iOS apps,
+  their release workflows, packaging recipes and desktop-only scripts. `scripts/rebrand.sh`
+  deletes them after every merge so a sync cannot bring them back.
 
 ## Changing branding
 
