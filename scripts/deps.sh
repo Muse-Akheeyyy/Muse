@@ -27,11 +27,13 @@ if ! command -v java &>/dev/null || ! java -version 2>&1 | head -n1 | grep -qE '
     fi
     export SDKMAN_CANDIDATES_API="${SDKMAN_CANDIDATES_API:-https://api.sdkman.io/2}"
     export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
+    set +u
     # shellcheck source=/dev/null
     source "$HOME/.sdkman/bin/sdkman-init.sh"
-    sdk install java 25.0.5-tem
-    sdk use java 25.0.5-tem
-    sdk default java 25.0.5-tem
+    sdk install java 25.0.5.1+2-tem
+    sdk use java 25.0.5.1+2-tem
+    sdk default java 25.0.5.1+2-tem
+    set -u
 fi
 
 ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
