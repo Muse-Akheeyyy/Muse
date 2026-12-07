@@ -49,7 +49,7 @@ class RepositoryChecksTest(unittest.TestCase):
                     self.assertTrue(classify([path])["repository"], path)
 
     def test_pruned_platform_paths_stay_deleted(self):
-        root = WORKFLOW.parents[1]
+        root = WORKFLOW.parents[2]
         for line in (root / 'branding/prune.txt').read_text().splitlines():
             path = line.strip()
             if not path or path.startswith('#'):
