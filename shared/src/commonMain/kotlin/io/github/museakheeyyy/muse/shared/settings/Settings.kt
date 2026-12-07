@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.russhwolf.settings.get
 import com.russhwolf.settings.set
+import io.github.museakheeyyy.muse.shared.BuildConfig
 import io.github.museakheeyyy.muse.shared.api.lyrics.AiProviderPresets
 import io.github.museakheeyyy.muse.shared.auth.hasSupportedYouTubeAuthCookie
 import io.github.museakheeyyy.muse.shared.backup.AutoBackupFrequency
@@ -159,6 +160,7 @@ import io.github.museakheeyyy.muse.shared.constants.LyricsShowOriginalLyricsKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.MatugenThemeKey
 import io.github.museakheeyyy.muse.shared.constants.MinimumSongDurationSecondsKey
+import io.github.museakheeyyy.muse.shared.constants.MonochromePlayerControlsKey
 import io.github.museakheeyyy.muse.shared.constants.MultilineSongTitlesKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoCacheJsonKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoPlaybackEnabledKey
@@ -239,6 +241,7 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistPickerSort
 import io.github.museakheeyyy.muse.shared.model.PlaylistSongSort
 import io.github.museakheeyyy.muse.shared.model.SortDirection
 import io.github.museakheeyyy.muse.shared.playback.SleepTimerDefaults
+import io.github.museakheeyyy.muse.shared.update.ReleaseVersion
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkState
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -455,6 +458,7 @@ class Settings(
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
     var useRoundedRectPlayButton by preference(false)
     var playerActionsAtBottom by preference(PlayerActionsAtBottomKey, false)
+    var monochromePlayerControls by preference(MonochromePlayerControlsKey, false)
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
     var immersivePlayer by preference(false)

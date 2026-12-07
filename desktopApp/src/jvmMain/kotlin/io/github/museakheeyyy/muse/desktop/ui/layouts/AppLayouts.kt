@@ -104,6 +104,7 @@ import io.github.museakheeyyy.muse.shared.settings.NavigationId
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.defaultOpenTabRoot
 import io.github.museakheeyyy.muse.shared.settings.desktopDefaultOpenTab
+import io.github.museakheeyyy.muse.shared.ui.components.PlayerControlColors
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveFormFactor
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveLayout
@@ -462,7 +463,9 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
 
         if (!playerInTopBar && PlayerState.currentTrack != null) {
             DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
-                StandardBottomPlayer(colorScheme, toggleWindowFullscreen)
+                PlayerControlColors {
+                    StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                }
             }
         }
     }

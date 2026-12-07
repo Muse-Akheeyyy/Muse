@@ -97,6 +97,7 @@ import io.github.museakheeyyy.muse.shared.settings.PlayerBackgroundStyle
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.LiquidBackground
+import io.github.museakheeyyy.muse.shared.ui.components.PlayerControlColors
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsContrastScrim
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -260,14 +261,17 @@ fun FullscreenPlayerView(
                 val isWide = maxWidth >= 760.dp
 
                 val content = @Composable {
-                    FullscreenContentLayout(
-                        currentTrack = currentTrack,
-                        isPlaying = isPlaying,
-                        availableHeight = maxHeight,
-                        isWide = isWide,
-                        toggleWindowFullscreen = toggleFullscreen,
-                        closeExpandedPlayer = ::closeExpandedPlayer,
-                    )
+                    // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
+                    PlayerControlColors(darkBackdrop = iconTint.luminance() > 0.5f) {
+                        FullscreenContentLayout(
+                            currentTrack = currentTrack,
+                            isPlaying = isPlaying,
+                            availableHeight = maxHeight,
+                            isWide = isWide,
+                            toggleWindowFullscreen = toggleFullscreen,
+                            closeExpandedPlayer = ::closeExpandedPlayer,
+                        )
+                    }
                 }
 
                 val closeButton = @Composable {

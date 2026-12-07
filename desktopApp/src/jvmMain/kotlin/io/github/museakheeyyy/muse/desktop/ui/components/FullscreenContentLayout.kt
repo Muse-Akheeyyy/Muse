@@ -279,11 +279,8 @@ private fun WidePlayerControls(
         PlayerTrackHeader(
             currentTrack = currentTrack,
             textColor = textColor,
-            playerMenu = playerMenu,
-            dialogs = dialogs,
             titleStyle = MaterialTheme.typography.headlineMedium,
             artistStyle = MaterialTheme.typography.titleMedium,
-            showActions = false,
         )
         Spacer(Modifier.height(16.dp))
         PlayerProgressSection()
@@ -307,7 +304,7 @@ private fun WidePlayerControls(
                 modifier = Modifier.weight(1f),
                 sectioned = false,
             )
-            PlayerLikeShareMenu(currentTrack, playerMenu, dialogs)
+            PlayerMoreMenu(playerMenu, dialogs)
         }
     }
 }

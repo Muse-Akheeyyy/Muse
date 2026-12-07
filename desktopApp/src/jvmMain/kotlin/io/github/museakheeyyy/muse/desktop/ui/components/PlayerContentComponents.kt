@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +65,7 @@ import io.github.museakheeyyy.muse.desktop.state.playback.LyricsState
 import io.github.museakheeyyy.muse.desktop.state.playback.PlayerState
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.cd_playback_position
+import io.github.museakheeyyy.muse.shared.generated.resources.more_options
 import io.github.museakheeyyy.muse.shared.generated.resources.next
 import io.github.museakheeyyy.muse.shared.generated.resources.not_playing
 import io.github.museakheeyyy.muse.shared.generated.resources.pause
@@ -79,6 +81,8 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import io.github.museakheeyyy.muse.shared.ui.components.LiveBadge
+import io.github.museakheeyyy.muse.shared.ui.components.PlayerControlColors
+import io.github.museakheeyyy.muse.shared.ui.components.PlayerGroupToggleButton
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerLikeShareButtons
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerPrimaryControls
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
@@ -86,11 +90,12 @@ import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControls
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControlsText
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
+import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.CursorContextMenuState
 import io.github.museakheeyyy.muse.shared.ui.menu.cursorContextMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
+import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.player.PlayerArtistLine
-import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import kotlinx.coroutines.delay
@@ -110,19 +115,22 @@ class PlayerDialogState {
 
 @Composable
 fun PlayerDialogs(state: PlayerDialogState) {
-    PopupVisibility(visible = state.showCast) {
-        DesktopCastDialog(onDismiss = { state.showCast = false })
-    }
+    // Dialogs draw app surfaces, so take the accent from the app theme even over a dark fullscreen backdrop.
+    PlayerControlColors {
+        PopupVisibility(visible = state.showCast) {
+            DesktopCastDialog(onDismiss = { state.showCast = false })
+        }
 
-    PopupVisibility(visible = state.showSleep) {
-        SleepTimerDialog(onDismiss = { state.showSleep = false })
-    }
+        PopupVisibility(visible = state.showSleep) {
+            SleepTimerDialog(onDismiss = { state.showSleep = false })
+        }
 
-    PopupVisibility(visible = state.showDetails) {
-        MediaDetailsDialog(
-            song = PlayerState.currentTrack,
-            onDismiss = { state.showDetails = false },
-        )
+        PopupVisibility(visible = state.showDetails) {
+            MediaDetailsDialog(
+                song = PlayerState.currentTrack,
+                onDismiss = { state.showDetails = false },
+            )
+        }
     }
 }
 
@@ -184,12 +192,9 @@ fun FullscreenArtwork(
 fun PlayerTrackHeader(
     currentTrack: SongItem?,
     textColor: Color,
-    playerMenu: CursorContextMenuState,
-    dialogs: PlayerDialogState,
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
     artistStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
-    showActions: Boolean = true,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -242,20 +247,7 @@ fun PlayerTrackHeader(
             )
         }
 
-        if (showActions) {
-            Spacer(Modifier.width(16.dp))
-            PlayerLikeShareMenu(currentTrack, playerMenu, dialogs)
-        }
-    }
-}
-
-@Composable
-fun PlayerLikeShareMenu(
-    currentTrack: SongItem?,
-    playerMenu: CursorContextMenuState,
-    dialogs: PlayerDialogState,
-) {
-    Box {
+        Spacer(Modifier.width(16.dp))
         PlayerLikeShareButtons(
             isLiked = currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true,
             onLikeClick = { currentTrack?.let { PlayerState.toggleLike(it) } },
@@ -267,9 +259,35 @@ fun PlayerLikeShareMenu(
             groupHeight = 40.dp,
             buttonWidth = 48.dp,
             iconSize = 20.dp,
-            onMoreClick = playerMenu::openAnchored,
-            isMoreActive = playerMenu.expanded,
         )
+    }
+}
+
+@Composable
+fun PlayerMoreMenu(
+    playerMenu: CursorContextMenuState,
+    dialogs: PlayerDialogState,
+) {
+    Box {
+        val moreDescription = stringResource(Res.string.more_options)
+        PlayerGroupToggleButton(
+            checked = playerMenu.expanded,
+            onCheckedChange = { playerMenu.openAnchored() },
+            leading = true,
+            trailing = true,
+            height = 40.dp,
+            modifier =
+                Modifier
+                    .width(48.dp)
+                    .semantics { contentDescription = moreDescription }
+                    .navigationPopupSource(),
+        ) {
+            Icon(
+                MetrolistIcons.Default.MoreVert,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        }
 
         PlayerMenuPanel(
             expanded = playerMenu.expanded,
@@ -445,7 +463,7 @@ fun PlayerCoreContent(
             Spacer(Modifier.height(54.dp * scale))
 
             val textColor = playerContentColor()
-            PlayerTrackHeader(currentTrack, textColor, playerMenu, dialogs)
+            PlayerTrackHeader(currentTrack, textColor)
 
             Spacer(Modifier.height(8.dp * scale))
 
@@ -470,10 +488,11 @@ fun PlayerCoreContent(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, Modifier.weight(1f))
+                PlayerMoreMenu(playerMenu, dialogs)
             }
         }
     }
