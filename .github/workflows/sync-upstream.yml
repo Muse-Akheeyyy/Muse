@@ -25,6 +25,11 @@ jobs:
     name: Merge Metrolist
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # A push made with GITHUB_TOKEN starts no workflows; a push made with the
+      # SYNC_TOKEN personal access token does, so CI only needs dispatching below
+      # when that token is absent or the pull request could not be opened.
+      has_sync_token: ${{ secrets.SYNC_TOKEN != '' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -88,27 +93,38 @@ jobs:
       - name: Push the merged branch
         if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && (github.event_name == 'schedule' || inputs.push)
         shell: bash
+        run: git push --force-with-lease origin sync/upstream
+
+      # The organisation blocks GITHUB_TOKEN from opening pull requests, so this
+      # step prefers the SYNC_TOKEN secret, a fine-grained token with contents and
+      # pull requests write. Without it the step reports the refusal and the run
+      # continues, because the branch is already pushed and CI still has to start.
+      - name: Open or update the pull request
+        id: pr
+        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && (github.event_name == 'schedule' || inputs.push)
+        continue-on-error: true
+        shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
         run: |
           set -euo pipefail
-          git push --force-with-lease origin sync/upstream
           body="Merge the latest Metrolist changes into Muse. Review the diff and merge once CI is green.
 
           AI usage: DeepSeek V4.1 Flash Free authored scripts/sync-upstream.sh and scripts/rebrand.sh, which produced this merge."
-          if gh pr list --head sync/upstream --json number --jq '.[0].number' | grep -q .; then
-            gh pr comment sync/upstream --body "Updated with the latest upstream commits."
+          if gh pr list --repo "$GITHUB_REPOSITORY" --head sync/upstream --json number --jq '.[0].number' | grep -q .; then
+            gh pr comment --repo "$GITHUB_REPOSITORY" sync/upstream --body "Updated with the latest upstream commits."
           else
-            gh pr create --head sync/upstream --base main \
+            gh pr create --repo "$GITHUB_REPOSITORY" --head sync/upstream --base main \
               --title "chore(sync): merge upstream Metrolist" \
               --body "$body"
           fi
 
       # A push made with GITHUB_TOKEN does not start other workflows, so the sync
       # branch would reach its pull request without checks. Run CI on the branch
-      # explicitly; the skip-input keeps the macOS job out of a routine sync.
+      # explicitly when the push cannot trigger it; the skip-input keeps the macOS
+      # job out of a routine sync.
       - name: Start CI on the sync branch
-        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && (github.event_name == 'schedule' || inputs.push)
+        if: steps.merge.outputs.status == '0' && steps.merge.outputs.ready == '1' && (github.event_name == 'schedule' || inputs.push) && (steps.pr.outcome == 'failure' || env.has_sync_token != 'true')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
