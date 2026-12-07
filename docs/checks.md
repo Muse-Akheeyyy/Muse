@@ -1,6 +1,6 @@
 # Checks and CI
 
-CI runs the commands below for each platform your change affects; do not run them on the local machine. On pull requests, Android runs by default and desktop and iOS verification is opt-in through the `desktop` and `ios` labels. Pushes to `main` run every platform the diff affects. iOS compilation and rendering need macOS runners.
+CI runs the commands below for the parts of the project your change affects; do not run them on the local machine. Muse ships Android only, so CI verifies Android and the repository checks on every push and pull request and never builds desktop or iOS.
 
 ## Platform checks
 
@@ -25,9 +25,7 @@ Android unit tests include the generated shared Compose catalog on their runtime
 
 Android lint uses `androidApp/lint-baseline.xml`. Translation and resource checks cannot see all shared Compose accessors, so lint disables `MissingTranslation`, `MissingQuantity`, `PluralsCandidate` and `UnusedResources`.
 
-`.editorconfig` changes select Android and desktop ktlint checks. Dispatch `verify-repository-checks.yml` to parse the Flatpak manifest and dry-run its Makefile targets.
-
-`make ios-test` parses all Swift host sources with the iOS Simulator SDK on macOS; it requires Xcode command-line tools.
+`.editorconfig` changes select the Android checks and the repository checks.
 
 Live YouTube tests are opt-in and never run in CI. See [InnerTube live tests](innertube.md#live-tests).
 
@@ -269,17 +267,8 @@ python3 scripts/test_compose_resource_escapes.py
 python3 scripts/check_translation_mechanics.py
 python3 scripts/test_translation_mechanics.py
 python3 scripts/test_hooks.py
-python3 scripts/test_build_ios.py
-python3 scripts/test_build_appimage.py
-python3 scripts/test_linux_appimage_apprun.py
-python3 scripts/test_desktop_smoke.py
-python3 scripts/test_dmg_packaging.py
-python3 scripts/test_distribution.py
-python3 scripts/test_generate_altstore_source.py
-python3 scripts/test_tester_release_version.py
-python3 .github/actions/upload-desktop-sentry/test_verify_metadata.py
-python3 -m unittest discover -s .github/tests
 python3 scripts/test_metromem.py
+python3 -m unittest discover -s .github/tests
 python3 -m unittest discover -s scripts -p 'test_collect_android_apks.py'
 python3 scripts/test_generate_android_strings.py
 
@@ -288,11 +277,9 @@ python3 scripts/test_deps.py
 python3 scripts/test_find_unused_strings.py
 ```
 
-CI runs the cheap repository checks in its selection job on every push and PR, including docs-only changes. The workflow tests cover path selection, manual packaging, task arguments and release verification without starting builds.
+CI runs the cheap repository checks in its selection job on every push and PR, including docs-only changes. The workflow tests cover path selection, manual APK builds, task arguments and release verification without starting builds.
 
 `test_generate_android_strings.py` compiles the production task and source filters in an isolated Gradle build, then checks scanning, missing keys, XML escaping and stale output removal. It runs in Android debug CI. Set `GRADLE` to use a different Gradle executable.
-
-`test_dmg_packaging.py` runs the production DMG task in an isolated Gradle build with mocked macOS tools. It checks both artwork updates, a single conversion cycle, and cleanup after tool and detach failures. It also checks target selection, release JAR trimming and loose Skiko natives for native and cross-architecture builds on simulated Apple Silicon and Intel hosts. `test_macos_packaging.py` rejects bundles whose configured Skiko library path has no matching loose dylib. Set `GRADLE` to use a different Gradle executable. Verify the real Finder layout and volume icon on macOS before release.
 
 The escape check rejects Android-only `\'` and `%%`, which Compose renders literally. The translation check ignores locale keys the base catalog no longer has, because Weblate's cleanup add-on removes them. The Weblate workflow and pruning are described in [strings.md](strings.md). Dictionary verification commands are in [romanization.md](romanization.md#verification).
 
@@ -318,49 +305,28 @@ Normal build tasks run their integrity checks automatically. If one fails, inspe
 - Desktop checks require compiled application classes, readable JARs, the correct platform's natives and the Java 25 runtime with its CDS archive and launcher options. They reject QuickJS, reflection and pinyin dependencies. See [desktop.md](desktop.md) and [kotlin-reflect.md](kotlin-reflect.md).
 - `:shared:verifyDesktopJarIntegrity` checks the shared desktop JAR for retired romanization assets and retained glyphmind licenses. `:desktopApp:verifyReleaseDistributableJars` checks all final packaged JARs. See [romanization.md](romanization.md).
 
-## Desktop smoke test
-
-Desktop packaging jobs run `scripts/desktop_smoke.py` against the final AppImage, extracted Windows portable ZIP, or mounted macOS DMG. Both macOS architectures run, including x64 through Rosetta on Apple Silicon. These jobs run on manual packaging and releases; push and PR verification does not run them.
-
-The smoke test uses temporary XDG directories on every platform and a temporary JVM home for legacy preferences. It pre-seeds completed onboarding, disables Sentry and enables detailed logging. Linux runs under Xvfb with Mesa and Skiko software rendering because the virtual display has no GPU. After 45 seconds it captures the desktop, requests shutdown and allows ten seconds for the app's two-second watchdog and JVM exit. Early exit, HotSpot reports, fatal or uncaught exception log records, native linkage errors, missing logs, screenshot failures and shutdown failures fail the step. Ordinary network errors do not. The Windows packaging runner has no interactive desktop session, so on Windows the script probes a screen capture first and reports the launch as skipped with a warning when it fails; check Windows launches manually.
-
-Each attempted launch uploads a `desktop-smoke-<platform>-<arch>` artifact, with the caller's optional prefix, even after failure. It contains `desktop.png`, `app.log` and any rotated logs or HotSpot reports, `stdout.log` with both output streams, and `result.txt`. The step also prints the result, failing log tails and a 960 px JPEG of the screenshot to the job log, since uploads fail while the artifact quota is full. Decode it with `sed -n '/BEGIN SCREENSHOT/,/END SCREENSHOT/p' job.log | sed '1d;$d' | base64 -d > shot.jpg`. Review screenshots for blank or broken windows before release. The smoke test does not exercise playback or prove that every lazily loaded native library works. Run `python3 scripts/test_desktop_smoke.py` only to debug that script locally; CI runs it otherwise. Dispatch `build-desktop.yml` to verify the real packages on their runners.
-
 ## CI path selection
 
 [CI](../.github/workflows/ci.yml) handles PRs and pushes to main with one selection job. That job also runs the cheap repository checks, including translation validation. Docs-only changes stop there. New runs cancel unfinished checks for the same PR or branch.
 
-`.github/scripts/ci_paths.py` owns the path rules. Common production code and Compose resources select Android, desktop and iOS. Common tests and JVM shared sources select Android and desktop. Platform source sets select their platform. Gradle scripts, catalogs, wrapper files, shared actions, release workflows and unknown paths select every platform. Deleted paths and both sides of renames count. An unreadable diff selects every platform. Version-only release bumps reuse the source revision's checks through the [release gate](releasing.md#reuse-verification).
+`.github/scripts/ci_paths.py` owns the path rules. Android sources, shared production code, Compose resources, common tests, JVM shared sources and Android workflows select Android. Gradle scripts, catalogs, wrapper files, shared actions, release workflows and unknown paths select Android and the repository checks. Docs and scripts select the repository checks alone. Deleted paths and both sides of renames count. An unreadable diff selects every check. Version-only release bumps reuse the source revision's checks through the [release gate](releasing.md#reuse-verification).
 
-Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. Desktop verifies Linux x64 with ktlint, shared and desktop tests, and integrity checks. PRs also request desktop compilation. On main, Nightly supplies Android APK and Linux/Windows native builds, so CI omits debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. iOS runs Swift validation and simulator backend tests on macOS for common production, iOS or build-input changes. Linux cannot compile Apple SDK targets.
+Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. On main, CI omits debug APK assembly because the release workflow builds the published APK from the tag. Tests still compile their dependencies. Desktop and iOS are not built.
 
-ARM64 desktop verification, macOS and Windows packaging, Arch builds, Flatpak validation and packaged launch checks run only through manual workflows or the existing release paths. Native Nightly builds skip launch probes; native stable release jobs run them. Arch compilation can take an hour and Flatpak validation installs extra tools, so neither runs automatically for packaging edits. Dispatch `build-desktop.yml`, `verify-aur-package.yml` or `verify-repository-checks.yml` when changing their inputs. `release.yml` keeps its verification gate, signing, Sentry finalization and publication steps.
+`release.yml` keeps its verification gate, signing, Sentry finalization and publication steps, and `build-android.yml` builds an APK on demand for device testing. Dispatch it with variant `debug` and install the uploaded artifact.
 
-The table counts jobs that acquire a runner, including selection jobs and Nightly's five jobs on eligible main pushes. It excludes skipped jobs, tags and manual runs. The before counts use the former path rules. The [main desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43665327533) had both Linux architectures. The [sample PR desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43663069470) had Linux x64 only; its four sibling Verify workflows added five runner jobs.
-
-| Change | Before | After |
-| --- | ---: | ---: |
-| Docs-only main push | 7 | 1 |
-| Common production main push | 12 | 9 |
-| Android source-only main push | 11 | 7 |
-| Desktop source-only main push | 13 | 7 |
-| Sample desktop PR, `8964d2a` | 7 | 2 |
-
-A PR touching global build inputs now runs four jobs. CI runs `python3 -m unittest discover -s .github/tests` and `actionlint` after workflow edits. Verification uses Ubuntu 26.04; AppImage packaging keeps Ubuntu 24.04 for its older glibc baseline.
+A PR touching global build inputs runs two jobs: the selection job and the Android job.
 
 ## CI cache rules
 
 Preserve these rules when changing workflows:
 
-- Verification builds use `-Pmetrolist.sourceRevision=` to avoid invalidating Kotlin compilation on every commit. Published packages keep the real revision. On iOS, clear it only for backend tests, not the Xcode archive.
-- Give each distinct task graph its own `prepare-ci-gradle` cache scope. Android debug and release, and iOS tests and packaging, must not overwrite each other's caches.
-- Do not persist the configuration cache for builds that read credentials during configuration, including Android debug and iOS jobs. Release Android and desktop packaging use `--no-configuration-cache` to avoid serializing secrets into a cache entry.
-- Pull requests may restore caches but must not save them. Keep native cache keys specific to runner architecture, OS and toolchain. iOS caches `~/.konan` separately for tests and packaging, with a dependency fingerprint so changed dependencies can save an updated cache. Fallback restores must keep the full OS, architecture, Kotlin, Xcode and task-graph prefix. Releases reuse verified tests through the gate; manual IPA builds run tests and packaging. Windows caches NuGet packages by SDK and project dependencies. Rust toolchain caches include the pinned version, OS and architecture. Linux WebView compilation keys include the actual distribution and native library versions.
-- Runtime task caching fingerprints the full packaging JDK, OS, host architecture, module options and CDS JVM flags. Do not cache a jlink output using only a Java major version. Manual packaging runs the integrity checks after restoration. Gated releases set `metrolist.verifyPackaging=false`; Linux x64 verification runs `:shared:verifyDesktopJarIntegrity`, which checks compiled classes, retained glyphmind licenses and retired romanization assets in the shared JAR. It does not run `:desktopApp:verifyReleaseDistributableJars` against a release package.
+- Verification builds use `-Pmetrolist.sourceRevision=` to avoid invalidating Kotlin compilation on every commit. Published packages keep the real revision.
+- Give each distinct task graph its own `prepare-ci-gradle` cache scope. Android debug and release must not overwrite each other's caches.
+- Do not persist the configuration cache for builds that read credentials during configuration, including Android debug jobs. Release Android uses `--no-configuration-cache` to avoid serializing secrets into a cache entry.
+- Pull requests may restore caches but must not save them. Fallback restores must keep the full OS, architecture, Kotlin and task-graph prefix. Releases reuse verified tests through the gate.
 - Release Android skips `lintVitalRelease` with `-x` because debug verification already runs lint. Do not replace this with `checkReleaseBuilds = false`, which unregisters the task.
 - Measure cache changes on hosted runners with cold and repeated warm runs. Local timings do not establish CI speedups.
-
-Arch verification restores the unprivileged builder's Gradle caches and wrapper from a separate OS, architecture and dependency-scoped cache. Only successful pushes to main save it. It does not persist the project configuration cache.
 
 When importing a custom playlist cover on Android 7/8 and Android 9+, select camera JPEGs with rotated and mirrored EXIF orientations. The saved cover should match the photo viewer orientation, remain at most 1024 pixels on either side, and keep its orientation after restarting. Also check an ordinary PNG.
 

@@ -1,4 +1,4 @@
-"""Select CI platforms from a Git diff. Unknown paths run every check."""
+"""Select CI checks from a Git diff. Unknown paths run every check."""
 
 import argparse
 import os
@@ -7,64 +7,43 @@ import re
 import subprocess
 
 
-PLATFORMS = ("android", "desktop", "ios", "repository")
+PLATFORMS = ("android", "repository")
 ALL_CHECKS = PLATFORMS
-WORKFLOWS = {
-    "android": ("build-android.yml", "reusable-android-build.yml"),
-    "desktop": ("build-desktop-native.yml", "build-desktop.yml", "reusable-desktop-", "reusable-windows-manager.yml"),
-    "ios": ("build-ios.yml", "reusable-ios-build.yml"),
-    "repository": ("verify-repository-checks.yml", "verify-aur-package.yml"),
-}
 
 
 def classify(paths):
     selected = set()
-    shared_only = True
     for path in paths:
         if path.startswith("docs/") or path.endswith(".md"):
             selected.add("repository")
-            continue
-        if path.startswith("shared/src/commonMain/"):
-            selected.update(PLATFORMS)
-            continue
-        if path.startswith("shared/src/commonTest/"):
-            selected.update(("android", "desktop", "repository"))
-            continue
-        shared_only = False
-        if path.startswith(".github/workflows/"):
-            name = path.removeprefix(".github/workflows/")
-            platform = next((key for key, names in WORKFLOWS.items() if name.startswith(names)), None)
-            selected.update((platform,) if platform else ALL_CHECKS)
-            selected.add("repository")
+        elif path.startswith(".github/workflows/"):
+            # Workflow edits can change how the app is built, and they are catalogued by the checks.
+            selected.update(ALL_CHECKS)
         elif path.endswith((".gradle", ".gradle.kts")) or path.startswith(("gradle/", "buildSrc/", "build-logic/")) or path in (
             "gradle.properties", "gradlew", "gradlew.bat", ".editorconfig", ".gitmodules",
             ".github/scripts/ci_paths.py", ".github/scripts/release_verification.py",
         ):
             selected.update(ALL_CHECKS)
-        elif path.startswith(("androidApp/", "opusDecoder/", "shared/src/android")) or path in (
+        elif path.startswith((
+            "androidApp/", "opusDecoder/", "shared/src/android", "shared/src/commonMain/",
+            "shared/src/commonTest/", "shared/src/jvmShared", "shared/src/jvmTest",
+            "listenTogetherProto/", "metroproto",
+        )):
+            selected.add("android")
+            if path.startswith(("shared/src/commonMain/", "shared/src/commonTest/")):
+                # Shared catalogs and fixtures are also checked by the repository checks.
+                selected.add("repository")
+        elif path in (
             "scripts/collect_android_apks.py", "scripts/test_collect_android_apks.py", "scripts/test_generate_android_strings.py",
         ):
-            selected.add("android")
-        elif path.startswith(("iosApp/", "shared/src/ios", "shared/src/apple")) or path in (
-            "scripts/build_ios.sh", "scripts/test_build_ios.py", "scripts/ios_version.sh",
-        ):
-            selected.update(("ios", "repository"))
-        elif path.startswith(("desktopApp/", "metro-wv2-helper/", "shared/src/desktop")) or path.startswith((
-            "scripts/desktop-native-image/", "scripts/graalvm-pins.json", "scripts/build_appimage", "scripts/test_build_appimage", "scripts/build_linux_webview",
-            "scripts/build_windows_", "scripts/desktop_smoke", "scripts/test_desktop_smoke", "scripts/test_dmg_packaging",
-        )) or path == "scripts/gen_icons.py":
-            selected.update(("desktop", "repository"))
-        elif path.startswith(("shared/src/jvmShared", "shared/src/jvmTest", "listenTogetherProto/", "metroproto")):
-            selected.update(("android", "desktop"))
-        elif path.startswith("aur/"):
-            selected.add("repository")
-        elif path.startswith(("scripts/", ".github/tests/", ".github/scripts/", ".githooks/", "packaging/", "flatpak/", "fastlane/")) or path in (
-            "Makefile", "flake.nix", "flake.lock", "README.md", "AGENTS.md", "CLAUDE.md", ".gitignore",
+            selected.update(("android", "repository"))
+        elif path.startswith(("scripts/", ".github/tests/", ".github/scripts/", ".githooks/", "fastlane/")) or path in (
+            "README.md", "AGENTS.md", "CLAUDE.md", ".gitignore",
         ):
             selected.add("repository")
         else:
             selected.update(ALL_CHECKS)
-    return {**{name: name in selected for name in ALL_CHECKS}, "shared-only": shared_only and bool(selected)}
+    return {name: name in selected for name in ALL_CHECKS}
 
 
 def changed_paths(base, head):
@@ -105,12 +84,12 @@ def main():
         paths = changed_paths(args.base, args.head)
         if "gradle.properties" in paths and metadata_only(args.base, args.head):
             print("Version and release metadata only; the release gate checks the source revision.")
-            result = {**dict.fromkeys(ALL_CHECKS, False), "shared-only": False}
+            result = dict.fromkeys(ALL_CHECKS, False)
         else:
             result = classify(paths)
     except (ValueError, subprocess.CalledProcessError):
         print("Cannot read the diff; running every check.")
-        result = {**dict.fromkeys(ALL_CHECKS, True), "shared-only": False}
+        result = dict.fromkeys(ALL_CHECKS, True)
     output = "".join(f"{key}={str(value).lower()}\n" for key, value in result.items())
     print(output, end="")
     if os.environ.get("GITHUB_OUTPUT"):
