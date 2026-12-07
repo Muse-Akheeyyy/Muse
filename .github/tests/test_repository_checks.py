@@ -48,6 +48,15 @@ class RepositoryChecksTest(unittest.TestCase):
                 with self.subTest(event=event, path=path):
                     self.assertTrue(classify([path])["repository"], path)
 
+    def test_pruned_platform_paths_stay_deleted(self):
+        root = WORKFLOW.parents[1]
+        for line in (root / 'branding/prune.txt').read_text().splitlines():
+            path = line.strip()
+            if not path or path.startswith('#'):
+                continue
+            with self.subTest(path=path):
+                self.assertFalse((root / path.rstrip('/')).exists(), path)
+
 
 if __name__ == '__main__':
     unittest.main()
