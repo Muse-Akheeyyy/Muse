@@ -9,7 +9,7 @@ on:
         default: true
         type: boolean
       assemble:
-        description: Assemble the APK, disabled for push checks covered by Nightly
+        description: Assemble the APK; push checks skip assembly because the release build covers it
         required: false
         default: true
         type: boolean
@@ -49,7 +49,7 @@ on:
         default: false
         type: boolean
       app-version:
-        description: Override gradle.properties appVersion, such as a nightly build with commit metadata
+        description: Override gradle.properties appVersion for a dispatched build
         required: false
         default: ''
         type: string

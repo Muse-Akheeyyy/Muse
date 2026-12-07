@@ -17,6 +17,25 @@ import ci_paths
 import release_verification as release
 
 
+def workflow_text(workflow):
+    path = ROOT / ".github/workflows" / workflow
+    # A renamed-inactive workflow keeps its tests runnable while it is disabled.
+    if not path.exists():
+        path = path.with_name(path.name + ".disabled")
+    return path.read_text()
+
+
+def step_script(workflow, step):
+    body = workflow_text(workflow).split(f"- name: {step}\n", 1)[1].split("        run: |\n", 1)[1]
+    lines = []
+    for line in body.splitlines():
+        if line and not line.startswith("          "):
+            break
+        lines.append(line[10:])
+    return "\n".join(lines)
+
+
+
 class PathSelectionTest(unittest.TestCase):
     def test_shared_sources_and_resources_select_android(self):
         result = ci_paths.classify([
@@ -76,7 +95,6 @@ class CIWorkflowTest(unittest.TestCase):
         self.assertIn("assemble: ${{ github.event_name != 'push' }}", jobs["android"])
 
     def task_arguments(self, workflow, step, replacements=None, **environment):
-        from test_release_workflows import step_script
         script = step_script(workflow, step)
         for key, value in (replacements or {}).items():
             script = script.replace(key, value)
@@ -223,7 +241,7 @@ class ReleaseGateTest(unittest.TestCase):
                 selector = subprocess.run([sys.executable, str(ROOT / ".github/scripts/ci_paths.py"), "--base", source, "--head", head], capture_output=True, text=True)
                 self.assertEqual(selector.returncode, 0)
                 self.assertIn("android=false", selector.stdout)
-                self.assertIn("ios=false", selector.stdout)
+                self.assertIn("repository=false", selector.stdout)
                 (root / "gradle.properties").write_text("appVersion=1.0.1\norg.gradle.caching=false\n")
                 config = commit("build configuration")
                 self.assertFalse(release.metadata_only(head, config))
