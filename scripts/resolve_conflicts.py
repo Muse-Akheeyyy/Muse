@@ -10,7 +10,7 @@ list the way ktlint expects.
 An import that only Muse's side carries is dropped when the merged code no longer
 uses it, which happens when upstream deletes a symbol along with its uses. Kotlin
 accessors used through delegates or operators never spell their name, so those
-stay.
+stay, and a wildcard import is always kept.
 
 Files with any other kind of conflict are left untouched for the caller.
 Prints the resolved paths, one per line; anything dropped goes to stderr.
@@ -56,8 +56,10 @@ def split_conflicts(lines):
 IMPORT_GROUPS = {"java": 1, "javax": 2, "kotlin": 3}
 
 # Kotlin calls these through a delegate or an operator, so the name never appears
-# in the body even though the import is required.
+# in the body even though the import is required. A wildcard import carries no
+# name to look for, so it is always kept.
 IMPLICIT_NAMES = {
+    "*",
     "getValue",
     "setValue",
     "provideDelegate",
