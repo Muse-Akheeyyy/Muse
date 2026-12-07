@@ -1,6 +1,6 @@
 # Checks and CI
 
-CI runs the commands below for each platform your change affects; do not run them on the local machine. On pull requests, Android runs by default and desktop and iOS verification is opt-in through the `desktop` and `ios` labels. Pushes to `main` run every platform the diff affects. iOS compilation and rendering need macOS runners.
+CI runs the commands below for the parts of the project your change affects; do not run them on the local machine. Muse ships Android only, so CI verifies Android and the repository checks on every push and pull request and never builds desktop or iOS.
 
 ## Platform checks
 
@@ -330,9 +330,9 @@ Each attempted launch uploads a `desktop-smoke-<platform>-<arch>` artifact, with
 
 [CI](../.github/workflows/ci.yml) handles PRs and pushes to main with one selection job. That job also runs the cheap repository checks, including translation validation. Docs-only changes stop there. New runs cancel unfinished checks for the same PR or branch.
 
-`.github/scripts/ci_paths.py` owns the path rules. Common production code and Compose resources select Android, desktop and iOS. Common tests and JVM shared sources select Android and desktop. Platform source sets select their platform. Gradle scripts, catalogs, wrapper files, shared actions, release workflows and unknown paths select every platform. Deleted paths and both sides of renames count. An unreadable diff selects every platform. Version-only release bumps reuse the source revision's checks through the [release gate](releasing.md#reuse-verification).
+`.github/scripts/ci_paths.py` owns the path rules. Android sources, shared production code, Compose resources, common tests, JVM shared sources and Android workflows select Android. Gradle scripts, catalogs, wrapper files, shared actions, release workflows and unknown paths select Android and the repository checks. Docs and scripts select the repository checks alone. Deleted paths and both sides of renames count. An unreadable diff selects every check. Version-only release bumps reuse the source revision's checks through the [release gate](releasing.md#reuse-verification).
 
-Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. Desktop verifies Linux x64 with ktlint, shared and desktop tests, and integrity checks. PRs also request desktop compilation. On main, Nightly supplies Android APK and Linux/Windows native builds, so CI omits debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. iOS runs Swift validation and simulator backend tests on macOS for common production, iOS or build-input changes. Linux cannot compile Apple SDK targets.
+Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. On main, CI omits debug APK assembly because the release workflow builds the published APK from the tag. Tests still compile their dependencies. Desktop and iOS are not built.
 
 ARM64 desktop verification, macOS and Windows packaging, Arch builds, Flatpak validation and packaged launch checks run only through manual workflows or the existing release paths. Native Nightly builds skip launch probes; native stable release jobs run them. Arch compilation can take an hour and Flatpak validation installs extra tools, so neither runs automatically for packaging edits. Dispatch `build-desktop.yml`, `verify-aur-package.yml` or `verify-repository-checks.yml` when changing their inputs. `release.yml` keeps its verification gate, signing, Sentry finalization and publication steps.
 
