@@ -18,7 +18,7 @@ check=0
 
 # 1. Package rename in code and build files.
 mapfile -t files < <(git grep -lI -E 'com[./]metrolist' -- \
-    androidApp shared desktopApp listenTogetherProto fastlane || true)
+    androidApp shared listenTogetherProto fastlane || true)
 if [ ${#files[@]} -gt 0 ]; then
     for file in "${files[@]}"; do
         sed -i -E \
@@ -67,7 +67,7 @@ while IFS= read -r dir; do
         desktop|desktop/*) relocate "$dir" "$prefix/io/github/museakheeyyy/muse/$rel" ;;
         listentogether|listentogether/*) relocate "$dir" "$prefix/io/github/museakheeyyy/muse/$rel" ;;
     esac
-done < <(find androidApp shared desktopApp listenTogetherProto -type d \
+done < <(find androidApp shared listenTogetherProto -type d \
     -path '*/com/metrolist/*' -prune 2>/dev/null | sort)
 
 while IFS= read -r dir; do

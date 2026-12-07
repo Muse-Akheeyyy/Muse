@@ -25,7 +25,7 @@ local.properties
 *.keystore
 !debug.keystore
 
-# Desktop
+# Native libraries
 *.dll
 *.so
 *.so.*
@@ -36,14 +36,6 @@ bin/
 !external/*.so
 !external/*.dylib
 external/
-desktopApp/src/desktopMain/resources/windows/*.exe
-desktopApp/src/desktopMain/resources/windows/*.dll
-desktopApp/src/desktopMain/resources/linux/bgutil-ytdlp-pot-provider-rs
-desktopApp/src/desktopMain/resources/macos/bgutil-ytdlp-pot-provider-rs
-/desktopApp/src/jvmMain/proto/listentogether.proto
-metro-wv2-helper/bin/
-metro-wv2-helper/obj/
-metro-wv2-helper/tests/obj/
 
 # Secrets
 secrets.properties
@@ -82,4 +74,3 @@ HANDOFF.md
 .codeium
 .opencode
 .mcp.json
-/*.flatpak

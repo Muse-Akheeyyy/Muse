@@ -34,12 +34,10 @@ class RepositoryChecksTest(unittest.TestCase):
         commands = set(re.findall(r'^          python3 (\S+)\s*$', workflow, re.MULTILINE))
         self.assertIn('scripts/check_translation_mechanics.py', commands)
         self.assertIn('scripts/test_translation_mechanics.py', commands)
-        self.assertIn('scripts/test_metromem.py', commands)
         self.assertIn('python3 -m unittest discover -s .github/tests', workflow)
         inputs = commands | {
             'shared/src/commonMain/composeResources/values/strings.xml',
             'shared/src/commonMain/composeResources/values-b+hi+Latn/strings.xml',
-            'scripts/metromem',
             '.githooks/pre-commit',
             '.githooks/commit-msg',
         }

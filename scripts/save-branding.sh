@@ -22,7 +22,6 @@ paths=(
     androidApp/src/main/res/drawable-nodpi
     shared/src/commonMain/composeResources/drawable/logo.png
     shared/src/commonMain/composeResources/drawable/creator_avatar.webp
-    desktopApp/src/desktopMain/resources
     README.md
 )
 for dir in androidApp/src/main/res/mipmap*; do

@@ -43,11 +43,6 @@ dependencyResolutionManagement {
             }
         }
         maven { setUrl("https://maven.aliyun.com/repository/public") }
-        maven("https://jogamp.org/deployment/maven")
-        maven {
-            name = "FDD Maven"
-            url = uri("https://maven.firstdark.dev/releases")
-        }
     }
 }
 
@@ -63,4 +58,3 @@ include(":shared")
 include(":listenTogetherProto")
 include(":opusDecoder")
 include(":androidApp")
-include(":desktopApp")

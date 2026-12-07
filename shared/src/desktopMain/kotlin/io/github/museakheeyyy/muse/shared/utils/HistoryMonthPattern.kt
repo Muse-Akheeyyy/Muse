@@ -1,6 +1,0 @@
-package io.github.museakheeyyy.muse.shared.utils
-
-import com.ibm.icu.text.DateTimePatternGenerator
-import java.util.Locale
-
-internal actual fun historyMonthPattern(locale: Locale): String = DateTimePatternGenerator.getInstance(locale).getBestPattern("yMMMM")
