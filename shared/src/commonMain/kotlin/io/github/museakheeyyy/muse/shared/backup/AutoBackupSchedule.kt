@@ -14,11 +14,3 @@ enum class AutoBackupFrequency(
                 ?: error("Unsupported automatic backup frequency")
     }
 }
-
-fun isAutoBackupDue(
-    lastSuccessEpochMillis: Long,
-    nowEpochMillis: Long,
-    frequency: AutoBackupFrequency,
-): Boolean =
-    lastSuccessEpochMillis <= 0 ||
-        (nowEpochMillis >= lastSuccessEpochMillis && nowEpochMillis - lastSuccessEpochMillis >= frequency.intervalMillis)

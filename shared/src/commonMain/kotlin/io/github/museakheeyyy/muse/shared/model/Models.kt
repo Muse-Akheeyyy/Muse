@@ -621,5 +621,3 @@ enum class LyricsProvider {
         }
     }
 }
-
-enum class ArtistSource { YOUTUBE, ITUNES, LASTFM, CUSTOM }

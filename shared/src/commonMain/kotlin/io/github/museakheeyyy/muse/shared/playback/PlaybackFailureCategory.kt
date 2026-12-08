@@ -21,8 +21,6 @@ enum class PlaybackFailureCategory {
     UNKNOWN,
 }
 
-class PlaybackNetworkChangedException : Exception()
-
 class PlaybackProgressTimeoutException : Exception()
 
 interface PlaybackHttpStatusCarrier {
