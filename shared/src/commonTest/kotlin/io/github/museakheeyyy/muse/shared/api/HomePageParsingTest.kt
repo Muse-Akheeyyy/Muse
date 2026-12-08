@@ -11,7 +11,6 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.heardInShortsItemIds
-import io.github.museakheeyyy.muse.shared.model.isDesktopHomeDiscoverySection
 import io.github.museakheeyyy.muse.shared.model.isHeardInShortsSection
 import io.github.museakheeyyy.muse.shared.model.isQuickPicksSection
 import io.github.museakheeyyy.muse.shared.model.mergeAndDeduplicateHomeSections
@@ -637,7 +636,6 @@ class HomePageParsingTest {
                     val sections = visible(page.sections)
                     assertEquals(source, sections.single { it.title == "Your shows" })
                     assertTrue(sections.single { it.title == "De tu biblioteca" }.items.all { it is AlbumItem })
-                    assertFalse(source.isDesktopHomeDiscoverySection())
 
                     val (continued, _) =
                         repository("""{"continuationContents":{"sectionListContinuation":{"contents":[$shelves]}}}""")
