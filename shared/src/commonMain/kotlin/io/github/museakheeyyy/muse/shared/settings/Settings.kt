@@ -79,10 +79,6 @@ import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionDataSyncIdKe
 import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionIdKey
 import io.github.museakheeyyy.muse.shared.constants.DeletedPlaylistIdsJsonKey
 import io.github.museakheeyyy.muse.shared.constants.DensityScaleKey
-import io.github.museakheeyyy.muse.shared.constants.DesktopRenderBackendKey
-import io.github.museakheeyyy.muse.shared.constants.DesktopStoppedDownloadIdsJsonKey
-import io.github.museakheeyyy.muse.shared.constants.DesktopWindowPlacementKey
-import io.github.museakheeyyy.muse.shared.constants.DesktopWindowPositionKey
 import io.github.museakheeyyy.muse.shared.constants.DeviceConnectDefaultDeviceIdKey
 import io.github.museakheeyyy.muse.shared.constants.DeviceConnectExperimentalEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.DevtoolsBenchmarkClientsKey
@@ -120,10 +116,6 @@ import io.github.museakheeyyy.muse.shared.constants.HidePlaylistRecommendationsK
 import io.github.museakheeyyy.muse.shared.constants.HideRecentSearchesKey
 import io.github.museakheeyyy.muse.shared.constants.HideShortSongsKey
 import io.github.museakheeyyy.muse.shared.constants.HistoryPlaylistsEnabledKey
-import io.github.museakheeyyy.muse.shared.constants.IosCustomFontFileKey
-import io.github.museakheeyyy.muse.shared.constants.IosCustomFontNameKey
-import io.github.museakheeyyy.muse.shared.constants.IosCustomFontRevisionKey
-import io.github.museakheeyyy.muse.shared.constants.IosOnboardingCompleteKey
 import io.github.museakheeyyy.muse.shared.constants.KeepDownloadedPlaylistsJsonKey
 import io.github.museakheeyyy.muse.shared.constants.KeepPausedOnSongChangeKey
 import io.github.museakheeyyy.muse.shared.constants.KnownUploadIdsJsonKey
@@ -158,7 +150,6 @@ import io.github.museakheeyyy.muse.shared.constants.LyricsProgressiveBlurKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsShareImageStyleKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsShowOriginalLyricsKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsYoutubeCaptionsEnabledKey
-import io.github.museakheeyyy.muse.shared.constants.MatugenThemeKey
 import io.github.museakheeyyy.muse.shared.constants.MinimumSongDurationSecondsKey
 import io.github.museakheeyyy.muse.shared.constants.MonochromePlayerControlsKey
 import io.github.museakheeyyy.muse.shared.constants.MultilineSongTitlesKey
@@ -208,7 +199,6 @@ import io.github.museakheeyyy.muse.shared.constants.ShowMiniPlayerPlaylistButton
 import io.github.museakheeyyy.muse.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import io.github.museakheeyyy.muse.shared.constants.ShowPlayerCastButtonKey
 import io.github.museakheeyyy.muse.shared.constants.ShowPlayerVideoButtonKey
-import io.github.museakheeyyy.muse.shared.constants.ShowTaskbarProgressKey
 import io.github.museakheeyyy.muse.shared.constants.SleepTimerDefaultFadeOutKey
 import io.github.museakheeyyy.muse.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import io.github.museakheeyyy.muse.shared.constants.SleepTimerDefaultMinutesKey
@@ -383,20 +373,15 @@ class Settings(
     var autoPureBlack by preference(AutoPureBlackKey, false)
     var selectedThemeColor by preference(0L)
     var themePaletteStyle by preference(ThemePaletteStyle.TONAL_SPOT)
-    var matugenTheme by preference(MatugenThemeKey, false)
 
     var appFont by preference(FontOption.SYSTEM)
     var androidCustomFontFile by preference(AndroidCustomFontFileKey, "")
     var androidCustomFontName by preference(AndroidCustomFontNameKey, "")
     var androidActiveFontId by preference(AndroidActiveFontIdKey, "")
-    var iosCustomFontFile by preference(IosCustomFontFileKey, "")
-    var iosCustomFontName by preference(IosCustomFontNameKey, "")
-    var iosCustomFontRevision by preference(IosCustomFontRevisionKey, 0L)
     var animatedGradient by preference(true)
     var appIcon by preference(AppIconKey, "ORIGINAL")
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
 
-    var appLayout by preference(AppLayout.EXPRESS)
     var showMiniplayer by preference(false)
     var videoViewerVisible by preference(VideoViewerVisibleKey, false)
     var playVideosInMiniPlayer by preference(PlayVideosInMiniPlayerKey, false)
@@ -470,7 +455,6 @@ class Settings(
     var slimNavBar by preference(SlimNavBarKey, false)
     var floatingNavBar by preference(FloatingNavBarKey, false)
     var floatingTopBar by preference(FloatingTopBarKey, false)
-    var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)
 
     var playerCanvasEnabled by preference(false)
@@ -488,7 +472,7 @@ class Settings(
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
     var volume by preference(0.7f)
 
-    /** False until a volume is saved, so Android keeps full volume instead of the desktop default. */
+    /** False until a volume is saved, so a fresh install keeps the full system volume. */
     val hasSavedVolume: Boolean get() = settings.hasKey("volume")
     var previousVolume by preference(0.7f)
     var persistentQueue by preference(true)
@@ -669,7 +653,6 @@ class Settings(
     var autoDownloadOnLike by preference(false)
     var autoDownloadSavedCollections by preference(false)
     var keepDownloadedPlaylistsJson by preference(KeepDownloadedPlaylistsJsonKey, "")
-    var desktopStoppedDownloadIdsJson by preference(DesktopStoppedDownloadIdsJsonKey, "")
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
     var androidStorageAuditLocation by preference(AndroidStorageAuditLocationKey, "")
     var androidLastTrackedPlaylistSync by preference(AndroidLastTrackedPlaylistSyncKey, 0L)
@@ -692,7 +675,6 @@ class Settings(
     var launchesSinceUpdatePrompt by preference(0)
     var lastNotifiedUpdateVersion by preference("")
     var pendingUpdateReleaseJson by preference("")
-    var enableLogging by preference(false)
     var sentryEnabled by preference(SentryEnabledKey, false)
     var blockScreenshots by preference(false)
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
@@ -785,7 +767,6 @@ class Settings(
     var devtoolsUnlocked by preference(DevtoolsUnlockedKey, false)
     var devtoolsPlaybackClient by preference(DevtoolsPlaybackClientKey, "AUTO")
     var devtoolsBenchmarkClients by preference(DevtoolsBenchmarkClientsKey, "")
-    var desktopRenderBackend by preference(DesktopRenderBackendKey, "AUTO")
 
     /** Disabling Devtools clears playback overrides because playback reads them even while Devtools are hidden. */
     fun setDevtoolsEnabled(enabled: Boolean) {
@@ -1015,17 +996,6 @@ class Settings(
     var homeSectionVisibility by preference("")
     var lastHomePageJson by blobPreference("lastHomePageJson")
 
-    var enableSystemWindowFrame by preference(false)
-    var minimizeToTrayOnClose by preference(defaultMinimizeToTrayOnClose())
-    var desktopTrayToggleOnClick by preference(true)
-    var showTaskbarProgress by preference(ShowTaskbarProgressKey, false)
-    var waylandDefaultFrameApplied by preference(false)
-    var disableWaylandScaleFix by preference(false)
-    var macDefaultFrameApplied by preference(false)
-    var desktopOnboardingComplete by preference(false)
-    var desktopOnboardingInitialized by preference(false)
-    var desktopPendingOnboardingSentryConsent by preference("")
-    var iosOnboardingComplete by preference(IosOnboardingCompleteKey, false)
     var sidebarNavItems by preference(
         listOf(
             NavItem(NavigationId.HOME),
@@ -1035,10 +1005,6 @@ class Settings(
             NavItem(NavigationId.LISTEN_TOGETHER),
         ).joinToString(",") { "${it.id}:${it.visible}" },
     )
-    var desktopWindowPosition by preference(DesktopWindowPositionKey, "")
-    var desktopWindowPlacement by preference(DesktopWindowPlacementKey, "")
-    var savedWidth by preference(1080)
-    var savedHeight by preference(720)
 
     // Read these non-reactive payloads on demand to avoid retaining a second copy in Compose state.
     private fun blobPreference(key: String): ReadWriteProperty<Settings, String> {
@@ -1470,15 +1436,8 @@ class Settings(
                     CarLightsDeviceNameKey,
                     "knownUploadIdsJson",
                     "hasNewUploads",
-                    "desktopOnboardingComplete",
-                    "desktopOnboardingInitialized",
-                    "desktopPendingOnboardingSentryConsent",
-                    IosOnboardingCompleteKey,
                     SentryEnabledKey,
-                    IosCustomFontFileKey,
                     CollectionCoversKey,
-                    IosCustomFontNameKey,
-                    IosCustomFontRevisionKey,
                     "deviceConnectEnabled",
                     DeviceConnectExperimentalEnabledKey,
                     "deviceConnectDeviceId",
@@ -1492,7 +1451,6 @@ class Settings(
                     DevtoolsUnlockedKey,
                     DevtoolsPlaybackClientKey,
                     DevtoolsBenchmarkClientsKey,
-                    DesktopRenderBackendKey,
                     "playbackClientHealthJson",
                     "appleMusicArtistCacheJson",
                     LastFmArtistCacheJsonKey,

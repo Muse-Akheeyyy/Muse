@@ -40,13 +40,6 @@ enum class KeepScreenOnMode {
             }
 }
 
-enum class AppLayout {
-    EXPRESS,
-    COMFORTABLE,
-    FOCUSED,
-    DYNAMIC,
-}
-
 enum class SliderStyle {
     DEFAULT,
     WAVY,

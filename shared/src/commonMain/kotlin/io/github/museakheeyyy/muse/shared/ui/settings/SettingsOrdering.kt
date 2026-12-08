@@ -10,7 +10,6 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                     "theme",
                     "playerAppearance",
                     "tabs",
-                    "desktopLayouts",
                     "gestures",
                     "displayDensity",
                 )
@@ -55,7 +54,6 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                 SettingsPageId.APPEARANCE to "theme" -> {
                     listOf(
                         "themeMode",
-                        "matugen",
                         "materialYou",
                         "themeColor",
                         "dynamicTheme",

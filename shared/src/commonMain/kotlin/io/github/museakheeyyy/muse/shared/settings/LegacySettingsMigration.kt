@@ -52,6 +52,9 @@ private val removedArtworkSettingsKeys =
 
 private val removedUnusedSettingsKeys =
     setOf(
+        "appLayout",
+        "enableLogging",
+        "floatingSearch",
         "handleAudioFocus",
         "discordRpcShowIdle",
         "discordRpcUseDetails",
@@ -158,7 +161,6 @@ private val enumTypes =
     mapOf(
         LoudnessLevelKey to LoudnessLevel.entries.map { it.name },
         "themeMode" to ThemeMode.entries.map { it.name },
-        "appLayout" to AppLayout.entries.map { it.name },
         "sliderStyle" to SliderStyle.entries.map { it.name },
         "playerThumbnailStyle" to PlayerThumbnailStyle.entries.map { it.name },
         "playerBackgroundStyle" to PlayerBackgroundStyle.entries.map { it.name },
@@ -205,7 +207,6 @@ private val booleanKeys =
         "playerCanvasEnabled",
         "isExpanded",
         "slimNavBar",
-        "floatingSearch",
         "voiceSearchEnabled",
         "audioNormalization",
         "persistentQueue",
@@ -251,7 +252,6 @@ private val booleanKeys =
         "autoDownloadOnLike",
         "checkForUpdates",
         "updateNotifications",
-        "enableLogging",
         "sentryEnabled",
         "blockScreenshots",
         "keepScreenOn",
