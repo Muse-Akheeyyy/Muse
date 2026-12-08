@@ -94,7 +94,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.youtube_music
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
-import io.github.museakheeyyy.muse.shared.ui.components.Scrollbar
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
@@ -107,7 +106,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.formatLoudness
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.parseAudienceCount
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -327,11 +325,6 @@ fun SongDetailsContent(
                         if (index > 0) Spacer(Modifier.height(4.dp))
                         SongDetailsSection(sectionTitle, icon, rows, index == 0, index == sections.lastIndex)
                     }
-                }
-            }
-            if (isDesktop) {
-                Box(Modifier.matchParentSize()) {
-                    Scrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
                 }
             }
         }

@@ -34,7 +34,6 @@ import io.github.museakheeyyy.muse.shared.settings.ThemePaletteStyle
 import io.github.museakheeyyy.muse.shared.settings.YouTubeCanvasMode
 import io.github.museakheeyyy.muse.shared.settings.desktopDefaultOpenTab
 import io.github.museakheeyyy.muse.shared.settings.desktopDefaultOpenTabs
-import io.github.museakheeyyy.muse.shared.settings.isDesktopMac
 import io.github.museakheeyyy.muse.shared.settings.normalizeDefaultOpenTab
 import io.github.museakheeyyy.muse.shared.settings.updateDefaultOpenTab
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -329,14 +328,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 switch(
                     id = "desktopTrayToggleOnClick",
                     title = stringResource(Res.string.desktop_tray_toggle_on_click),
-                    description =
-                        stringResource(
-                            if (isDesktopMac()) {
-                                Res.string.desktop_tray_toggle_on_click_desc_mac
-                            } else {
-                                Res.string.desktop_tray_toggle_on_click_desc
-                            },
-                        ),
+                    description = stringResource(Res.string.desktop_tray_toggle_on_click_desc),
                     checked = settings.desktopTrayToggleOnClick,
                 ) { settings.desktopTrayToggleOnClick = it }
                 switch(

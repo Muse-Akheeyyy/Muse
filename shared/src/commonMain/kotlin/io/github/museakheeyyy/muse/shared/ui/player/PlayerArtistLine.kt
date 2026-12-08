@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -46,18 +45,13 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.unknown_artist
 import io.github.museakheeyyy.muse.shared.generated.resources.view_artist
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
-import io.github.museakheeyyy.muse.shared.ui.components.LocalVisualWorkActive
 import io.github.museakheeyyy.muse.shared.ui.components.animateMarquee
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -123,20 +117,8 @@ fun PlayerArtistLine(
     val artistBounds = remember(artists, layoutDirection) { mutableStateMapOf<Int, IntRect>() }
     var focusedArtist by remember { mutableStateOf<Int?>(null) }
     val focusedBounds = focusedArtist?.let(artistBounds::get)
-    val active =
-        if (isDesktop) {
-            val visible by LocalVisualWorkActive.current.collectAsState()
-            val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-            visible && lifecycle.isAtLeast(Lifecycle.State.STARTED)
-        } else {
-            true
-        }
     val pixelsPerSecond = with(LocalDensity.current) { 30.dp.toPx() }
-    LaunchedEffect(contentWidth, containerWidth, iterations, initialDelayMillis, pixelsPerSecond, focusedArtist, focusedBounds, active) {
-        if (!active) {
-            offset.snapTo(0f)
-            return@LaunchedEffect
-        }
+    LaunchedEffect(contentWidth, containerWidth, iterations, initialDelayMillis, pixelsPerSecond, focusedArtist, focusedBounds) {
         if (focusedArtist != null) {
             focusedBounds?.let { offset.animateTo(artistMarqueeFocusOffset(offset.value, it, containerWidth)) }
             return@LaunchedEffect

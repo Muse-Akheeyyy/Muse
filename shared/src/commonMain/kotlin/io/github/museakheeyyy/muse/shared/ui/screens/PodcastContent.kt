@@ -119,11 +119,8 @@ import io.github.museakheeyyy.muse.shared.ui.components.episodeProgressFraction
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
-import io.github.museakheeyyy.muse.shared.ui.menu.CursorDropdownMenu
-import io.github.museakheeyyy.muse.shared.ui.menu.contextMenuAnchor
 import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
 import io.github.museakheeyyy.muse.shared.ui.menu.onSecondaryClick
-import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
@@ -133,7 +130,6 @@ import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
@@ -541,7 +537,6 @@ private fun EpisodeRow(
     onShowDetails: () -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
-    val menuAnchor = rememberCursorContextMenuState()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val progress = episodeProgressFraction(episode.id, episode.duration, episode.playbackProgressPercent)
@@ -562,8 +557,7 @@ private fun EpisodeRow(
                     indication = LocalIndication.current,
                     enabled = !episode.isUnavailable,
                     onClick = onClick,
-                ).then(if (isDesktop) Modifier.contextMenuAnchor(menuAnchor) else Modifier)
-                .onSecondaryClick { showMenu = true },
+                ).onSecondaryClick { showMenu = true },
         colors =
             CardDefaults.cardColors(
                 containerColor = lerp(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.primary, primaryTint),
@@ -635,11 +629,7 @@ private fun EpisodeRow(
                             }
                         }
                     }
-                    if (isDesktop) {
-                        CursorDropdownMenu(showMenu, menuAnchor.offset, { showMenu = false }, content = menuContent)
-                    } else {
-                        DropdownMenuPopup(expanded = showMenu, onDismissRequest = { showMenu = false }, content = menuContent)
-                    }
+                    DropdownMenuPopup(expanded = showMenu, onDismissRequest = { showMenu = false }, content = menuContent)
                 }
             }
             Column(Modifier.padding(end = 8.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

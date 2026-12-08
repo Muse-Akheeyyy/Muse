@@ -164,7 +164,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.artistArtworkShape
 import io.github.museakheeyyy.muse.shared.ui.utils.artworkBlur
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
-import io.github.museakheeyyy.muse.shared.ui.utils.forLazyRow
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.supportsNativeBlur
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
@@ -464,7 +463,7 @@ private fun SearchEmptyState(
                             val recentSearchFling = rememberGalleryFlingBehavior()
                             LazyRow(
                                 state = recentSearchState,
-                                flingBehavior = recentSearchFling.forLazyRow(),
+                                flingBehavior = recentSearchFling,
                                 modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
                                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp),

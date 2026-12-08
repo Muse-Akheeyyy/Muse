@@ -137,7 +137,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.artworkVerticalProgressiveBlur
 import io.github.museakheeyyy.muse.shared.ui.utils.fadingEdge
 import io.github.museakheeyyy.muse.shared.ui.utils.supportsNativeBlur
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -277,7 +276,7 @@ fun LyricsView(
     val onToggleSelection: (Int) -> Unit = selection::toggle
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(isSelectionMode) { if (isSelectionMode) focusRequester.requestFocus() }
-    if (!isDesktop) NavigationBackHandler(enabled = isSelectionMode, onBack = selection::clear)
+    NavigationBackHandler(enabled = isSelectionMode, onBack = selection::clear)
     val currentSongKey = songId?.toString()
     val isLrcSynced = remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
     var isAutoScrollEnabled by remember(currentSongKey, lyrics) { mutableStateOf(Settings.shared.lyricsAutoScroll) }
@@ -657,7 +656,7 @@ fun LyricsView(
                         !isFirstPass &&
                         !scrollInCode.value &&
                         abs(consumed.y) > 0.5f &&
-                        (isDragged.value || isDesktop)
+                        isDragged.value
                     ) {
                         pendingSeekLineIndex = null
                         isAutoScrollEnabled = false

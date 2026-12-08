@@ -81,7 +81,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -102,7 +101,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
 
 @Stable
@@ -132,10 +130,9 @@ class CursorContextMenuState {
         position: Offset,
         density: Density,
         pointerType: PointerType,
-        secondary: Boolean = true,
     ) {
         isMouseInput = pointerType == PointerType.Mouse
-        offset = if (isDesktop && !secondary) DpOffset.Zero else with(density) { DpOffset(position.x.toDp(), position.y.toDp()) }
+        offset = with(density) { DpOffset(position.x.toDp(), position.y.toDp()) }
     }
 }
 
@@ -149,18 +146,13 @@ fun Modifier.contextMenuAnchor(state: CursorContextMenuState): Modifier =
         val density = LocalDensity.current
         var origin by remember { mutableStateOf(Offset.Zero) }
         onGloballyPositioned { origin = it.localToWindow(Offset.Zero) }
-            .onPreviewKeyEvent { event ->
-                if (isDesktop && event.type == KeyEventType.KeyDown) {
-                    state.updateCursor(Offset.Zero, density, PointerType.Unknown)
-                }
-                false
-            }.pointerInput(state, density, origin) {
+            .pointerInput(state, density, origin) {
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         if (event.type == PointerEventType.Press) {
                             event.changes.firstOrNull()?.let {
-                                state.updateCursor(origin + it.position, density, it.type, event.buttons.isSecondaryPressed)
+                                state.updateCursor(origin + it.position, density, it.type)
                             }
                         }
                     }
@@ -244,14 +236,8 @@ fun CursorDropdownMenu(
     anchorOffset: DpOffset = DpOffset.Zero,
     animated: Boolean = true,
     modifier: Modifier = Modifier,
-    sidePlacementWidth: Dp? = null,
-    tonalElevation: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (isDesktop) {
-        DesktopDropdownMenu(expanded, offset, onDismissRequest, modifier, sidePlacementWidth, tonalElevation, content)
-        return
-    }
     if (offset == DpOffset.Zero && animated) {
         DropdownMenu(
             expanded = expanded,
@@ -349,8 +335,6 @@ fun MediaContextMenu(
     primaryActions: List<PlayerMenuAction> = emptyList(),
     actionGroups: List<List<PlayerMenuAction>>,
     subtitleLinks: AnnotatedString? = null,
-    preferSidePlacement: Boolean = false,
-    tonalElevation: Dp = 0.dp,
 ) {
     val menuWidth = 360.dp
     CursorDropdownMenu(
@@ -359,8 +343,6 @@ fun MediaContextMenu(
         onDismiss,
         anchorOffset,
         animated,
-        sidePlacementWidth = menuWidth.takeIf { preferSidePlacement },
-        tonalElevation = tonalElevation,
     ) {
         Column(
             modifier = Modifier.width(menuWidth).padding(horizontal = 8.dp),
@@ -615,7 +597,7 @@ fun ExpressiveMenuActionGroup(
     groupCount: Int,
 ) {
     DropdownMenuGroup(
-        shapes = MenuDefaults.groupShape(if (isDesktop) 0 else groupIndex, if (isDesktop) 1 else groupCount),
+        shapes = MenuDefaults.groupShape(groupIndex, groupCount),
         modifier = Modifier.fillMaxWidth(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
@@ -641,8 +623,8 @@ fun ExpressiveMenuActionGroup(
                     groupedMenuItemShapes(
                         index,
                         actions.size,
-                        if (isDesktop) 0 else groupIndex,
-                        if (isDesktop) 1 else groupCount,
+                        groupIndex,
+                        groupCount,
                     ).shape,
                 leadingIcon = {
                     PlayerMenuActionIcon(action, Modifier.size(22.dp))

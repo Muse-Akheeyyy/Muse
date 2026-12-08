@@ -84,7 +84,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.rememberItemPlayback
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -122,7 +121,7 @@ fun BrowseContent(
     val contentFocusRequester = remember { FocusRequester() }
     val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
     // Phones keep two category cards per row; desktop and TV fit as many as the width allows.
-    val fitCategories = isDesktop || isTv
+    val fitCategories = isTv
     // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
     // Retry buttons for the first page and for a failed next page count as content.
     val hasFocusableContent =
@@ -282,7 +281,7 @@ fun BrowseContent(
                                 bottom = padding.calculateBottomPadding(),
                             ),
                         horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
-                        verticalArrangement = Arrangement.spacedBy(if (isDesktop && categoriesOnly) GridTileSpacing else GridRowSpacing),
+                        verticalArrangement = Arrangement.spacedBy(GridRowSpacing),
                     ) {
                         if (headerContent != null) {
                             item(key = "section_actions", span = { GridItemSpan(maxLineSpan) }) { headerContent() }
@@ -315,8 +314,8 @@ fun BrowseContent(
                                             .fillMaxWidth()
                                             .padding(
                                                 horizontal = if (categoriesOnly) 6.dp else 22.dp,
-                                            ).padding(bottom = if (isDesktop) 0.dp else 3.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(if (isDesktop) GridTileSpacing else 3.dp),
+                                            ).padding(bottom = 3.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp),
                                     ) {
                                         items.forEachIndexed { column, item ->
                                             val lastRow = row == categoryRows.lastIndex
@@ -335,7 +334,7 @@ fun BrowseContent(
                                         }
                                         // Hold the empty columns of a short last row so its cards keep the grid width.
                                         val emptyColumns = categoryColumns - items.size
-                                        if (!isDesktop && emptyColumns > 0) Spacer(Modifier.weight(emptyColumns.toFloat()))
+                                        if (emptyColumns > 0) Spacer(Modifier.weight(emptyColumns.toFloat()))
                                     }
                                 }
                             } else {

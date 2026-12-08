@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.museakheeyyy.muse.shared.ui.utils.markPixelsImmutable
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -110,7 +109,7 @@ internal class ClusterMaskCache(
     private val scales = FloatArray(count)
     private val rasterScope = CanvasDrawScope()
     private val white = SolidColor(Color.White)
-    private val maskConfig = if (isDesktop) ImageBitmapConfig.Argb8888 else ImageBitmapConfig.Alpha8
+    private val maskConfig = ImageBitmapConfig.Alpha8
 
     val layerPaint = Paint()
 

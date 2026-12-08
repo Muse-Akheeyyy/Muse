@@ -76,7 +76,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlaylistHeaderActions
 import io.github.museakheeyyy.muse.shared.ui.components.ReorderMenu
 import io.github.museakheeyyy.muse.shared.ui.components.ScrollingAddButton
 import io.github.museakheeyyy.muse.shared.ui.components.SongListItem
-import io.github.museakheeyyy.muse.shared.ui.components.mediumCollectionArtworkSize
 import io.github.museakheeyyy.muse.shared.ui.components.rememberItemPlayback
 import io.github.museakheeyyy.muse.shared.ui.components.rememberScrollingFabState
 import io.github.museakheeyyy.muse.shared.ui.components.totalDurationText
@@ -94,7 +93,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.tv.TvReorderScrollTarget
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -353,15 +351,7 @@ fun PlaylistContent(
                     if (!visible) activeListState.animateScrollToItem(index)
                     tvScrollTarget = null
                 }
-                val mediumArtworkSize =
-                    if (isDesktop && isMedium) {
-                        mediumCollectionArtworkSize(
-                            maxWidth,
-                            maxHeight - contentPadding.calculateTopPadding() - contentPadding.calculateBottomPadding(),
-                        )
-                    } else {
-                        160.dp
-                    }
+                val mediumArtworkSize = 160.dp
                 LaunchedEffect(isSearchOpen, activeListState, isWide, loadingHeader, displayedSongs.size) {
                     if (isSearchOpen && !isWide) {
                         activeListState.animateScrollToItem(listOfNotNull(header).size + 1)
@@ -868,7 +858,7 @@ private fun LazyItemScope.PlaylistSongItem(
                 onArtistClick = onArtistClick,
                 trailingContent = trailingContent,
                 showThumbnail = true,
-                clickableMetadata = isDesktop,
+                clickableMetadata = false,
             )
         }
     } else {
@@ -908,7 +898,7 @@ private fun LazyItemScope.PlaylistSongItem(
                             },
                         ),
                     showThumbnail = true,
-                    clickableMetadata = isDesktop,
+                    clickableMetadata = false,
                     longClickEnabled = isTv,
                     leadingContent = {
                         ReorderMenu(
@@ -1031,7 +1021,7 @@ private fun PlaylistSuggestionItemRow(
                 longClickEnabled = onAddSuggestion == null,
                 onArtistClick = onArtistClick,
                 showThumbnail = true,
-                clickableMetadata = isDesktop,
+                clickableMetadata = false,
                 trailingContent =
                     onAddSuggestion?.let { add ->
                         {

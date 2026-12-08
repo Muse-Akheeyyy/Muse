@@ -127,7 +127,6 @@ import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.artistArtworkShape
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselCaption
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.monthlyAudienceText
 import io.github.museakheeyyy.muse.shared.utils.withoutPlaybackCountLabel
 import org.jetbrains.compose.resources.DrawableResource
@@ -359,7 +358,7 @@ fun SongListItem(
         Column(modifier = Modifier.weight(1f)) {
             ListItemTitle(
                 text = effectiveSong.title,
-                isExplicit = isDesktop && effectiveSong.isExplicit,
+                isExplicit = false,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
                 color = contentColor,
@@ -367,7 +366,7 @@ fun SongListItem(
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ItemStatusBadges(effectiveSong, isDownloaded, showExplicit = !isDesktop)
+                ItemStatusBadges(effectiveSong, isDownloaded, showExplicit = true)
 
                 ArtistSubtitle(
                     artists = effectiveSong.artists,
@@ -867,7 +866,7 @@ fun YTListItem(
         Column(modifier = Modifier.weight(1f)) {
             ListItemTitle(
                 text = displayedSong?.title ?: item.displayTitle,
-                isExplicit = isDesktop && (item as? SongItem)?.isExplicit == true,
+                isExplicit = false,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
@@ -877,7 +876,7 @@ fun YTListItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ItemStatusBadges(displayedSong ?: item, showExplicit = !isDesktop)
+                ItemStatusBadges(displayedSong ?: item, showExplicit = true)
 
                 if (item is SongItem || item is AlbumItem) {
                     val subtitleStyle = MaterialTheme.typography.labelSmall
