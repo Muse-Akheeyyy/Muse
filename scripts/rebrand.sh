@@ -18,23 +18,27 @@ check=0
 [ "${1:-}" = "--check" ] && check=1
 
 # 1. Package rename in code and build files.
+rename_content() {
+    sed -i -E \
+        -e 's/com\.metrolist\.music\.listentogether/@@KEEP_LISTENTOGETHER@@/g' \
+        -e 's/com\.metrolist\.shared\b/io.github.museakheeyyy.muse.shared/g' \
+        -e 's/com\.metrolist\.android\b/io.github.museakheeyyy.muse.android/g' \
+        -e 's/com\.metrolist\.desktop\b/io.github.museakheeyyy.muse.desktop/g' \
+        -e 's/com\.metrolist\.music\b/io.github.museakheeyyy.muse/g' \
+        -e 's/com\.metrolist\.listentogether\b/io.github.museakheeyyy.muse.listentogether/g' \
+        -e 's/com\.metrolist\.MetrolistApp\b/io.github.museakheeyyy.muse/g' \
+        -e 's#com/metrolist/shared\b#io/github/museakheeyyy/muse/shared#g' \
+        -e 's#com/metrolist/android\b#io/github/museakheeyyy/muse/android#g' \
+        -e 's#com/metrolist/desktop\b#io/github/museakheeyyy/muse/desktop#g' \
+        -e 's/@@KEEP_LISTENTOGETHER@@/com.metrolist.music.listentogether/g' \
+        "$1"
+}
+
 mapfile -t files < <(git grep -lI -E 'com[./]metrolist' -- \
     androidApp shared listenTogetherProto fastlane || true)
 if [ ${#files[@]} -gt 0 ]; then
     for file in "${files[@]}"; do
-        sed -i -E \
-            -e 's/com\.metrolist\.music\.listentogether/@@KEEP_LISTENTOGETHER@@/g' \
-            -e 's/com\.metrolist\.shared\b/io.github.museakheeyyy.muse.shared/g' \
-            -e 's/com\.metrolist\.android\b/io.github.museakheeyyy.muse.android/g' \
-            -e 's/com\.metrolist\.desktop\b/io.github.museakheeyyy.muse.desktop/g' \
-            -e 's/com\.metrolist\.music\b/io.github.museakheeyyy.muse/g' \
-            -e 's/com\.metrolist\.listentogether\b/io.github.museakheeyyy.muse.listentogether/g' \
-            -e 's/com\.metrolist\.MetrolistApp\b/io.github.museakheeyyy.muse/g' \
-            -e 's#com/metrolist/shared\b#io/github/museakheeyyy/muse/shared#g' \
-            -e 's#com/metrolist/android\b#io/github/museakheeyyy/muse/android#g' \
-            -e 's#com/metrolist/desktop\b#io/github/museakheeyyy/muse/desktop#g' \
-            -e 's/@@KEEP_LISTENTOGETHER@@/com.metrolist.music.listentogether/g' \
-            "$file"
+        rename_content "$file"
     done
 fi
 
@@ -42,19 +46,34 @@ fi
 relocate() {
     local src=$1 dst=$2 file rel
     [ -e "$src" ] || return 0
-    if [ ! -e "$dst" ]; then
+    if [ ! -e "$dst" ] && [ -z "$(git ls-files -u -- "$src")" ]; then
         mkdir -p "$(dirname "$dst")"
         git mv "$src" "$dst"
         return 0
     fi
-    find "$src" -type f | while read -r file; do
+    find "$src" -type f 2>/dev/null | while read -r file; do
+        # git refuses to move a conflicted path, so leave it for the merge.
+        if [ -n "$(git ls-files -u -- "$file")" ]; then
+            continue
+        fi
         rel=${file#"$src"/}
         if [ -e "$dst/$rel" ]; then
-            git rm -q "$file"
+            git rm -q -f -- "$file" 2>/dev/null || rm -f -- "$file"
         else
             mkdir -p "$dst/$(dirname "$rel")"
             git mv "$file" "$dst/$rel"
         fi
+    done
+    # A path Muse deleted but upstream changed exists only in the index, and Muse
+    # does not ship it, so it stays deleted. A path Muse still has is left for the
+    # merge to resolve.
+    git ls-files -u -- "$src" | awk '{print $4}' | sort -u | while read -r file; do
+        [ -n "$file" ] || continue
+        if git cat-file -e ":2:$file" 2>/dev/null; then
+            echo "conflict kept for review: $file" >&2
+            continue
+        fi
+        git rm -q -f -- "$file" 2>/dev/null || rm -f -- "$file"
     done
     find "$src" -depth -type d -empty -delete 2>/dev/null || true
 }
