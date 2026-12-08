@@ -1,11 +1,5 @@
 package io.github.museakheeyyy.muse.shared.model
 
-fun HomeSection.isDesktopHomeDiscoverySection(userPlaylistIds: Set<String> = emptySet()): Boolean {
-    if (!hasTitle || browseId?.startsWith("FEmusic_library") == true) return false
-    if (isLibrarySection(userPlaylistIds)) return false
-    return true
-}
-
 fun HomeSection.isLibrarySection(userPlaylistIds: Set<String> = emptySet()): Boolean {
     if (browseId == "VLSE") return true
     if (browseId?.contains("library", ignoreCase = true) == true) return true
