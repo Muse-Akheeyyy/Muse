@@ -42,7 +42,6 @@ fun rememberWrappedSoundtrack(
     controller: PlaybackController,
     chapterSongs: List<SongItem>,
     chapter: Int,
-    cycleExcerpts: Boolean,
 ): WrappedSoundtrack {
     val scope = rememberCoroutineScope()
     val currentSongs by rememberUpdatedState(chapterSongs)
@@ -60,7 +59,7 @@ fun rememberWrappedSoundtrack(
     LaunchedEffect(soundtrack, controller) {
         controller.playbackVolume?.collect { soundtrack.updateVolume() }
     }
-    LaunchedEffect(soundtrack, chapter, cycleExcerpts) { soundtrack.selectChapter(chapter, cycleExcerpts) }
+    LaunchedEffect(soundtrack, chapter) { soundtrack.selectChapter(chapter) }
     LaunchedEffect(soundtrack, chapterSongs) { soundtrack.syncChapterSongs() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { soundtrack.stop() }
     DisposableEffect(soundtrack) { onDispose { soundtrack.stop() } }
@@ -99,9 +98,7 @@ class WrappedSoundtrack internal constructor(
     private var sessionSlots: Semaphore? = null
     private var prepared: List<Deferred<String>> = emptyList()
     private var transitionJob: Job? = null
-    private var excerptJob: Job? = null
     private var chapter = 0
-    private var cycleExcerpts = false
     private var activeIndex = -1
     private var selectionId = 0L
     private var voiceId = 0L
@@ -137,14 +134,10 @@ class WrappedSoundtrack internal constructor(
         }
     }
 
-    internal fun selectChapter(
-        value: Int,
-        cycleExcerpts: Boolean,
-    ) {
+    internal fun selectChapter(value: Int) {
         chapter = value
-        this.cycleExcerpts = cycleExcerpts
         pendingSelection?.cancel()
-        if (enabled && prepared.isNotEmpty() && !cycleExcerpts) {
+        if (enabled && prepared.isNotEmpty()) {
             val index = songIndexFor(value) ?: return
             if (index == songIndex) return
             selectionId++
@@ -222,7 +215,7 @@ class WrappedSoundtrack internal constructor(
                 }
             }
         }
-        if (!cycleExcerpts) selectChapter(chapter, false)
+        selectChapter(chapter)
     }
 
     fun toggle() {
@@ -238,7 +231,7 @@ class WrappedSoundtrack internal constructor(
         sessionDownloadScope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
         enabled = true
         loading = true
-        songIndex = if (cycleExcerpts) 0 else songIndexFor(chapter) ?: 0
+        songIndex = songIndexFor(chapter) ?: 0
         // Commands on regular playback cancel the soundtrack from now on, including during the opening download.
         normalCommandGeneration = controller.playbackCommandGeneration
         job =
@@ -254,15 +247,6 @@ class WrappedSoundtrack internal constructor(
                         var first = async { files.prepare(sessionSongs[songIndex]) }
                         first.join()
                         if (!enabled || session != sessionId) return@supervisorScope
-                        var attempts = 1
-                        while (first.isCancelled && cycleExcerpts && attempts < sessionSongs.size) {
-                            failed = true
-                            songIndex = (songIndex + 1) % sessionSongs.size
-                            first = async { files.prepare(sessionSongs[songIndex]) }
-                            first.join()
-                            if (!enabled || session != sessionId) return@supervisorScope
-                            attempts++
-                        }
                         if (first.isCancelled) {
                             fail()
                             return@supervisorScope
@@ -294,7 +278,7 @@ class WrappedSoundtrack internal constructor(
                             }
                         changeSong(songIndex)
                         // The reader may have moved on while the opening song downloaded.
-                        if (!cycleExcerpts) selectChapter(chapter, false)
+                        selectChapter(chapter)
                         prepared.forEach { pending ->
                             try {
                                 pending.await()
@@ -327,7 +311,6 @@ class WrappedSoundtrack internal constructor(
         transitionJob?.cancel()
         outgoingGain = 1f
         updateVolume()
-        excerptJob?.cancel()
         transitionJob =
             scope.launch {
                 var next: WrappedAudioPlayer? = null
@@ -341,9 +324,7 @@ class WrappedSoundtrack internal constructor(
                         } catch (_: Exception) {
                             if (enabled && session == sessionId && selection == selectionId) {
                                 failed = true
-                                if (cycleExcerpts) {
-                                    playNext()
-                                } else if (player == null) {
+                                if (player == null) {
                                     fail()
                                 } else {
                                     loading = false
@@ -365,7 +346,7 @@ class WrappedSoundtrack internal constructor(
                                     if (session == sessionId && activeVoice == voice && songIndex == index &&
                                         incoming == null
                                     ) {
-                                        if (cycleExcerpts) playNext() else changeSong(index, restart = true)
+                                        changeSong(index, restart = true)
                                     }
                                 }
                             },
@@ -420,13 +401,6 @@ class WrappedSoundtrack internal constructor(
                     outgoingGain = 1f
                     incomingGain = 0f
                     updateVolume()
-                    if (cycleExcerpts) {
-                        excerptJob =
-                            scope.launch {
-                                delay(15_000)
-                                if (session == sessionId) playNext()
-                            }
-                    }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
@@ -447,17 +421,6 @@ class WrappedSoundtrack internal constructor(
     private fun songIndexFor(chapter: Int): Int? {
         val id = songs().getOrNull(chapter)?.id ?: return null
         return sessionSongs.indexOfFirst { it.id == id }.takeIf { it >= 0 }
-    }
-
-    private fun playNext() {
-        if (sessionSongs.isEmpty()) return
-        // Skip songs whose download failed; one pass at most.
-        val next =
-            (1..sessionSongs.size)
-                .map { (songIndex + it) % sessionSongs.size }
-                .firstOrNull { index -> prepared.getOrNull(index)?.let { !(it.isCompleted && it.isCancelled) } ?: true }
-                ?: return fail()
-        changeSong(next, restart = true)
     }
 
     private fun fail() {
@@ -486,8 +449,6 @@ class WrappedSoundtrack internal constructor(
         job = null
         transitionJob?.cancel()
         transitionJob = null
-        excerptJob?.cancel()
-        excerptJob = null
         prepared.forEach { it.cancel() }
         prepared = emptyList()
         sessionDownloadScope?.cancel()
