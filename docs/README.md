@@ -1,6 +1,6 @@
 # Contributing to Muse
 
-To install the app, use the [installation guide](install/README.md) or the [Android guide](install/android.md).
+To install the app, read the [Android installation guide](install/README.md).
 
 Start with [development.md](development.md) to build the app and find the code for your change. Then run the relevant [checks](checks.md). Read [strings.md](strings.md) when adding UI text or changing translations.
 
@@ -14,7 +14,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 | --- | --- |
 | Artwork, animated covers and system colors | [Rendering](rendering.md) |
 | Media menus, action ownership and platform differences | [Media menus](media-menus.md) |
-| YouTube integration, pagination and live tests | [InnerTube](innertube.md) |
+| YouTube integration and pagination | [InnerTube](innertube.md) |
 | Cache, downloads and storage safety | [Audio caching](audio-cache.md) |
 | Crash recovery, saved reports and downgrade safety | [Crash recovery](crash-recovery.md) |
 | Android service binding and startup | [Android startup](android-startup.md) |
@@ -25,7 +25,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 
 ## Release and CI
 
-- [Releasing](releasing.md) covers version changes, stable releases and [nightly prereleases](releasing.md#nightly-prereleases).
+- [Releasing](releasing.md) covers version changes and stable releases.
 - [Build performance](build-performance.md) covers release build bottlenecks, caching and compiler settings.
 - [Dependency updates](dependencies.md) records compatibility holds and upstream build warnings.
 - [Running without kotlin-reflect](kotlin-reflect.md) lists restrictions on the embedded server.

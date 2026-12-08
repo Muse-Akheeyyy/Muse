@@ -1,6 +1,6 @@
 # Agent guide
 
-Muse is a YouTube Music client for Android, desktop and iOS.
+Muse is a YouTube Music client for Android.
 
 ## One task per PR
 
@@ -95,18 +95,15 @@ Explain this policy and ask for a maintainer decision before coding a rejected f
 - **No hardcoded lists of supported languages.** Never hardcode `listOf("en", "de", "es", "it")` or similar. Derive bundled languages dynamically from the `composeResources/values*/` directory structure.
 - **No inline fully qualified class names.** Always use proper `import` statements. Never write `io.github.museakheeyyy.muse.shared.viewmodels.UserPlaylist` inline; import it and use `UserPlaylist`.
 - **No foreign strings in resource files.** Each `values-XX/strings.xml` must contain only text in language XX. The base `values/strings.xml` must contain only English. Never mix languages across resource files (e.g. no Italian in `values/strings.xml`, no English in `values-it/strings.xml`).
-- **Desktop homepage sections:** Do not show library or locally-sourced sections on the desktop home page. Personalized API recommendation sections and Speed Dial are allowed, but filter out all `FEmusic_library*` browse IDs and library/local-only sections.
 - **Content language must respect user settings.** When `contentLanguage` or `contentCountry` is set to `SYSTEM`, use the JVM system locale. When set to a specific code, use that code. Never silently fall back to English.
-- **Shared strings:** Android and desktop string resources live only in `shared/src/commonMain/composeResources/values*/strings.xml`. Desktop uses `io.github.museakheeyyy.muse.shared.generated.resources.Res`; Android gets a generated subset containing only the keys it references (see `docs/strings.md`).
+- **Shared strings:** String resources live only in `shared/src/commonMain/composeResources/values*/strings.xml`. Android gets a generated subset containing only the keys it references (see `docs/strings.md`).
 
 ## Modules
 
 | Module | Work here for |
 | --- | --- |
 | `androidApp` | Android UI, lifecycle and playback integration. |
-| `desktopApp` | Desktop UI and application integration. Kotlin is in `src/jvmMain/kotlin/`; resources belong in `src/desktopMain/resources/`. |
-| `iosApp` | Swift/Xcode host. Shared iOS Kotlin is in `shared/src/iosMain/`. |
-| `shared` | Reusable logic and UI in `commonMain`, JVM HTTP/SABR in `jvmSharedMain`, desktop FFmpeg in `desktopMain`. |
+| `shared` | Reusable logic and UI in `commonMain`, JVM HTTP/SABR in `jvmSharedMain`. |
 | `listenTogetherProto` | JVM protobuf generation. Models and codecs live in `shared`. |
 | `metroproto` | Upstream protobuf schema submodule. Do not modify it here. |
 | `opusDecoder` | Vendored Media3/libopus JNI decoder. `buildOpusJni` is cacheable and builds ARM ABIs only. |
@@ -123,13 +120,12 @@ Use [development.md](docs/development.md) for setup and the code map. Before bui
 - Do not add placeholder values, hardcoded fallback strings or workaround hacks. Resolve configuration from settings or resources and preserve validation and error handling.
 - Define preference keys in `PreferenceKeys.kt`; access them through `Settings.shared.<name>`.
 - On Android, use `stringResource()`, `colorResource()` and `painterResource()`, not `LocalContext.current` for lookups. Use `LocalResources.current` for direct access. Add `ExperimentalMaterial3Api` or `ExperimentalMaterial3ExpressiveApi` opt-ins when required.
-- Desktop Home must exclude library/local-only sections and `FEmusic_library*` browse IDs. Personalized API recommendations and Speed Dial are allowed.
 - Keep Listen Together's upstream schema, JVM generation, shared models and both codecs synchronized, including `PortableMessageCodec`. Follow [listen-together.md](docs/listen-together.md#protocol). Do not replace shared models with generated JVM types.
 
 ## Strings and locale
 
 - Never hardcode user-facing Kotlin text. Add English to `shared/src/commonMain/composeResources/values/strings.xml` and use `stringResource(Res.string.<key>)` or `pluralStringResource(Res.plurals.<key>, ...)`.
-- Desktop uses `io.github.museakheeyyy.muse.shared.generated.resources.Res`; Android generates its referenced subset. Do not create platform-local catalogs.
+- Android generates a subset of the shared catalog containing only the keys it references. Do not create platform-local catalogs.
 - Add English only to `values/strings.xml`, including KMP-only keys. The shared XML catalogs are the single source of truth; translators maintain `values-*/strings.xml` only through Weblate as described in [strings.md](docs/strings.md). Missing UI translations fall back to the base English resources at runtime. Do not add translation side tables or copy English into locale catalogs. Never add, remove or rename keys in `values-*/strings.xml`, even to delete a key you removed from the base catalog; Weblate syncs locale catalogs and manual edits break its merges.
 - Derive locale defaults and fallbacks from system locale, settings or resources. Never silently fall back to English or hardcode language or country defaults. Derive bundled languages from `composeResources/values*/`, never a hardcoded list.
 - When `contentLanguage` or `contentCountry` is `SYSTEM`, use the JVM system locale. Otherwise use the selected code.
@@ -159,7 +155,7 @@ If a change breaks an existing test that falls outside the list, delete that tes
 - Verification runs on GitHub, not on the local machine; see [Builds run on GitHub](#builds-run-on-github). Fix failures you introduce; report unrelated blockers without expanding scope.
 - After pushing, check the PR's CI jobs. A failing job is a real result: fix it, or report the job, failing step and log excerpt. Do not describe a failing or unfinished job as passing, absent or irrelevant, even when the failure comes from the base branch.
 - Format changed Kotlin with `ktlint --format` before pushing; CI only checks formatting, it never fixes it. Documentation-only edits need link checks and `git diff --check`, not an app rebuild.
-- Live YouTube tests are opt-in and never run in CI. Ask for device or emulator testing when backend checks are insufficient.
+- Ask for device or emulator testing when backend checks are insufficient.
 - Review the final diff for unrelated changes, debug code and secrets. Report actual changes, commands, results and unverified behavior. Never invent verification.
 
 ## PRs and commits

@@ -31,9 +31,6 @@ body:
         - Android
         - Android Auto
         - Android TV
-        - Windows
-        - macOS
-        - Linux
   - type: input
     id: version
     attributes:
