@@ -22,12 +22,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class SettingsPlatform {
-    ANDROID,
-    DESKTOP,
-    IOS,
-}
-
 enum class SettingsPageId {
     APPEARANCE,
     APPEARANCE_NAVIGATION,
@@ -101,7 +95,6 @@ data class SettingsHostAction(
 )
 
 data class SharedSettingsHost(
-    val platform: SettingsPlatform,
     val onClose: () -> Unit,
     val onOpenArtist: (String) -> Unit = {},
     val title: String? = null,
@@ -120,10 +113,7 @@ data class SharedSettingsHost(
     val onHostChoiceSelected: (SettingsHostChoice, String) -> Unit = { _, _ -> },
     val onSeedColorSelected: (Long) -> Unit = {},
     val lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
-    val playbackSpeedEnabled: Boolean = true,
     val isAudioProcessingAvailable: Boolean = true,
-    val playbackSpeedOverride: Float? = null,
-    val playbackSpeedDescription: String? = null,
     val homeSections: List<SettingsHomeSection> = emptyList(),
     val onHomeSectionVisibilityChanged: (String, Boolean) -> Unit = { _, _ -> },
     val fontPrimaryActions: List<SettingsHostAction> = emptyList(),

@@ -89,7 +89,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 data class SharedIntegrationsHost(
-    val platform: SettingsPlatform,
     val onClose: () -> Unit,
     val bottomContentPadding: Dp = 0.dp,
     val initialPage: SettingsPageId? = null,
@@ -130,7 +129,7 @@ fun SharedIntegrationsScreen(
     host: SharedIntegrationsHost,
     modifier: Modifier = Modifier,
 ) {
-    DisposableEffect(host.platform, Settings.shared.enableDiscordIntegration) {
+    DisposableEffect(Settings.shared.enableDiscordIntegration) {
         setDiscordSettingsVisible(Settings.shared.enableDiscordIntegration)
         onDispose { setDiscordSettingsVisible(false) }
     }
@@ -169,7 +168,6 @@ fun SharedIntegrationsScreen(
     val discordPresenceStrings = rememberDiscordPresenceStrings()
     val settingsHost =
         SharedSettingsHost(
-            platform = host.platform,
             onClose = host.onClose,
             title = stringResource(Res.string.integrations),
             bottomContentPadding = host.bottomContentPadding,

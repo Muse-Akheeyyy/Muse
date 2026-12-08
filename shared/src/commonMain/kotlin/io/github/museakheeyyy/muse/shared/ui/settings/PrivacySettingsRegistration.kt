@@ -113,32 +113,12 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                     onClick = clearSearchHistory,
                 )
             }
-            if (host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "blockScreenshots",
-                    title =
-                        stringResource(
-                            if (host.platform ==
-                                SettingsPlatform.IOS
-                            ) {
-                                Res.string.ios_screen_privacy
-                            } else {
-                                Res.string.block_screenshots
-                            },
-                        ),
-                    description =
-                        stringResource(
-                            if (host.platform ==
-                                SettingsPlatform.IOS
-                            ) {
-                                Res.string.ios_screen_privacy_description
-                            } else {
-                                Res.string.block_screenshots_desc
-                            },
-                        ),
-                    checked = settings.blockScreenshots,
-                ) { settings.blockScreenshots = it }
-            }
+            switch(
+                id = "blockScreenshots",
+                title = stringResource(Res.string.block_screenshots),
+                description = stringResource(Res.string.block_screenshots_desc),
+                checked = settings.blockScreenshots,
+            ) { settings.blockScreenshots = it }
         }
         group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
             if (isCrashReportingAvailable()) {
@@ -149,17 +129,6 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                     checked = settings.sentryEnabled,
                 ) {
                     host.onSettingChanged(SettingsChangeEffect.SENTRY, it)
-                }
-            }
-            if (host.platform != SettingsPlatform.ANDROID) {
-                switch(
-                    id = "diagnosticLogging",
-                    title = stringResource(Res.string.settings_diagnostic_logging),
-                    description = stringResource(Res.string.settings_diagnostic_logging_description),
-                    checked = settings.enableLogging,
-                ) {
-                    settings.enableLogging = it
-                    host.onSettingChanged(SettingsChangeEffect.LOGGING, it)
                 }
             }
             host.privacyDiagnosticActions.forEach { item ->
