@@ -90,10 +90,7 @@ try {
         '^docs/',
         '^assets/',
         '^scripts/rebrand\.ps1$',
-        '^\.github/ISSUE_TEMPLATE/',
-        '^packaging/',      # release packaging templates, handled in Phase 4
-        '^flatpak/',        # Flatpak app id, handled in Phase 4
-        '^Makefile$'        # FLATPAK_APP_ID, handled in Phase 4
+        '^\.github/ISSUE_TEMPLATE/'
     )
 
     $files = git ls-files | Where-Object {
