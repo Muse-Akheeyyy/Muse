@@ -1,3 +1,24 @@
+---v1.0.11
+# 🎧 Muse 1.0.11
+Synced with upstream through 8 December, with new player, car and recognition options.
+
+## ✨ What's new
+- 🎛️ Monochrome player controls: white buttons in dark mode and black buttons in light mode
+- 🚗 Driver-focused Android Auto screens with home sections and a full playback view
+- 🎙️ Recognition can listen to the device's own audio instead of the microphone
+- 📶 Listen Together accepts ws:// servers on your local network, with a warning before joining an unencrypted room
+- 🔁 Repeat loops gaplessly through the player's native repeat
+- 🖥️ The screen stays awake while a video plays
+
+## 🐛 Fixes
+- 🔉 Background audio stays audible on Android 17
+- 💿 Opus audio libraries are no longer stripped from the APK
+- 📊 Albums and artists open from your statistics
+- ⬅️ Pages follow the system predictive-back animation
+- 🎨 Player controls use the intended colors
+- 🇰🇷 The Korean playlist import notice counts tracks again
+- 🌍 Kurdish strings, plus refreshed Czech, French, Italian, Korean, Romanian, Russian, Spanish and Chinese translations
+
 ---v1.0.10
 # 🎧 Muse 1.0.10
 Synced with upstream through 5 December, with playback, download and library fixes.
