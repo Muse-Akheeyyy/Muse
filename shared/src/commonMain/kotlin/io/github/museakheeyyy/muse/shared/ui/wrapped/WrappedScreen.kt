@@ -192,7 +192,6 @@ import io.github.museakheeyyy.muse.shared.ui.statistics.epochRange
 import io.github.museakheeyyy.muse.shared.ui.statistics.rememberStatisticsFormatter
 import io.github.museakheeyyy.muse.shared.ui.statistics.statisticsDateRangeLabel
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
@@ -766,8 +765,7 @@ private fun WrappedReport(
                         Modifier
                             .widthIn(max = 1200.dp)
                             .fillMaxSize()
-                            .align(Alignment.CenterHorizontally)
-                            .desktopArrowScroll(grid),
+                            .align(Alignment.CenterHorizontally),
                     contentPadding = PaddingValues(start = 24.dp, top = 12.dp, end = 24.dp, bottom = bottomContentPadding + 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(20.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),

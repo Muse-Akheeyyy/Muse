@@ -169,7 +169,6 @@ import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselCaption
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
@@ -400,7 +399,6 @@ fun StatisticsScreen(
                                     modifier =
                                         Modifier
                                             .fillMaxSize()
-                                            .desktopArrowScroll(listState)
                                             .graphicsLayer { this.alpha = alpha },
                                     contentPadding = PaddingValues(bottom = 96.dp + bottomContentPadding),
                                     verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -757,7 +755,7 @@ fun StatisticsDetailScreen(
             errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
             DragScrollableColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).graphicsLayer { this.alpha = alpha },
+                modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {

@@ -119,7 +119,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.prefersHorizontalShelves
 import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.isDesktop
@@ -236,7 +235,7 @@ fun HomeContent(
 
         DragScrollableColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().nestedScroll(paginationScrollConnection).desktopArrowScroll(listState),
+            modifier = Modifier.fillMaxSize().nestedScroll(paginationScrollConnection),
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
         ) {

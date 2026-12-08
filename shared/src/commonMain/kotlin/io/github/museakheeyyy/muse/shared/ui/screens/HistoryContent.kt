@@ -125,7 +125,6 @@ import io.github.museakheeyyy.muse.shared.ui.selection.SelectionTopBar
 import io.github.museakheeyyy.muse.shared.ui.theme.MdSpacing
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -314,7 +313,7 @@ fun HistoryContent(
                         val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
                         DragScrollableColumn(
                             state = listState,
-                            modifier = listModifier.desktopArrowScroll(listState),
+                            modifier = listModifier,
                             contentPadding =
                                 PaddingValues(
                                     start = if (isWide) 0.dp else MdSpacing.sm,
