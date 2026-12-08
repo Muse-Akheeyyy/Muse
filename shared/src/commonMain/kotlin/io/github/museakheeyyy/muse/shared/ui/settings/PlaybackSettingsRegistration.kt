@@ -20,10 +20,6 @@ import io.github.museakheeyyy.muse.shared.settings.LoudnessLevel
 import io.github.museakheeyyy.muse.shared.settings.ResumeOnOpenMode
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
-import io.github.museakheeyyy.muse.shared.utils.formatPlaybackPitch
-import io.github.museakheeyyy.muse.shared.utils.formatPlaybackSpeed
-import io.github.museakheeyyy.muse.shared.utils.playbackPitchToSemitones
-import io.github.museakheeyyy.muse.shared.utils.semitonesToPlaybackPitch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -58,30 +54,26 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
         icon = MetrolistIcons.Outlined.PlayArrow,
         tone = SettingsTone.ROSE,
     ) {
-        if (host.platform != SettingsPlatform.IOS) {
-            group("cast", stringResource(Res.string.settings_cast_title)) {
-                switch(
-                    id = "castEnabled",
-                    title = stringResource(Res.string.settings_cast_title),
-                    description = stringResource(Res.string.cast_description),
-                    checked = settings.castEnabled,
-                ) {
-                    settings.castEnabled = it
-                }
-                if (host.platform == SettingsPlatform.ANDROID) {
-                    inlineSlider(
-                        id = "castVolumeStep",
-                        title = stringResource(Res.string.cast_volume_step),
-                        description = stringResource(Res.string.cast_volume_step_description),
-                        valueLabel = "${settings.castVolumeStep}${stringResource(Res.string.percent_symbol)}",
-                        value = settings.castVolumeStep.toFloat(),
-                        defaultValue = settings.defaultValue(settings::castVolumeStep).toFloat(),
-                        range = 1f..10f,
-                        steps = 8,
-                        enabled = settings.castEnabled,
-                    ) { settings.castVolumeStep = it.roundToInt() }
-                }
+        group("cast", stringResource(Res.string.settings_cast_title)) {
+            switch(
+                id = "castEnabled",
+                title = stringResource(Res.string.settings_cast_title),
+                description = stringResource(Res.string.cast_description),
+                checked = settings.castEnabled,
+            ) {
+                settings.castEnabled = it
             }
+            inlineSlider(
+                id = "castVolumeStep",
+                title = stringResource(Res.string.cast_volume_step),
+                description = stringResource(Res.string.cast_volume_step_description),
+                valueLabel = "${settings.castVolumeStep}${stringResource(Res.string.percent_symbol)}",
+                value = settings.castVolumeStep.toFloat(),
+                defaultValue = settings.defaultValue(settings::castVolumeStep).toFloat(),
+                range = 1f..10f,
+                steps = 8,
+                enabled = settings.castEnabled,
+            ) { settings.castVolumeStep = it.roundToInt() }
         }
         group("audio", stringResource(Res.string.general)) {
             choice(
@@ -95,14 +87,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
-            if (host.platform != SettingsPlatform.IOS) {
-                switch(
-                    id = "sponsorBlockEnabled",
-                    title = stringResource(Res.string.sponsorblock_podcasts),
-                    description = stringResource(Res.string.sponsorblock_podcasts_description),
-                    checked = settings.sponsorBlockEnabled,
-                ) { settings.sponsorBlockEnabled = it }
-            }
+            switch(
+                id = "sponsorBlockEnabled",
+                title = stringResource(Res.string.sponsorblock_podcasts),
+                description = stringResource(Res.string.sponsorblock_podcasts_description),
+                checked = settings.sponsorBlockEnabled,
+            ) { settings.sponsorBlockEnabled = it }
             switch(
                 id = "skipSilence",
                 title = stringResource(Res.string.skip_silence),
@@ -112,22 +102,20 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.skipSilence = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
-            if (host.platform != SettingsPlatform.IOS) {
-                switch(
-                    id = "skipSilenceInstant",
-                    title = stringResource(Res.string.skip_silence_instant),
-                    description =
-                        if (settings.skipSilence) {
-                            stringResource(Res.string.skip_silence_instant_desc)
-                        } else {
-                            stringResource(Res.string.settings_requires_enabled, stringResource(Res.string.skip_silence))
-                        },
-                    checked = settings.skipSilenceInstant,
-                    enabled = settings.skipSilence,
-                ) {
-                    settings.skipSilenceInstant = it
-                    host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-                }
+            switch(
+                id = "skipSilenceInstant",
+                title = stringResource(Res.string.skip_silence_instant),
+                description =
+                    if (settings.skipSilence) {
+                        stringResource(Res.string.skip_silence_instant_desc)
+                    } else {
+                        stringResource(Res.string.settings_requires_enabled, stringResource(Res.string.skip_silence))
+                    },
+                checked = settings.skipSilenceInstant,
+                enabled = settings.skipSilence,
+            ) {
+                settings.skipSilenceInstant = it
+                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
             switch(
                 id = "keepPausedOnSongChange",
@@ -144,28 +132,19 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             inlineSlider(
                 id = "seekDuration",
                 title = stringResource(Res.string.seek_duration),
-                description =
-                    stringResource(
-                        when (host.platform) {
-                            SettingsPlatform.DESKTOP -> Res.string.seek_duration_description
-                            SettingsPlatform.ANDROID -> Res.string.seek_duration_description_android
-                            SettingsPlatform.IOS -> Res.string.seek_duration_description_skip_controls
-                        },
-                    ),
+                description = stringResource(Res.string.seek_duration_description_android),
                 valueLabel = stringResource(Res.string.settings_seconds_value, settings.seekDurationSeconds),
                 value = settings.seekDurationSeconds.toFloat(),
                 defaultValue = settings.defaultValue(settings::seekDurationSeconds).toFloat(),
                 range = 5f..30f,
                 steps = 4,
             ) { settings.seekDurationSeconds = it.roundToInt() }
-            if (host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "seekExtraSeconds",
-                    title = stringResource(Res.string.seek_seconds_addup),
-                    description = stringResource(Res.string.seek_seconds_addup_desc),
-                    checked = settings.seekExtraSeconds,
-                ) { settings.seekExtraSeconds = it }
-            }
+            switch(
+                id = "seekExtraSeconds",
+                title = stringResource(Res.string.seek_seconds_addup),
+                description = stringResource(Res.string.seek_seconds_addup_desc),
+                checked = settings.seekExtraSeconds,
+            ) { settings.seekExtraSeconds = it }
             switch(
                 id = "varispeed",
                 title = stringResource(Res.string.varispeed),
@@ -178,52 +157,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_PITCH, settings.playbackPitch)
                 }
             }
-            if (host.platform == SettingsPlatform.ANDROID) {
-                switch(
-                    id = "audioTrackPlaybackParams",
-                    title = stringResource(Res.string.audio_track_playback_params),
-                    description = stringResource(Res.string.audio_track_playback_params_description),
-                    checked = settings.audioTrackPlaybackParams,
-                ) { settings.audioTrackPlaybackParams = it }
-            }
-            if (host.platform == SettingsPlatform.DESKTOP) {
-                val playbackSpeed = host.playbackSpeedOverride ?: settings.playbackSpeed
-                inlineSlider(
-                    id = "playbackSpeed",
-                    title = stringResource(Res.string.playback_speed),
-                    description = host.playbackSpeedDescription,
-                    valueLabel = stringResource(Res.string.playback_speed_value, formatPlaybackSpeed(playbackSpeed)),
-                    value = playbackSpeed.coerceIn(0.5f, 2f),
-                    defaultValue = settings.defaultValue(settings::playbackSpeed),
-                    range = 0.5f..2f,
-                    steps = 29,
-                    enabled = host.playbackSpeedEnabled,
-                ) { value ->
-                    val rounded = (value * 20).roundToInt() / 20f
-                    settings.playbackSpeed = rounded
-                    host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_SPEED, rounded)
-                    if (settings.varispeed) {
-                        settings.playbackPitch = rounded
-                        host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_PITCH, rounded)
-                    }
-                }
-                if (!settings.varispeed) {
-                    val playbackPitchSemitones = playbackPitchToSemitones(settings.playbackPitch)
-                    inlineSlider(
-                        id = "playbackPitch",
-                        title = stringResource(Res.string.playback_pitch),
-                        valueLabel = formatPlaybackPitch(playbackPitchSemitones),
-                        value = playbackPitchSemitones,
-                        defaultValue = playbackPitchToSemitones(settings.defaultValue(settings::playbackPitch)),
-                        range = -12f..12f,
-                        steps = 479,
-                    ) { value ->
-                        val semitones = (value * 20).roundToInt() / 20f
-                        settings.playbackPitch = semitonesToPlaybackPitch(semitones)
-                        host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_PITCH, settings.playbackPitch)
-                    }
-                }
-            }
+            switch(
+                id = "audioTrackPlaybackParams",
+                title = stringResource(Res.string.audio_track_playback_params),
+                description = stringResource(Res.string.audio_track_playback_params_description),
+                checked = settings.audioTrackPlaybackParams,
+            ) { settings.audioTrackPlaybackParams = it }
         }
         group("sound", stringResource(Res.string.settings_sound)) {
             switch(
@@ -343,14 +282,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             switch(
                 id = "classicRecommendations",
                 title = stringResource(Res.string.classic_recommendations),
-                description =
-                    stringResource(
-                        if (host.platform == SettingsPlatform.DESKTOP) {
-                            Res.string.classic_recommendations_desc_desktop
-                        } else {
-                            Res.string.classic_recommendations_desc
-                        },
-                    ),
+                description = stringResource(Res.string.classic_recommendations_desc),
                 checked = settings.classicRecommendations,
             ) { settings.classicRecommendations = it }
             switch(
@@ -364,73 +296,59 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.auto_download_on_like),
                 checked = settings.autoDownloadOnLike,
             ) { enabled ->
-                if (host.platform == SettingsPlatform.ANDROID) {
-                    host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE, enabled)
-                } else {
-                    settings.autoDownloadOnLike = enabled
-                }
+                host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE, enabled)
             }
-            if (host.platform != SettingsPlatform.IOS) {
-                switch(
-                    id = "autoDownloadSavedCollections",
-                    title = stringResource(Res.string.auto_download_saved_collections),
-                    checked = settings.autoDownloadSavedCollections,
-                ) { enabled ->
-                    if (host.platform == SettingsPlatform.ANDROID) {
-                        host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_SAVED_COLLECTIONS, enabled)
-                    } else {
-                        settings.autoDownloadSavedCollections = enabled
-                    }
-                }
+            switch(
+                id = "autoDownloadSavedCollections",
+                title = stringResource(Res.string.auto_download_saved_collections),
+                checked = settings.autoDownloadSavedCollections,
+            ) { enabled ->
+                host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_SAVED_COLLECTIONS, enabled)
             }
         }
-        if (host.platform != SettingsPlatform.DESKTOP) {
-            group("device", stringResource(Res.string.appearance_misc)) {
-                if (host.platform == SettingsPlatform.ANDROID) {
-                    switch(
-                        "stopOnTaskClear",
-                        stringResource(Res.string.stop_music_on_task_clear),
-                        checked = settings.stopMusicOnTaskClear,
-                        description = stringResource(Res.string.settings_stop_on_close_summary),
-                    ) {
-                        settings.stopMusicOnTaskClear = it
-                    }
-                    switch(
-                        id = "resumeOnBluetoothConnect",
-                        title = stringResource(Res.string.resume_on_bluetooth_connect),
-                        description = stringResource(Res.string.resume_on_bluetooth_connect_desc),
-                        checked = settings.resumeOnBluetoothConnect,
-                    ) { settings.resumeOnBluetoothConnect = it }
-                }
-                switch(
-                    id = "pauseOnMute",
-                    title = stringResource(Res.string.pause_music_when_media_is_muted),
-                    description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
-                    checked = settings.pauseOnMute,
-                ) { settings.pauseOnMute = it }
-                val choices =
-                    listOf(
-                        SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),
-                        SettingsChoice(KeepScreenOnMode.PLAYER.name, stringResource(Res.string.appearance_player)),
-                        SettingsChoice(KeepScreenOnMode.LYRICS.name, stringResource(Res.string.lyrics)),
-                        SettingsChoice(
-                            KeepScreenOnMode.PLAYER_AND_LYRICS.name,
-                            stringResource(
-                                Res.string.keep_screen_on_both,
-                                stringResource(Res.string.lyrics),
-                                stringResource(Res.string.appearance_player),
-                            ),
-                        ),
-                    )
-                choice(
-                    id = "keepScreenOnMode",
-                    title = stringResource(Res.string.keep_screen_on),
-                    valueLabel = choices.first { it.id == settings.keepScreenOnMode.name }.label,
-                    choices = choices,
-                    selectedChoiceId = settings.keepScreenOnMode.name,
-                    description = stringResource(Res.string.settings_screen_awake_summary),
-                ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
+        group("device", stringResource(Res.string.appearance_misc)) {
+            switch(
+                "stopOnTaskClear",
+                stringResource(Res.string.stop_music_on_task_clear),
+                checked = settings.stopMusicOnTaskClear,
+                description = stringResource(Res.string.settings_stop_on_close_summary),
+            ) {
+                settings.stopMusicOnTaskClear = it
             }
+            switch(
+                id = "resumeOnBluetoothConnect",
+                title = stringResource(Res.string.resume_on_bluetooth_connect),
+                description = stringResource(Res.string.resume_on_bluetooth_connect_desc),
+                checked = settings.resumeOnBluetoothConnect,
+            ) { settings.resumeOnBluetoothConnect = it }
+            switch(
+                id = "pauseOnMute",
+                title = stringResource(Res.string.pause_music_when_media_is_muted),
+                description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
+                checked = settings.pauseOnMute,
+            ) { settings.pauseOnMute = it }
+            val choices =
+                listOf(
+                    SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),
+                    SettingsChoice(KeepScreenOnMode.PLAYER.name, stringResource(Res.string.appearance_player)),
+                    SettingsChoice(KeepScreenOnMode.LYRICS.name, stringResource(Res.string.lyrics)),
+                    SettingsChoice(
+                        KeepScreenOnMode.PLAYER_AND_LYRICS.name,
+                        stringResource(
+                            Res.string.keep_screen_on_both,
+                            stringResource(Res.string.lyrics),
+                            stringResource(Res.string.appearance_player),
+                        ),
+                    ),
+                )
+            choice(
+                id = "keepScreenOnMode",
+                title = stringResource(Res.string.keep_screen_on),
+                valueLabel = choices.first { it.id == settings.keepScreenOnMode.name }.label,
+                choices = choices,
+                selectedChoiceId = settings.keepScreenOnMode.name,
+                description = stringResource(Res.string.settings_screen_awake_summary),
+            ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
         }
     }
 }

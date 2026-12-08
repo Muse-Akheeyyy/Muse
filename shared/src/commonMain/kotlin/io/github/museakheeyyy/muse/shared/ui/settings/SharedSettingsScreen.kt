@@ -104,12 +104,10 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import io.github.museakheeyyy.muse.shared.generated.resources.*
-import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportProgressIndicator
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.CollapsingTopAppBar
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveSwitch
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
-import io.github.museakheeyyy.muse.shared.ui.components.SwipeBackLayout
 import io.github.museakheeyyy.muse.shared.ui.components.focusOutline
 import io.github.museakheeyyy.muse.shared.ui.components.singleLineMarquee
 import io.github.museakheeyyy.muse.shared.ui.equalizer.MetroEqScreen
@@ -283,9 +281,6 @@ internal fun SharedSettingsRegistryScreen(
                                     modifier = Modifier.singleLineMarquee(),
                                 )
                             }
-                            if (host.platform == SettingsPlatform.DESKTOP) {
-                                PlaylistImportProgressIndicator()
-                            }
                             IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                             }
@@ -345,13 +340,9 @@ internal fun SharedSettingsRegistryScreen(
                             onNavigate = { openPage(it, parentPageId = page.id) },
                             onSettingValueChanged = { settingsRevision++ },
                             onRefresh = host.pageRefresh(page.id),
-                            platform = host.platform,
                         )
                     }
                 }
-            }
-            val previousContent: @Composable () -> Unit = {
-                compactContent(previousPageId, null)
             }
             PredictiveNavigationContent(
                 targetState = selectedPageId,
@@ -364,13 +355,7 @@ internal fun SharedSettingsRegistryScreen(
                     if (pageId == null) {
                         compactContent(null, highlightedItemId)
                     } else {
-                        SwipeBackLayout(
-                            enabled = host.platform == SettingsPlatform.IOS,
-                            onBack = ::closePage,
-                            previousContent = previousContent,
-                        ) {
-                            compactContent(pageId, highlightedItemId)
-                        }
+                        compactContent(pageId, highlightedItemId)
                     }
                 }
             }
@@ -394,29 +379,20 @@ private fun CompactSettingsHome(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             CollapsingTopAppBar(
-                title = host.title ?: stringResource(Res.string.settings).takeUnless { host.platform == SettingsPlatform.DESKTOP },
+                title = host.title ?: stringResource(Res.string.settings),
                 navigationIcon = {
-                    if (host.platform != SettingsPlatform.DESKTOP) {
-                        IconButton(
-                            onClick = host.onClose,
-                            modifier =
-                                Modifier.focusProperties {
-                                    if (isTv) down = contentFocusRequester
-                                },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
-                        }
+                    IconButton(
+                        onClick = host.onClose,
+                        modifier =
+                            Modifier.focusProperties {
+                                if (isTv) down = contentFocusRequester
+                            },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                 },
-                actions = {
-                    if (host.platform == SettingsPlatform.DESKTOP) {
-                        PlaylistImportProgressIndicator()
-                        IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
-                        }
-                    }
-                },
+                actions = {},
                 colors =
                     TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
@@ -473,7 +449,6 @@ private fun CompactSettingsDetail(
     onNavigate: (SettingsPageId) -> Unit,
     onSettingValueChanged: () -> Unit,
     onRefresh: (() -> Unit)? = null,
-    platform: SettingsPlatform? = null,
 ) {
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
@@ -496,11 +471,7 @@ private fun CompactSettingsDetail(
                         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                 },
-                actions = {
-                    if (platform == SettingsPlatform.DESKTOP) {
-                        PlaylistImportProgressIndicator()
-                    }
-                },
+                actions = {},
                 colors =
                     TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,

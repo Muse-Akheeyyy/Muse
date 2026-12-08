@@ -105,27 +105,18 @@ fun settingsPageSubtitle(
 
 @Composable
 internal fun CanvasContentOrderSetting(
-    platform: SettingsPlatform,
     canvasEnabled: Boolean,
     animatedCoversEnabled: Boolean,
 ) {
     val settings = Settings.shared
-    val contentOrder = CanvasContentSource.parseOrder(settings.canvasContentOrder)
-    val availableSources =
-        contentOrder.filter {
-            when (platform) {
-                SettingsPlatform.ANDROID -> true
-                SettingsPlatform.DESKTOP -> it != CanvasContentSource.YOUTUBE_MUSIC_VIDEO
-                SettingsPlatform.IOS -> it == CanvasContentSource.APPLE_MUSIC
-            }
-        }
+    val availableSources = CanvasContentSource.parseOrder(settings.canvasContentOrder)
     val enabledSources = CanvasContentSource.parseEnabled(settings.canvasEnabledSources)
 
     fun move(
         source: CanvasContentSource,
         other: CanvasContentSource,
     ) {
-        val updated = contentOrder.toMutableList()
+        val updated = availableSources.toMutableList()
         val sourceIndex = updated.indexOf(source)
         val otherIndex = updated.indexOf(other)
         updated[sourceIndex] = other
@@ -175,7 +166,7 @@ internal fun CanvasContentOrderSetting(
                     onCheckedChange = { enabled ->
                         val updated = if (enabled) enabledSources + source else enabledSources - source
                         settings.canvasEnabledSources =
-                            if (updated.isEmpty()) "NONE" else contentOrder.filter { it in updated }.joinToString(",") { it.name }
+                            if (updated.isEmpty()) "NONE" else availableSources.filter { it in updated }.joinToString(",") { it.name }
                     },
                 )
             }

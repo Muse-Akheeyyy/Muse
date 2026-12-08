@@ -25,7 +25,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.copied
 import io.github.museakheeyyy.muse.shared.ui.settings.IntegrationPlaybackState
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
-import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPlatform
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedIntegrationsHost
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedIntegrationsScreen
 import kotlinx.coroutines.delay
@@ -60,7 +59,6 @@ fun IntegrationsScreen(
     SharedIntegrationsScreen(
         host =
             SharedIntegrationsHost(
-                platform = SettingsPlatform.ANDROID,
                 onClose = onNavigateBack,
                 bottomContentPadding = LocalMiniPlayerBottomInset.current,
                 initialPage = initialPage,
