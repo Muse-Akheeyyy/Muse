@@ -123,7 +123,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.lyrics_provided_by
 import io.github.museakheeyyy.muse.shared.generated.resources.more_lyrics_options
 import io.github.museakheeyyy.muse.shared.generated.resources.more_options
 import io.github.museakheeyyy.muse.shared.generated.resources.next
-import io.github.museakheeyyy.muse.shared.generated.resources.now_playing
 import io.github.museakheeyyy.muse.shared.generated.resources.pause
 import io.github.museakheeyyy.muse.shared.generated.resources.play
 import io.github.museakheeyyy.muse.shared.generated.resources.previous
@@ -161,9 +160,12 @@ import io.github.museakheeyyy.muse.shared.ui.components.VintageClassicControls
 import io.github.museakheeyyy.muse.shared.ui.components.VintageClassicControlsText
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControls
 import io.github.museakheeyyy.muse.shared.ui.components.VintagePlayerControlsText
+import io.github.museakheeyyy.muse.shared.ui.components.classicPlayerControlContainerColor
+import io.github.museakheeyyy.muse.shared.ui.components.classicPlayerControlContentColor
 import io.github.museakheeyyy.muse.shared.ui.components.formatSleepTimerRemaining
 import io.github.museakheeyyy.muse.shared.ui.components.hasPreviousTrack
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
+import io.github.museakheeyyy.muse.shared.ui.components.isLightPlayerAppTheme
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.ActiveLyricsLineContent
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsOffsetEditor
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsView
@@ -329,6 +331,7 @@ internal fun TabletPlayerContent(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 LandscapePlayerCollapseButton(
+                                    isClassic = playerType == PlayerType.CLASSIC,
                                     buttonSize = topButtonSize,
                                     onClick = {
                                         hapticManager.perform(HapticEvent.PRESS)
@@ -353,7 +356,6 @@ internal fun TabletPlayerContent(
                                                 hapticManager.perform(HapticEvent.PRESS)
                                                 playerConnection?.setVideoMode(true)
                                             },
-                                            modifier = Modifier.playerControlBlend(),
                                         )
                                     } else {
                                         LandscapePlayerModeSwitcher(
@@ -378,6 +380,7 @@ internal fun TabletPlayerContent(
                                 ) {
                                     LandscapePlayerCastButton(
                                         isCasting = castState.isConnected,
+                                        isClassic = playerType == PlayerType.CLASSIC,
                                         buttonSize = topButtonSize,
                                         onClick = {
                                             hapticManager.perform(HapticEvent.PRESS)
@@ -791,19 +794,35 @@ private fun LandscapePlayerModeSwitcher(
 
 @Composable
 private fun LandscapePlayerCollapseButton(
+    isClassic: Boolean,
     buttonSize: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
     FilledIconButton(
         onClick = onClick,
         shapes = IconButtonDefaults.shapes(shape = CircleShape),
         colors =
             IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                containerColor =
+                    if (isClassic) {
+                        classicPlayerControlContainerColor()
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    },
+                contentColor =
+                    if (isClassic) {
+                        classicPlayerControlContentColor()
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    },
             ),
-        modifier = modifier.size(buttonSize).tvFocusHighlight(CircleShape).playerControlBlend(),
+        modifier =
+            modifier
+                .size(buttonSize)
+                .tvFocusHighlight(CircleShape)
+                .then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend()),
     ) {
         Icon(
             imageVector = MetrolistIcons.Default.Close,
@@ -816,26 +835,28 @@ private fun LandscapePlayerCollapseButton(
 @Composable
 private fun LandscapePlayerCastButton(
     isCasting: Boolean,
+    isClassic: Boolean,
     buttonSize: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
     FilledIconButton(
         onClick = onClick,
         shapes = IconButtonDefaults.shapes(shape = CircleShape),
         colors =
             IconButtonDefaults.filledIconButtonColors(
                 containerColor =
-                    if (isCasting) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
+                    when {
+                        isCasting -> MaterialTheme.colorScheme.primary
+                        isClassic -> classicPlayerControlContainerColor()
+                        else -> MaterialTheme.colorScheme.surfaceVariant
                     },
                 contentColor =
-                    if (isCasting) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    when {
+                        isCasting -> MaterialTheme.colorScheme.onPrimary
+                        isClassic -> classicPlayerControlContentColor()
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
             ),
         modifier =
@@ -843,8 +864,13 @@ private fun LandscapePlayerCastButton(
                 .size(buttonSize)
                 .tvFocusHighlight(
                     CircleShape,
-                    color = if (isCasting) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-                ).playerControlBlend(),
+                    color =
+                        when {
+                            isCasting -> MaterialTheme.colorScheme.onPrimary
+                            isClassic -> classicPlayerControlContentColor()
+                            else -> MaterialTheme.colorScheme.primary
+                        },
+                ).then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend()),
     ) {
         Icon(
             imageVector = if (isCasting) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
@@ -1024,7 +1050,8 @@ internal fun LandscapePlayerContent(
                             hapticManager.perform(HapticEvent.PRESS)
                             onIsLyricsVisibleChange(!uiState.isLyricsVisible)
                         },
-                        contentColor = controlsColor,
+                        iconColor = MaterialTheme.colorScheme.primary,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         horizontalPadding = 0.dp,
                         verticalPadding = if (compactHeight) 0.dp else 12.dp,
                     )
@@ -1145,7 +1172,6 @@ internal fun LandscapePlayerContent(
                             hapticManager.perform(HapticEvent.PRESS)
                             playerConnection?.setVideoMode(true)
                         },
-                        modifier = Modifier.playerControlBlend(),
                     )
                 } else {
                     LandscapePlayerModeSwitcher(
