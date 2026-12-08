@@ -434,11 +434,6 @@ val generateBuildConfig =
                 """
                 package io.github.museakheeyyy.muse.shared
 
-                import kotlin.experimental.ExperimentalObjCRefinement
-                import kotlin.native.HiddenFromObjC
-
-                @OptIn(ExperimentalObjCRefinement::class)
-                @HiddenFromObjC
                 object BuildConfig {
                     const val LASTFM_API_KEY = "${inputs.properties["lastFmKey"]}"
                     const val LASTFM_SECRET = "${inputs.properties["lastFmSecret"]}"
