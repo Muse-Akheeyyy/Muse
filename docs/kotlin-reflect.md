@@ -1,6 +1,6 @@
 # Running without kotlin-reflect
 
-Android and desktop exclude `kotlin-reflect` from runtime configurations in `androidApp/build.gradle.kts`, `shared/build.gradle.kts` and `desktopApp/build.gradle.kts`. Ktor brings it in transitively, but the app does not use its reflective server paths.
+Android excludes `kotlin-reflect` from runtime configurations in `androidApp/build.gradle.kts` and `shared/build.gradle.kts`. Ktor brings it in transitively, but the app does not use its reflective server paths.
 
 ## Requirements
 
@@ -17,9 +17,7 @@ Recheck the exclusion before upgrading Ktor or changing server initialization:
 
 Optional Ktor code still references `kotlin.reflect.full.KCallables`, `kotlin.reflect.full.KClasses` and `kotlin.reflect.jvm.ReflectJvmMapping`. ProGuard rules suppress those warnings and `KClassifiers` for the removed `receive(KClass)` path. Keep the suppression list narrow. A new call to the same missing helper may produce no new shrinker warning, so a successful build does not prove safety.
 
-`:shared:testServerWithoutReflection` checks the embedded server with `ReflectionFactoryImpl` unavailable and the development property enabled. It runs through `:shared:desktopTest` with its own data directory. Select a suite with `:shared:testServerWithoutReflection --tests <suite>`.
-
-Desktop package verification rejects reflection JARs or repackaged implementations. Check Android resolution with:
+CI runs the shared backend suites through `:shared:testAndroidHostTest`. Check that they stay green after server changes, then verify Android resolution with:
 
 ```bash
 ./gradlew :androidApp:dependencyInsight --configuration releaseRuntimeClasspath --dependency kotlin-reflect
