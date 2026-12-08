@@ -102,6 +102,7 @@ import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.targetHeight
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
+import io.github.museakheeyyy.muse.shared.ui.components.LocalPlayerAppColorScheme
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuActionGroup
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuPrimaryActions
@@ -155,6 +156,7 @@ fun PlayerMenu(
     onShowSongDetails: () -> Unit = onDismiss,
     extraActions: List<PlayerMenuAction> = emptyList(),
 ) {
+    val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
     val suggestedToHostText = stringResource(Res.string.suggested_to_host)
 
     val uiState by playerViewModel.uiState.collectAsState()
@@ -373,9 +375,9 @@ fun PlayerMenu(
                                                 modifier = Modifier.weight(1f),
                                                 colors =
                                                     SliderDefaults.colors(
-                                                        thumbColor = MaterialTheme.colorScheme.primary,
-                                                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                                                        inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                                                        thumbColor = appColorScheme.primary,
+                                                        activeTrackColor = appColorScheme.primary,
+                                                        inactiveTrackColor = appColorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                                                     ),
                                             )
 

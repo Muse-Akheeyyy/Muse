@@ -54,6 +54,7 @@ shared/src/iosMain/
 shared/src/iosTest/
 shared/src/skikoMain/
 .github/actions/cache-rust-toolchain/
+.github/actions/desktop-ffmpeg/
 .github/actions/generate-icons/
 .github/actions/prepare-linux-webview/
 .github/actions/upload-desktop-sentry/
@@ -68,7 +69,7 @@ shared/src/skikoMain/
 .github/workflows/build-desktop-native.yml
 .github/workflows/build-desktop.yml
 .github/workflows/build-ios.yml
-.github/workflows/nightly.yml.disabled
+.github/workflows/nightly.yml
 .github/workflows/reusable-desktop-linux.yml
 .github/workflows/reusable-desktop-macos.yml
 .github/workflows/reusable-desktop-native.yml
