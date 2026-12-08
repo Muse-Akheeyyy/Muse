@@ -93,7 +93,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.rememberHingeSplitState
 import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.tv.TvReorderScrollTarget
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import org.jetbrains.compose.resources.DrawableResource
@@ -506,11 +505,7 @@ fun PlaylistContent(
                                                 modifier =
                                                     Modifier
                                                         .fillMaxSize()
-                                                        .padding(end = 16.dp)
-                                                        .desktopArrowScroll(
-                                                            activeListState,
-                                                            enabled = reorderableState?.isAnyItemDragging != true,
-                                                        ),
+                                                        .padding(end = 16.dp),
                                             ) {
                                                 itemsIndexed(displayedSongs, key = {
                                                     index,
@@ -605,11 +600,7 @@ fun PlaylistContent(
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .onGloballyPositioned { listTop = it.positionInWindow().y }
-                                    .desktopArrowScroll(
-                                        activeListState,
-                                        enabled = reorderableState?.isAnyItemDragging != true,
-                                    ),
+                                    .onGloballyPositioned { listTop = it.positionInWindow().y },
                             contentPadding = contentPadding,
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {

@@ -124,7 +124,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.rememberHingeSplitState
 import io.github.museakheeyyy.muse.shared.ui.navigation.rememberNavigationMotion
 import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
@@ -563,7 +562,7 @@ private fun SettingsNavigationPane(
             val navigationListState = rememberLazyListState()
             DragScrollableColumn(
                 state = navigationListState,
-                modifier = Modifier.fillMaxSize().desktopArrowScroll(navigationListState),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -615,7 +614,7 @@ private fun SettingsHomeList(
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
     ) {
@@ -867,7 +866,7 @@ private fun SettingsPageList(
             } else {
                 DragScrollableColumn(
                     state = listState,
-                    modifier = Modifier.weight(1f).fillMaxWidth().desktopArrowScroll(listState),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding =
                         if (fixedPreview) {
                             PaddingValues(
@@ -956,7 +955,7 @@ private fun SettingsPullToRefreshPageList(
     ) {
         DragScrollableColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding,
             content = content,
         )

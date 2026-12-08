@@ -199,7 +199,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.highResolutionArtworkUrl
@@ -516,7 +515,7 @@ private fun ArtistScreenContent(
                             size = Size(size.width, size.height - top + radius),
                             cornerRadius = CornerRadius(radius),
                         )
-                    }.desktopArrowScroll(listState)
+                    }
                     .then(contentFocus)
                     .then(
                         if (isPlaceholder) {

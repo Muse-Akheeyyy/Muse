@@ -134,5 +134,5 @@ fun Modifier.carouselScroll(
             horizontal = true,
             reverseDirection = layoutDirection == LayoutDirection.Rtl,
             flingBehavior = dragFlingBehavior,
-        ).desktopArrowScroll(state, horizontal = true)
+        )
 }

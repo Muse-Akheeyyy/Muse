@@ -131,7 +131,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.theme.gridCellShape
 import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.isDesktop
@@ -268,7 +267,7 @@ fun PodcastContent(
             else -> {
                 DragScrollableColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).then(contentFocus),
+                    modifier = Modifier.fillMaxSize().then(contentFocus),
                     contentPadding =
                         PaddingValues(
                             start = 16.dp,

@@ -79,7 +79,6 @@ import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.focusOutline
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -206,7 +205,7 @@ internal fun SettingsSearchResults(
         val listState = rememberLazyListState()
         DragScrollableColumn(
             state = listState,
-            modifier = modifier.fillMaxSize().desktopArrowScroll(listState),
+            modifier = modifier.fillMaxSize(),
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {

@@ -164,7 +164,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.artistArtworkShape
 import io.github.museakheeyyy.muse.shared.ui.utils.artworkBlur
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.forLazyRow
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.supportsNativeBlur
@@ -436,7 +435,7 @@ private fun SearchEmptyState(
     val listState = rememberLazyListState()
     DragScrollableColumn(
         state = listState,
-        modifier = modifier.fillMaxWidth().desktopArrowScroll(listState),
+        modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
@@ -715,7 +714,6 @@ private fun SearchSuggestionsList(
         modifier =
             modifier
                 .fillMaxWidth()
-                .desktopArrowScroll(listState)
                 .focusGroup()
                 .focusRestorer(),
         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp + bottomContentPadding),
@@ -1030,8 +1028,7 @@ private fun SearchResultsList(
                 .fillMaxWidth()
                 .focusRequester(resultsFocusRequester)
                 .focusGroup()
-                .focusRestorer()
-                .desktopArrowScroll(listState),
+                .focusRestorer(),
         contentPadding = PaddingValues(bottom = 24.dp + bottomContentPadding),
     ) {
         item(key = "search_filter_top_safe_space") {
