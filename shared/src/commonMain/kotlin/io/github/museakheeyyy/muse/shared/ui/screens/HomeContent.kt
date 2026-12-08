@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -104,7 +103,6 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
-import io.github.museakheeyyy.muse.shared.ui.components.DesktopHorizontalScrollControls
 import io.github.museakheeyyy.muse.shared.ui.components.GenreCard
 import io.github.museakheeyyy.muse.shared.ui.components.SectionTitle
 import io.github.museakheeyyy.muse.shared.ui.components.SpeedDialGrid
@@ -121,7 +119,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.viewmodels.HomePaginationTrigger
 import io.github.museakheeyyy.muse.shared.viewmodels.HomeViewModel.HomeUiState
 import org.jetbrains.compose.resources.stringResource
@@ -313,18 +310,6 @@ private fun rememberHomePagination(
                 }
             }
         }
-
-    // Desktop mouse dragging and arrow keys scroll the list directly, without nested scroll events.
-    LaunchedEffect(listState) {
-        if (!isDesktop) return@LaunchedEffect
-        var previous = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
-        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { position ->
-            if (position.first > previous.first || (position.first == previous.first && position.second > previous.second)) {
-                scrollRevision++
-            }
-            previous = position
-        }
-    }
 
     LaunchedEffect(lifecycle, listState, uiState.selectedChip, uiState.isRefreshing) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -594,21 +579,19 @@ internal fun DefaultHomeShelf(
 
         if (isVideoShelf) {
             val state = rememberCarouselState { shelf.items.size }
-            DesktopHorizontalScrollControls(state) {
-                VideoShelf(
-                    items = shelf.items,
-                    showDurationBadge = true,
-                    onItemClick = onVideoItemClick,
-                    onItemLongClick = onItemLongClick,
-                    isWide = isWide,
-                    currentSongId = currentSongId,
-                    isPlaying = isPlaying,
-                    isItemEnabled = isItemEnabled,
-                    onArtistClick = onArtistClick,
-                    onAlbumClick = onAlbumClick,
-                    state = state,
-                )
-            }
+            VideoShelf(
+                items = shelf.items,
+                showDurationBadge = true,
+                onItemClick = onVideoItemClick,
+                onItemLongClick = onItemLongClick,
+                isWide = isWide,
+                currentSongId = currentSongId,
+                isPlaying = isPlaying,
+                isItemEnabled = isItemEnabled,
+                onArtistClick = onArtistClick,
+                onAlbumClick = onAlbumClick,
+                state = state,
+            )
             return@Column
         }
         when (shelf.style) {
@@ -756,40 +739,38 @@ private fun HomeCarouselShelf(
 ) {
     val imageSize = CarouselItemSize
     val state = rememberCarouselState { shelf.items.size }
-    DesktopHorizontalScrollControls(state) {
-        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
-        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(state))
-        HorizontalMultiBrowseCarousel(
-            state = state,
-            flingBehavior = carouselFling,
-            preferredItemWidth = imageSize,
-            itemSpacing = CarouselItemSpacing,
-            contentPadding = PaddingValues(0.dp),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = if (isWide) 24.dp else 16.dp)
-                    .clip(RoundedCornerShape(CarouselItemCornerRadius))
-                    .carouselScroll(state, carouselFling),
-        ) { index ->
-            val item = shelf.items[index]
-            CarouselItem(
-                item,
-                imageSize,
-                imageSize,
-                isWide,
-                isItemEnabled,
-                onItemClick,
-                onItemLongClick,
-                onArtistClick,
-                onAlbumClick,
-                onPlayAlbum,
-                currentSongId,
-                isPlaying,
-                carouselItemDrawInfo,
-                Modifier.maskClip(carouselArtworkShape(item)),
-            )
-        }
+    // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+    val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(state))
+    HorizontalMultiBrowseCarousel(
+        state = state,
+        flingBehavior = carouselFling,
+        preferredItemWidth = imageSize,
+        itemSpacing = CarouselItemSpacing,
+        contentPadding = PaddingValues(0.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = if (isWide) 24.dp else 16.dp)
+                .clip(RoundedCornerShape(CarouselItemCornerRadius))
+                .carouselScroll(state, carouselFling),
+    ) { index ->
+        val item = shelf.items[index]
+        CarouselItem(
+            item,
+            imageSize,
+            imageSize,
+            isWide,
+            isItemEnabled,
+            onItemClick,
+            onItemLongClick,
+            onArtistClick,
+            onAlbumClick,
+            onPlayAlbum,
+            currentSongId,
+            isPlaying,
+            carouselItemDrawInfo,
+            Modifier.maskClip(carouselArtworkShape(item)),
+        )
     }
 }
 
@@ -977,27 +958,25 @@ private fun HomeSpeedDialShelf(
 ) {
     val horizontalPadding = if (isWide) 24.dp else 16.dp
     val gridState = rememberLazyGridState()
-    DesktopHorizontalScrollControls(gridState) {
-        SpeedDialGrid(
-            items = shelf.items,
-            pinnedIds = shelf.speedDialPinnedIds ?: emptyList(),
-            surprisePinned = shelf.speedDialSurprisePinned ?: false,
-            onItemClick = onItemClick,
-            onShowSpeedDialMenu = onShowSpeedDialMenu,
-            onShowSpeedDialSecondaryMenu = onShowSpeedDialSecondaryMenu,
-            onShowSurpriseMenu = onShowSurpriseMenu,
-            onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
-            currentSongId = currentSongId,
-            isPlaying = isPlaying,
-            isItemEnabled = isItemEnabled,
-            isLandscape = isLandscape,
-            surpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
-            modifier = if (isLandscape) Modifier else Modifier.padding(horizontal = horizontalPadding),
-            contentPadding = if (isLandscape) PaddingValues(horizontal = horizontalPadding) else PaddingValues(0.dp),
-            landscapeMaxItemSize = if (isWide) 170.dp else 136.dp,
-            gridState = gridState,
-        )
-    }
+    SpeedDialGrid(
+        items = shelf.items,
+        pinnedIds = shelf.speedDialPinnedIds ?: emptyList(),
+        surprisePinned = shelf.speedDialSurprisePinned ?: false,
+        onItemClick = onItemClick,
+        onShowSpeedDialMenu = onShowSpeedDialMenu,
+        onShowSpeedDialSecondaryMenu = onShowSpeedDialSecondaryMenu,
+        onShowSurpriseMenu = onShowSurpriseMenu,
+        onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
+        currentSongId = currentSongId,
+        isPlaying = isPlaying,
+        isItemEnabled = isItemEnabled,
+        isLandscape = isLandscape,
+        surpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
+        modifier = if (isLandscape) Modifier else Modifier.padding(horizontal = horizontalPadding),
+        contentPadding = if (isLandscape) PaddingValues(horizontal = horizontalPadding) else PaddingValues(0.dp),
+        landscapeMaxItemSize = if (isWide) 170.dp else 136.dp,
+        gridState = gridState,
+    )
 }
 
 @Composable
@@ -1062,23 +1041,6 @@ private fun HomeGallery(
                 }
             }
         }
-    }
-    if (isDesktop) {
-        val state = rememberLazyListState()
-        val flingBehavior = rememberGalleryFlingBehavior()
-        DesktopHorizontalScrollControls(state) {
-            LazyRow(
-                state = state,
-                horizontalArrangement = Arrangement.spacedBy(pageSpacing),
-                contentPadding = contentPadding,
-                modifier = galleryModifier.carouselScroll(state, flingBehavior),
-            ) {
-                items(pageCount, key = { page -> shelf.items[page * rows].homeKey(shelf.key, page * rows) }) { page ->
-                    pageContent(page)
-                }
-            }
-        }
-        return
     }
     val state = rememberPagerState { pageCount }
     val flingBehavior =

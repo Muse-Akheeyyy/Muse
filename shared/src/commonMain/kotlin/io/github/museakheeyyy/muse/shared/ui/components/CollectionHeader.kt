@@ -36,17 +36,6 @@ import org.jetbrains.compose.resources.stringResource
 
 val CollectionHeaderHorizontalPadding = 16.dp
 
-internal fun mediumCollectionArtworkSize(
-    contentWidth: Dp,
-    contentHeight: Dp,
-): Dp =
-    minOf(
-        256.dp,
-        (contentWidth - CollectionHeaderHorizontalPadding * 2 - 24.dp) * 0.4f,
-        // Lazy headers have unbounded height; use the viewport to leave room for songs.
-        contentHeight.coerceAtLeast(0.dp) * 0.4f,
-    )
-
 fun collectionCoverShape(): RoundedCornerShape = RoundedCornerShape(uiEnhanced(8.dp, 28.dp))
 
 fun collectionInfoCardShape(): RoundedCornerShape = RoundedCornerShape(uiEnhanced(8.dp, 20.dp))

@@ -88,7 +88,6 @@ import io.github.museakheeyyy.muse.shared.constants.GridTileSpacing
 import io.github.museakheeyyy.muse.shared.constants.currentGridCells
 import io.github.museakheeyyy.muse.shared.constants.gridTileColumns
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.display_density
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_downloaded
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_library
 import io.github.museakheeyyy.muse.shared.generated.resources.library_albums_liked_empty
@@ -120,7 +119,6 @@ import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItemKey
 import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItemType
 import io.github.museakheeyyy.muse.shared.settings.LibraryContentSort
 import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
-import io.github.museakheeyyy.muse.shared.settings.LibraryGridColumnsRange
 import io.github.museakheeyyy.muse.shared.settings.LibraryGridPinch
 import io.github.museakheeyyy.muse.shared.settings.LibrarySorting
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -156,7 +154,6 @@ import io.github.museakheeyyy.muse.shared.ui.player.staticConnectedLeadingButton
 import io.github.museakheeyyy.muse.shared.ui.player.staticConnectedTrailingButtonShapes
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.viewmodels.LibraryPresentation
 import io.github.museakheeyyy.muse.shared.viewmodels.LibraryPresentationInput
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -615,8 +612,7 @@ fun LibraryContent(
                                         Modifier.draggableHandle(
                                             enabled = reorderEnabled,
                                             onDragStarted = { haptics.perform(HapticEvent.DRAG_START) },
-                                            dragGestureDetector =
-                                                if (isDesktop) DragGestureDetector.Press else DragGestureDetector.LongPress,
+                                            dragGestureDetector = DragGestureDetector.LongPress,
                                         )
                                     itemContainer(
                                         HiddenLibraryItem.from(item),
@@ -713,8 +709,6 @@ private fun LibraryHeader(
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     var sortMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
-    var gridSizeExpanded by remember { mutableStateOf(false) }
-    var gridSizeMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val ascending = sorting.direction == SortDirection.ASCENDING
@@ -892,26 +886,6 @@ private fun LibraryHeader(
                     Icon(
                         if (isSearchOpen) MetrolistIcons.Default.Close else MetrolistIcons.Default.Search,
                         contentDescription = text.search,
-                    )
-                }
-            }
-            if (isDesktop && isGridView) {
-                Box(Modifier.trackPressPosition { gridSizeMenuOffset = it.round() }) {
-                    FilledTonalIconButton(
-                        onClick = { gridSizeExpanded = true },
-                        modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape).menuAnchorSemantics(gridSizeExpanded),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(MetrolistIcons.Outlined.Tune, contentDescription = stringResource(Res.string.display_density))
-                    }
-                    ExpressiveSelectionMenu(
-                        expanded = gridSizeExpanded,
-                        onDismissRequest = { gridSizeExpanded = false },
-                        anchorOffset = gridSizeMenuOffset,
-                        options = LibraryGridColumnsRange.toList(),
-                        selectedOption = Settings.shared.libraryGridColumns,
-                        optionLabel = { it.toString() },
-                        onOptionSelected = { Settings.shared.libraryGridColumns = it },
                     )
                 }
             }

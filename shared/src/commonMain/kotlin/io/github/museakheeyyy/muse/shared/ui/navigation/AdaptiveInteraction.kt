@@ -2,9 +2,8 @@ package io.github.museakheeyyy.muse.shared.ui.navigation
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 
-val LocalUseDesktopUi = staticCompositionLocalOf { isDesktop }
+val LocalUseDesktopUi = staticCompositionLocalOf { false }
 
 val DesktopContentMaxWidth = 1200.dp
 

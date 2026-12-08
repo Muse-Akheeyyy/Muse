@@ -1,10 +1,8 @@
 package io.github.museakheeyyy.muse.shared.ui.components.images
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -25,7 +23,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Scale
 import io.github.museakheeyyy.muse.shared.ui.player.ShareMiniPlayerArtwork
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.rememberCachedArtworkPreview
 
 @Composable
@@ -70,8 +67,7 @@ fun AsyncImage(
     Box(
         modifier =
             (if (shape != null) modifier.clip(shape) else modifier)
-                .then(sizeResolver)
-                .then(if (isDesktop) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else Modifier),
+                .then(sizeResolver),
     ) {
         if (!url.isNullOrBlank() && !showImage && preview == null) {
             if (previewUrl != null && previewUrl != url) {
