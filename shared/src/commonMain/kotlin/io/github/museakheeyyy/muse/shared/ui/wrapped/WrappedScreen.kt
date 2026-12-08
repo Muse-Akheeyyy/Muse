@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -41,10 +40,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
@@ -56,10 +51,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -129,7 +122,6 @@ import io.github.museakheeyyy.muse.shared.db.historyChanges
 import io.github.museakheeyyy.muse.shared.db.refreshYouTubeHistory
 import io.github.museakheeyyy.muse.shared.db.wrappedStatisticsSnapshot
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.days
 import io.github.museakheeyyy.muse.shared.generated.resources.logo
 import io.github.museakheeyyy.muse.shared.generated.resources.n_album
@@ -191,7 +183,6 @@ import io.github.museakheeyyy.muse.shared.ui.statistics.StatisticsShareDialog
 import io.github.museakheeyyy.muse.shared.ui.statistics.epochRange
 import io.github.museakheeyyy.muse.shared.ui.statistics.rememberStatisticsFormatter
 import io.github.museakheeyyy.muse.shared.ui.statistics.statisticsDateRangeLabel
-import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
@@ -314,9 +305,6 @@ fun WrappedScreen(
     onBack: () -> Unit,
     onExport: suspend (ImageBitmap) -> Boolean,
     exportLabel: String,
-    desktopLayout: Boolean = false,
-    bottomContentPadding: Dp = 0.dp,
-    showBackButton: Boolean = false,
     onHomeCardRetired: (message: String) -> Unit = {},
 ) {
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
@@ -413,11 +401,6 @@ fun WrappedScreen(
             val result = snapshot
             if (loadFailed || result == null || result.totals.playCount == 0) {
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                    if (showBackButton || desktopLayout) {
-                        IconButton(onClick = onBack, modifier = Modifier.padding(8.dp)) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
-                        }
-                    }
                     when {
                         // Either refresh may still supply plays absent from the current snapshot.
                         (loading && result == null) ||
@@ -453,10 +436,7 @@ fun WrappedScreen(
                     playbackController,
                     onExport,
                     exportLabel,
-                    desktopLayout,
-                    bottomContentPadding,
                     onBack,
-                    showBackButton,
                     listOfNotNull(
                         stringResource(Res.string.wrapped_share_history_note),
                         stringResource(Res.string.wrapped_share_sync_failed).takeIf { syncFailed },
@@ -507,10 +487,7 @@ private fun WrappedReport(
     playbackController: PlaybackController,
     onExport: suspend (ImageBitmap) -> Boolean,
     exportLabel: String,
-    desktopLayout: Boolean,
-    bottomContentPadding: Dp,
     onBack: () -> Unit,
-    showBackButton: Boolean,
     shareFooter: String,
     onHomeCardRetired: (message: String) -> Unit,
 ) {
@@ -691,7 +668,7 @@ private fun WrappedReport(
         }
     val pager = rememberPagerState { chapters.size }
     val chapterSongs = remember(snapshot, chapters) { wrappedChapterSongs(snapshot, chapters) }
-    val soundtrack = rememberWrappedSoundtrack(playbackController, chapterSongs, pager.settledPage, desktopLayout)
+    val soundtrack = rememberWrappedSoundtrack(playbackController, chapterSongs, pager.settledPage)
     var soundtrackStarted by rememberSaveable { mutableStateOf(false) }
     // The soundtrack starts by itself once, as soon as playback allows it; turning it off is respected.
     LaunchedEffect(soundtrack.available) {
@@ -731,70 +708,7 @@ private fun WrappedReport(
     }
     val current = chapters[pager.currentPage.coerceIn(0, chapters.lastIndex)]
     val palette = wrappedPalette(current)
-    val foreground = if (desktopLayout) MaterialTheme.colorScheme.onSurface else palette.ink
-    if (desktopLayout) {
-        CompositionLocalProvider(LocalContentColor provides foreground) {
-            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
-                    }
-                    Text(
-                        stringResource(Res.string.wrapped),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    WrappedSoundtrackButton(soundtrack, foreground, MaterialTheme.colorScheme.surface)
-                    FilledTonalButton(onClick = { sharing = true }, shapes = ButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.Outlined.Share, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(Res.string.wrapped_share_summary))
-                    }
-                }
-                val grid = rememberLazyGridState()
-                DragScrollableGrid(
-                    columns = GridCells.Adaptive(400.dp),
-                    state = grid,
-                    modifier =
-                        Modifier
-                            .widthIn(max = 1200.dp)
-                            .fillMaxSize()
-                            .align(Alignment.CenterHorizontally),
-                    contentPadding = PaddingValues(start = 24.dp, top = 12.dp, end = 24.dp, bottom = bottomContentPadding + 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                ) {
-                    items(chapters, key = { it.name }, span = {
-                        GridItemSpan(if (it == WrappedChapter.COVER || it == WrappedChapter.SUMMARY) maxLineSpan else 1)
-                    }) { chapter ->
-                        Surface(shape = RoundedCornerShape(32.dp), color = Color.Transparent) {
-                            Box {
-                                WrappedBackdrop(listOf(chapter), { 0f }, false, Modifier.matchParentSize())
-                                WrappedChapterContent(
-                                    chapter,
-                                    state,
-                                    snapshot,
-                                    listeningAge,
-                                    title,
-                                    measuredPlays,
-                                    true,
-                                    motionEnabled,
-                                    Modifier.padding(28.dp),
-                                ) { sharing = true }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return
-    }
+    val foreground = palette.ink
     WrappedStatusBarAppearance(palette.background.luminance() > 0.5f)
     val settledChapter = chapters.getOrNull(pager.settledPage)
     val retiredMessage = stringResource(Res.string.wrapped_home_card_dismissed, range.start.year.toString())
@@ -826,7 +740,7 @@ private fun WrappedReport(
     }
     val density = LocalDensity.current
     val topInset = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
-    val bottomInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() } + bottomContentPadding
+    val bottomInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
     CompositionLocalProvider(LocalContentColor provides foreground) {
         Box(Modifier.fillMaxSize()) {
             WrappedBackdrop(
@@ -904,15 +818,10 @@ private fun WrappedReport(
                 }
             }
             Row(
-                Modifier.fillMaxWidth().padding(start = if (showBackButton) 4.dp else 24.dp, top = topInset + 8.dp, end = 12.dp),
+                Modifier.fillMaxWidth().padding(start = 24.dp, top = topInset + 8.dp, end = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (showBackButton) {
-                    IconButton(onClick = onBack) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
-                    }
-                }
                 WrappedChapterRail(chapters.size, pager.currentPage, { progress.value }, Modifier.weight(1f)) { moveTo(it) }
                 WrappedSoundtrackButton(soundtrack, foreground, palette.background)
             }
