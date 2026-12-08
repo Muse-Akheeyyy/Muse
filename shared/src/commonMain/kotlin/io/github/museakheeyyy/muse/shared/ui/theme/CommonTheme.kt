@@ -32,7 +32,6 @@ import com.materialkolor.score.Score
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.ThemePaletteStyle
 import io.github.museakheeyyy.muse.shared.ui.haptics.MetrolistHapticsProvider
-import io.github.museakheeyyy.muse.shared.ui.settings.IosAppearanceProvider
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
@@ -104,15 +103,13 @@ fun MetrolistTheme(
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
 
-    IosAppearanceProvider {
-        MaterialExpressiveTheme(
-            colorScheme = animatedColorScheme,
-            typography = MetrolistTypography(),
-            shapes = MetrolistShapes,
-            motionScheme = motionScheme,
-            content = { MetrolistHapticsProvider(content) },
-        )
-    }
+    MaterialExpressiveTheme(
+        colorScheme = animatedColorScheme,
+        typography = MetrolistTypography(),
+        shapes = MetrolistShapes,
+        motionScheme = motionScheme,
+        content = { MetrolistHapticsProvider(content) },
+    )
 }
 
 @Composable
