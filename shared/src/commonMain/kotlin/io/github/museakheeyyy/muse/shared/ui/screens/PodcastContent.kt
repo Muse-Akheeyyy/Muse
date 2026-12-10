@@ -119,8 +119,11 @@ import io.github.museakheeyyy.muse.shared.ui.components.episodeProgressFraction
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.menu.CursorDropdownMenu
+import io.github.museakheeyyy.muse.shared.ui.menu.contextMenuAnchor
 import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
 import io.github.museakheeyyy.muse.shared.ui.menu.onSecondaryClick
+import io.github.museakheeyyy.muse.shared.ui.menu.rememberCursorContextMenuState
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
@@ -130,6 +133,8 @@ import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
+import io.github.museakheeyyy.muse.shared.utils.containsNormalized
+import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
@@ -179,8 +184,8 @@ fun PodcastContent(
     NavigationBackHandler(enabled = searchOpen, onBack = closeSearch)
     val episodes =
         remember(page?.episodes, searchQuery) {
-            val term = searchQuery.trim()
-            page?.episodes.orEmpty().let { all -> if (term.isEmpty()) all else all.filter { it.title.contains(term, ignoreCase = true) } }
+            val term = searchQuery.trim().normalizeForSearch()
+            page?.episodes.orEmpty().let { all -> if (term.isEmpty()) all else all.filter { it.title.containsNormalized(term) } }
         }
     // Searching covers the whole podcast, so keep loading pages until none remain.
     LaunchedEffect(searchQuery.isNotBlank(), page?.continuation, isLoading, error) {

@@ -66,6 +66,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlayerConnectedButtonGro
 import io.github.museakheeyyy.muse.shared.ui.components.focusOutline
 import io.github.museakheeyyy.muse.shared.ui.components.formatSleepTimerRemaining
 import io.github.museakheeyyy.muse.shared.ui.components.playerControlBlend
+import io.github.museakheeyyy.muse.shared.ui.components.playerControlContentColor
 import io.github.museakheeyyy.muse.shared.ui.components.playerInactiveControlContainerColor
 import io.github.museakheeyyy.muse.shared.ui.haptics.HapticEvent
 import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
@@ -181,7 +182,7 @@ internal fun PlayerBottomControls(
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = playerInactiveControlContainerColor(),
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            contentColor = playerControlContentColor(),
                         ),
                 ) {
                     Icon(
@@ -306,7 +307,7 @@ internal fun PlayerBottomControls(
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = playerInactiveControlContainerColor(),
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            contentColor = playerControlContentColor(),
                         ),
                 ) {
                     Icon(

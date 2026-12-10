@@ -1,5 +1,9 @@
 package io.github.museakheeyyy.muse.shared.model
 
+import io.github.museakheeyyy.muse.shared.state.SongMetadataState
+import io.github.museakheeyyy.muse.shared.utils.containsNormalized
+import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
+
 enum class PlaylistSongSort {
     DATE_ADDED,
     TITLE,
@@ -94,10 +98,10 @@ private fun <T : Comparable<T>> compareNullable(
     }
 
 fun List<SongItem>.filterForPlaylistSearch(query: String): List<SongItem> {
-    val term = query.trim()
+    val term = query.trim().normalizeForSearch()
     if (term.isEmpty()) return this
     return filter { song ->
-        song.matchesSongQuery(term)
+        song.matchesNormalizedSongQuery(term)
     }
 }
 
@@ -173,9 +177,15 @@ fun YTItem.searchableText(): String =
     }
 
 fun List<YTItem>.filterForLibrarySearch(query: String): List<YTItem> {
-    val term = query.trim()
+    val term = query.trim().normalizeForSearch()
     if (term.isEmpty()) return this
-    return filter { it.searchableText().contains(term, ignoreCase = true) }
+    return filter { item ->
+        if (item is SongItem) {
+            item.matchesNormalizedSongQuery(term) || SongMetadataState.apply(item).searchableText().containsNormalized(term)
+        } else {
+            item.searchableText().containsNormalized(term)
+        }
+    }
 }
 
 fun albumLibraryKey(id: String): String = "album:$id"
