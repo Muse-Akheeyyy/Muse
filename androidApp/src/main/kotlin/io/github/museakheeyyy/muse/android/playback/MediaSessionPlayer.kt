@@ -39,6 +39,7 @@ import io.github.museakheeyyy.muse.shared.deviceconnect.DcPlaybackAction
 import io.github.museakheeyyy.muse.shared.deviceconnect.DcPlaybackCommand
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.isLive
+import io.github.museakheeyyy.muse.shared.model.playlistOccurrenceIdentity
 import io.github.museakheeyyy.muse.shared.playback.MusicQueueEntry
 import io.github.museakheeyyy.muse.shared.playback.MusicQueueSnapshot
 import io.github.museakheeyyy.muse.shared.playback.PlaybackSeekSource
@@ -494,11 +495,24 @@ class MediaSessionPlayer(
                 .collect { publishPlaybackState() }
         }
         scope.launch {
-            musicPlayer.currentSong.collectLatest {
+            var previousSong: SongItem? = null
+            musicPlayer.currentSong.collectLatest { song ->
+                val isSameQueueEntry =
+                    song != null &&
+                        previousSong != null &&
+                        (song.originalQueueItemId ?: song.id) == (previousSong?.originalQueueItemId ?: previousSong?.id) &&
+                        song.playlistOccurrenceIdentity() == previousSong?.playlistOccurrenceIdentity()
+                val transitionReason =
+                    if (isSameQueueEntry) {
+                        Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
+                    } else {
+                        Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
+                    }
+                previousSong = song
                 // Media3 may repost a stale notification if it sees cleared metadata before the stop's idle state.
                 publishPlaybackState()
                 listeners.forEach {
-                    it.onMediaItemTransition(getCurrentMediaItem(), Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
+                    it.onMediaItemTransition(getCurrentMediaItem(), transitionReason)
                     it.onMediaMetadataChanged(getMediaMetadata())
                     it.onAvailableCommandsChanged(getAvailableCommands())
                 }

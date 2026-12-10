@@ -316,6 +316,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.stopMusicOnTaskClear = it
             }
             switch(
+                id = "replaceSystemPreviousWithLike",
+                title = stringResource(Res.string.replace_system_previous_with_like),
+                description = stringResource(Res.string.replace_system_previous_with_like_desc),
+                checked = settings.replaceSystemPreviousWithLike,
+            ) { settings.replaceSystemPreviousWithLike = it }
+            switch(
                 id = "resumeOnBluetoothConnect",
                 title = stringResource(Res.string.resume_on_bluetooth_connect),
                 description = stringResource(Res.string.resume_on_bluetooth_connect_desc),

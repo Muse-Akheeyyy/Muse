@@ -5,6 +5,8 @@ import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionIdKey
 import io.github.museakheeyyy.muse.shared.constants.DiscordPendingAuthSessionKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthSessionKey
+import io.github.museakheeyyy.muse.shared.constants.SonosphereTokenKey
+import io.github.museakheeyyy.muse.shared.constants.TealAppPasswordKey
 
 internal val secureSettingsKeys =
     setOf(
@@ -17,6 +19,8 @@ internal val secureSettingsKeys =
         "innerTubeAuthUser",
         "lastFmSession",
         "listenBrainzToken",
+        SonosphereTokenKey,
+        TealAppPasswordKey,
         "lyricsAiApiKey",
         "lyricsAiApiKeys",
         LyricsOpenRouterOAuthKey,

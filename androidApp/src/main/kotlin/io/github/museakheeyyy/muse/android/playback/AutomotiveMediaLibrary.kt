@@ -15,6 +15,7 @@ import io.github.museakheeyyy.muse.shared.api.PlaylistPage
 import io.github.museakheeyyy.muse.shared.api.YouTubeRepository
 import io.github.museakheeyyy.muse.shared.auth.hasSupportedYouTubeAuthCookie
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
+import io.github.museakheeyyy.muse.shared.db.daos.matchesNormalizedMetadata
 import io.github.museakheeyyy.muse.shared.db.entities.CachedAudioEntity
 import io.github.museakheeyyy.muse.shared.db.entities.KIND_DOWNLOAD
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistEntity
@@ -43,6 +44,7 @@ import io.github.museakheeyyy.muse.shared.settings.getAutomotivePinnedPlaylists
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.libraryArtwork
+import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -791,8 +793,11 @@ internal class AutomotiveMediaLibrary(
 
     suspend fun searchSongs(query: String): List<SongItem> {
         invalidateChangedLikeQueues()
-        val key = query.trim().lowercase()
+        val trimmed = query.trim()
+        val key = trimmed.lowercase()
         if (key.isBlank()) return emptyList()
+        val normalized = trimmed.normalizeForSearch().trim()
+        if (normalized.isEmpty()) return emptyList()
         val connected = isNetworkConnected()
         searchResults[key]
             ?.takeIf { nowMs() - it.cachedAtMs < SEARCH_CACHE_TTL_MS && (!connected || it.remoteSucceeded) }
@@ -801,17 +806,41 @@ internal class AutomotiveMediaLibrary(
         val (songs, remoteSucceeded) =
             coroutineScope {
                 val local =
-                    async {
-                        database
-                            .dao()
-                            .searchSongs(query.trim(), SEARCH_LIMIT)
-                            .first()
-                            .map { it.toSongItem() }
+                    async(Dispatchers.Default) {
+                        val exactTitleIds = ArrayList<String>(SEARCH_LIMIT)
+                        val titleIds = ArrayList<String>(SEARCH_LIMIT)
+                        val metadataIds = ArrayList<String>(SEARCH_LIMIT)
+                        for (row in database.dao().librarySongSearchRows()) {
+                            val normalizedTitle = row.title.normalizeForSearch()
+                            val normalizedCustomTitle = row.customTitle?.normalizeForSearch()
+                            when {
+                                normalizedTitle == normalized || normalizedCustomTitle == normalized -> {
+                                    if (exactTitleIds.size < SEARCH_LIMIT) exactTitleIds.add(row.id)
+                                }
+
+                                normalizedTitle.contains(normalized) || normalizedCustomTitle?.contains(normalized) == true -> {
+                                    if (exactTitleIds.size + titleIds.size < SEARCH_LIMIT) titleIds.add(row.id)
+                                }
+
+                                exactTitleIds.size + titleIds.size + metadataIds.size < SEARCH_LIMIT &&
+                                    row.matchesNormalizedMetadata(normalized) -> {
+                                    metadataIds.add(row.id)
+                                }
+                            }
+                            if (exactTitleIds.size >= SEARCH_LIMIT) break
+                        }
+                        val matchedIds = (exactTitleIds + titleIds + metadataIds).take(SEARCH_LIMIT)
+                        if (matchedIds.isEmpty()) {
+                            emptyList()
+                        } else {
+                            val byId = database.dao().getSongsByIds(matchedIds).associateBy { it.id }
+                            matchedIds.mapNotNull { byId[it]?.toSongItem() }
+                        }
                     }
                 val remote =
                     async {
                         if (!connected) return@async null
-                        repository.searchFiltered(query.trim(), SearchFilter.SONG)
+                        repository.searchFiltered(trimmed, SearchFilter.SONG)
                     }
                 val page = remote.await()
                 val combined =

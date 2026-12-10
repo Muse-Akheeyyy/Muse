@@ -100,10 +100,9 @@ import io.github.museakheeyyy.muse.shared.generated.resources.sort_by_create_dat
 import io.github.museakheeyyy.muse.shared.generated.resources.sort_by_name
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
-import io.github.museakheeyyy.muse.shared.model.matchesSongQuery
+import io.github.museakheeyyy.muse.shared.model.matchesNormalizedSongQuery
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
-import io.github.museakheeyyy.muse.shared.ui.components.ChipShelf
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.EpisodePlayedIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.ExpandableSearchBar
@@ -118,6 +117,7 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.theme.gridCellShape
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
+import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -218,8 +218,8 @@ internal fun PodcastLibraryScreen(
     val activeDownloadedSearchQuery = downloadedSearchQuery.takeIf { selectedTab == PodcastLibraryTab.DOWNLOADED }.orEmpty()
     val filteredDownloaded =
         remember(sortedDownloaded, activeDownloadedSearchQuery) {
-            val term = activeDownloadedSearchQuery.trim()
-            if (term.isEmpty()) sortedDownloaded else sortedDownloaded.filter { it.toSongItem().matchesSongQuery(term) }
+            val term = activeDownloadedSearchQuery.trim().normalizeForSearch()
+            if (term.isEmpty()) sortedDownloaded else sortedDownloaded.filter { it.toSongItem().matchesNormalizedSongQuery(term) }
         }
 
     Box(Modifier.fillMaxSize()) {

@@ -30,6 +30,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.recognition_histor
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.utils.containsNormalized
+import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -42,13 +44,18 @@ fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var confirmClearHistory by remember { mutableStateOf(false) }
-    val history by remember(query) {
-        if (query.isBlank()) {
-            database.dao().recognitionHistory()
-        } else {
-            database.dao().searchRecognitionHistory(query.trim())
+    val allHistory by remember(database) { database.dao().recognitionHistory() }.collectAsState(initial = emptyList())
+    val history =
+        remember(allHistory, query) {
+            val normalized = query.trim().normalizeForSearch()
+            if (normalized.isEmpty()) {
+                allHistory
+            } else {
+                allHistory.filter {
+                    it.title.containsNormalized(normalized) || it.artist.containsNormalized(normalized)
+                }
+            }
         }
-    }.collectAsState(initial = emptyList())
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition_history),
