@@ -52,3 +52,13 @@ jobs:
             Latest: ${{ steps.compare.outputs.latest }}
 
             Sync: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/sync-upstream.yml
+
+      - name: Notify a failed check
+        if: failure()
+        uses: ./.github/actions/telegram-notify
+        with:
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          message: |
+            The upstream check failed, so new commits were not reported.
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

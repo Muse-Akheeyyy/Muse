@@ -179,3 +179,14 @@ jobs:
           message: |
             Muse sync: pull request ready, waiting on checks.
             ${{ steps.publish.outputs.url }}
+
+      # A missing or expired token fails at checkout, before anything can be reported.
+      - name: Notify an unexpected failure
+        if: failure() && steps.failure.outputs.reason == ''
+        uses: ./.github/actions/telegram-notify
+        with:
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          message: |
+            Muse sync failed before it could merge. See the failing step.
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
