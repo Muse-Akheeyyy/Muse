@@ -1,3 +1,24 @@
+---v1.0.12
+# 🎧 Muse 1.0.12
+Synced with upstream through 10 December, with library filters, one scrobbling page and faster playback.
+
+## ✨ What's new
+- 📚 Downloaded and Liked chips filter your library in place
+- 🎧 Songs cache as they play, so the next track is already on the device
+- 🎵 Last.fm, ListenBrainz, Sonosphere and teal.fm share one Scrobbling page
+- 🔎 Search ignores accents, so "cafe" finds "café"
+- ⬅️ The notification's Previous button can become Like
+- ⏱️ The sleep timer wheel scrolls smoothly and is easier to grab
+
+## 🐛 Fixes
+- ▶️ Audio starts faster, with the upcoming tracks fetched ahead of time
+- 🎬 Videos load quicker without preloading in the background
+- 🖼️ Fullscreen lyrics work in landscape again
+- ⬅️ Pages keep the system predictive-back animation
+- 🎨 Player control colors, contrast and ripple sizes are consistent
+- 🎼 Cached songs skip the video counterpart lookup
+- ✨ AI lyrics translations are requested fresh instead of reused
+
 ---v1.0.11
 # 🎧 Muse 1.0.11
 Synced with upstream through 8 December, with new player, car and recognition options.
