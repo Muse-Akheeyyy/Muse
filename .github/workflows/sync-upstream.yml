@@ -49,12 +49,7 @@ jobs:
 
       - name: Report an up-to-date branch
         if: steps.upstream.outputs.commits == '0'
-        uses: ./.github/actions/telegram-notify
-        with:
-          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
-          message: |
-            Muse is already up to date with upstream Metrolist. Nothing to merge.
+        run: echo "Muse is already up to date with upstream Metrolist. Nothing to merge."
 
       - name: Set the branch name
         id: branch
@@ -64,7 +59,7 @@ jobs:
 
       # The script exits 3 for a merge that needs a human, 4 for branding drift and
       # 5 for a dirty tree. Its status is reported below instead of failing here so
-      # the details reach the job summary and Telegram.
+      # the details reach the job summary and the issue.
       - name: Merge upstream
         id: merge
         if: steps.upstream.outputs.commits != '0'
@@ -125,16 +120,6 @@ jobs:
             echo "url=$url" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Notify the failure
-        if: steps.failure.outputs.reason != ''
-        uses: ./.github/actions/telegram-notify
-        with:
-          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
-          message: |
-            Muse sync needs a human: ${{ steps.failure.outputs.reason }}
-            ${{ steps.issue.outputs.url }}
-
       - name: Fail the run
         if: steps.failure.outputs.reason != ''
         run: exit 1
@@ -170,23 +155,11 @@ jobs:
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
-      - name: Notify the pull request
+      - name: Report the pull request
         if: steps.publish.outputs.url != ''
-        uses: ./.github/actions/telegram-notify
-        with:
-          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
-          message: |
-            Muse sync: pull request ready, waiting on checks.
-            ${{ steps.publish.outputs.url }}
+        run: echo "Muse sync pull request ready: ${{ steps.publish.outputs.url }}"
 
       # A missing or expired token fails at checkout, before anything can be reported.
-      - name: Notify an unexpected failure
+      - name: Report an unexpected failure
         if: failure() && steps.failure.outputs.reason == ''
-        uses: ./.github/actions/telegram-notify
-        with:
-          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
-          message: |
-            Muse sync failed before it could merge. See the failing step.
-            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: echo "The sync failed before it could merge. See the failing step."
