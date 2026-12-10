@@ -56,9 +56,11 @@ jobs:
           message: |
             Muse is already up to date with upstream Metrolist. Nothing to merge.
 
-      - name: Resolve the branch name
+      - name: Set the branch name
         id: branch
-        run: echo "name=sync/upstream-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+        # A fixed name keeps one pull request across syncs instead of leaving a dated
+        # branch behind for every merge.
+        run: echo "name=sync/upstream" >> "$GITHUB_OUTPUT"
 
       # The script exits 3 for a merge that needs a human, 4 for branding drift and
       # 5 for a dirty tree. Its status is reported below instead of failing here so
@@ -161,7 +163,7 @@ jobs:
               "" \
               "Upstream commits: $COMPARE" \
               "" \
-              "AI usage: No AI authored changes; the merge was produced by scripts/sync-upstream.sh.")
+              "AI usage: DeepSeek V4.1 Flash Free authored scripts/sync-upstream.sh and scripts/rebrand.sh, which produced this merge; no other code in this pull request was written by AI.")
             url=$(gh pr create --base main --head "$BRANCH" \
               --title "chore(sync): merge upstream Metrolist $(date -u +%Y-%m-%d)" \
               --body "$body")

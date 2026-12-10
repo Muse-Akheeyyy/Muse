@@ -20,9 +20,11 @@ nothing.
 `sync-upstream.yml` is dispatched by hand. It runs `scripts/sync-upstream.sh` on
 `ubuntu-latest`, which merges `upstream/main` and re-applies the branding.
 
-- A clean merge is pushed to `sync/upstream-<date>` and opened as a pull request, which
-  reports the link. That push uses a personal access token instead of the default
-  `GITHUB_TOKEN`, because `GITHUB_TOKEN` does not start CI on the branch it pushes.
+- A clean merge is pushed to `sync/upstream` and opened as a pull request, which
+  reports the link. The branch name is fixed, so a later sync updates the same pull
+  request instead of leaving a dated branch behind. That push uses a personal access
+  token instead of the default `GITHUB_TOKEN`, because `GITHUB_TOKEN` does not start CI
+  on the branch it pushes.
 - Exit code 3 (conflict), 4 (branding drift) or 5 (dirty tree) opens or updates a
   `chore(sync):` issue with the tail of the merge log and reports it. Nothing is pushed;
   the conflict is resolved locally.
