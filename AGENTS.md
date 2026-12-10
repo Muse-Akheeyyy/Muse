@@ -35,9 +35,11 @@ updates are ordinary merges. History before that graft is on `legacy/muse-2026-1
 
 - Run `scripts/sync-upstream.sh` to merge upstream and re-apply branding. It stops
   instead of guessing when a file changed on both sides.
-- Sync runs on this machine only; the merge, the rebranding and the pull request are
-  manual. `branding/prune.txt` lists the desktop and iOS surface upstream still ships,
-  and `scripts/rebrand.sh` deletes it so a merge cannot bring it back.
+- Run `scripts/sync-upstream.sh` locally, or dispatch **Sync Upstream** on GitHub, which
+  runs the same script and opens the pull request. A conflict still stops instead of
+  guessing, and the workflow reports it rather than resolving it. `branding/prune.txt`
+  lists the desktop and iOS surface upstream still ships, and `scripts/rebrand.sh`
+  deletes it so a merge cannot bring it back.
 - `scripts/rebrand.sh` owns the `com.metrolist.*` to `io.github.museakheeyyy.muse.*`
   rename, the brand strings and `branding/overlay`. Never hand-merge those package
   lines; `scripts/rebrand.sh --check` must pass after a manual merge.

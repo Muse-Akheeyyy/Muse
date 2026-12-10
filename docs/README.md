@@ -26,6 +26,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 ## Release and CI
 
 - [Releasing](releasing.md) covers version changes and stable releases.
+- [Automation](automation.md) covers the Telegram notifications and the upstream sync workflow.
 - [Build performance](build-performance.md) covers release build bottlenecks, caching and compiler settings.
 - [Dependency updates](dependencies.md) records compatibility holds and upstream build warnings.
 - [Running without kotlin-reflect](kotlin-reflect.md) lists restrictions on the embedded server.

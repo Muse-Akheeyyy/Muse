@@ -1,0 +1,181 @@
+name: Sync Upstream
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Require the sync token
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: test -n "$SYNC_TOKEN" || { echo "SYNC_TOKEN is not configured" >&2; exit 1; }
+
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "Muse Sync"
+          git config user.email "sync@users.noreply.github.com"
+          git remote add upstream https://github.com/MetrolistGroup/Metrolist.git
+
+      - name: Compare with upstream
+        id: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --quiet --no-tags upstream main
+          base=$(git merge-base HEAD upstream/main)
+          head=$(git rev-parse upstream/main)
+          commits=$(git rev-list --count HEAD..upstream/main)
+          echo "commits=$commits" >> "$GITHUB_OUTPUT"
+          echo "compare=https://github.com/MetrolistGroup/Metrolist/compare/${base}...${head}" >> "$GITHUB_OUTPUT"
+          echo "Upstream commits missing from main: $commits" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report an up-to-date branch
+        if: steps.upstream.outputs.commits == '0'
+        uses: ./.github/actions/telegram-notify
+        with:
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          message: |
+            Muse is already up to date with upstream Metrolist. Nothing to merge.
+
+      - name: Set the branch name
+        id: branch
+        # A fixed name keeps one pull request across syncs instead of leaving a dated
+        # branch behind for every merge.
+        run: echo "name=sync/upstream" >> "$GITHUB_OUTPUT"
+
+      # The script exits 3 for a merge that needs a human, 4 for branding drift and
+      # 5 for a dirty tree. Its status is reported below instead of failing here so
+      # the details reach the job summary and Telegram.
+      - name: Merge upstream
+        id: merge
+        if: steps.upstream.outputs.commits != '0'
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+          SKIP_FETCH: '1'
+        run: |
+          set +e
+          scripts/sync-upstream.sh "$BRANCH" > merge.log 2>&1
+          status=$?
+          set -e
+          cat merge.log
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [[ "$status" == '0' ]] && git show-ref --verify --quiet "refs/heads/$BRANCH"; then
+            echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Describe the failure
+        id: failure
+        if: steps.merge.outputs.status != '' && steps.merge.outputs.status != '0'
+        shell: bash
+        env:
+          STATUS: ${{ steps.merge.outputs.status }}
+        run: |
+          case "$STATUS" in
+            3) reason="Upstream changes conflict with Muse code" ;;
+            4) reason="Branding drifted after the merge" ;;
+            5) reason="The working tree was not clean" ;;
+            *) reason="scripts/sync-upstream.sh exited with code $STATUS" ;;
+          esac
+          echo "reason=$reason" >> "$GITHUB_OUTPUT"
+          {
+            echo "### $reason"
+            echo
+            echo '```'
+            tail -n 40 merge.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the sync issue
+        id: issue
+        if: steps.failure.outputs.reason != ''
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          REASON: ${{ steps.failure.outputs.reason }}
+        run: |
+          set -euo pipefail
+          body=$(printf '%s\n\n```\n%s\n```\n' "$REASON" "$(tail -n 40 merge.log)")
+          existing=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '[.[] | select(.title | startswith("chore(sync):"))][0].number // empty')
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --body "$body"
+            echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/$existing" >> "$GITHUB_OUTPUT"
+          else
+            url=$(gh issue create --title "chore(sync): upstream needs a human" --body "$body")
+            echo "url=$url" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Notify the failure
+        if: steps.failure.outputs.reason != ''
+        uses: ./.github/actions/telegram-notify
+        with:
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          message: |
+            Muse sync needs a human: ${{ steps.failure.outputs.reason }}
+            ${{ steps.issue.outputs.url }}
+
+      - name: Fail the run
+        if: steps.failure.outputs.reason != ''
+        run: exit 1
+
+      - name: Push the sync branch
+        id: publish
+        if: steps.merge.outputs.branch != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          BRANCH: ${{ steps.merge.outputs.branch }}
+          COMPARE: ${{ steps.upstream.outputs.compare }}
+        run: |
+          set -euo pipefail
+          # The branch belongs to this workflow alone, so a rerun after upstream moved may rewrite it.
+          git fetch --quiet origin "$BRANCH" || true
+          git push origin "$BRANCH" || git push --force-with-lease origin "$BRANCH"
+
+          existing=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            gh pr comment "$existing" --body "Upstream moved again; the branch was updated."
+            url=$(gh pr view "$existing" --json url --jq .url)
+          else
+            body=$(printf '%s\n' \
+              "Merges upstream Metrolist into Muse and re-applies the branding with scripts/sync-upstream.sh." \
+              "" \
+              "Upstream commits: $COMPARE" \
+              "" \
+              "AI usage: DeepSeek V4.1 Flash Free authored scripts/sync-upstream.sh and scripts/rebrand.sh, which produced this merge; no other code in this pull request was written by AI.")
+            url=$(gh pr create --base main --head "$BRANCH" \
+              --title "chore(sync): merge upstream Metrolist $(date -u +%Y-%m-%d)" \
+              --body "$body")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Notify the pull request
+        if: steps.publish.outputs.url != ''
+        uses: ./.github/actions/telegram-notify
+        with:
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          message: |
+            Muse sync: pull request ready, waiting on checks.
+            ${{ steps.publish.outputs.url }}

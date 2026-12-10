@@ -1,0 +1,54 @@
+name: Watch Upstream
+
+on:
+  schedule:
+    # 03:00 UTC is 08:30 in the maintainer's time zone.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch-upstream
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare with upstream
+        id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/MetrolistGroup/Metrolist.git
+          git fetch --quiet --no-tags upstream main
+          commits=$(git rev-list --count HEAD..upstream/main)
+          echo "commits=$commits" >> "$GITHUB_OUTPUT"
+          {
+            echo 'latest<<EOF'
+            git log -1 --format='%h %s' upstream/main
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Notify new upstream commits
+        if: steps.compare.outputs.commits != '0'
+        uses: ./.github/actions/telegram-notify
+        with:
+          bot-token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          chat-id: ${{ secrets.TELEGRAM_CHAT_ID }}
+          message: |
+            Metrolist upstream has ${{ steps.compare.outputs.commits }} new commit(s).
+            Latest: ${{ steps.compare.outputs.latest }}
+
+            Sync: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/sync-upstream.yml
