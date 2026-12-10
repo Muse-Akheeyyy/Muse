@@ -157,7 +157,8 @@ jobs:
 
       - name: Report the pull request
         if: steps.publish.outputs.url != ''
-        run: echo "Muse sync pull request ready: ${{ steps.publish.outputs.url }}"
+        run: |
+          echo "Muse sync pull request ready: ${{ steps.publish.outputs.url }}"
 
       # A missing or expired token fails at checkout, before anything can be reported.
       - name: Report an unexpected failure
