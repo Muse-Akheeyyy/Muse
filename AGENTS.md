@@ -31,7 +31,8 @@ The local machine is for editing code and running git only. Never build, lint or
 ## Upstream sync
 
 Muse shares history with upstream Metrolist: `main` descends from `upstream/main`, so
-updates are ordinary merges. History before that graft is on `legacy/muse-2026-12-06`.
+updates are ordinary merges. Muse's history from 1.0.2 is on `legacy/muse-2026-12-06`; the
+rebrand and release history before it is on `legacy/muse-pre-1.0.2`.
 
 - Run `scripts/sync-upstream.sh` to merge upstream and re-apply branding. It stops
   instead of guessing when a file changed on both sides.
