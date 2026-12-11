@@ -36,5 +36,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 - [Test fixtures](test-fixtures.md) records provenance and regeneration commands.
 - [Romanization and language detection](romanization.md) covers glyphmind, dictionary downloads and local translation decisions.
 - [Translation attribution](translation-attribution.md) records imported translation credits and revisions.
+- [Local helper scripts](../scripts/local/README.md) are optional Windows helpers for the
+  maintainer's workspace; CI never runs them.
 
 Stable release history is in [changelog.md](changelog.md).
