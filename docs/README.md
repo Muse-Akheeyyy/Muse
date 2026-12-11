@@ -4,7 +4,8 @@ To install the app, read the [Android installation guide](install/README.md).
 
 Start with [development.md](development.md) to build the app and find the code for your change. Then run the relevant [checks](checks.md). Read [strings.md](strings.md) when adding UI text or changing translations.
 
-Contributor rules are in [AGENTS.md](../AGENTS.md).
+Contributor rules are in [AGENTS.md](../AGENTS.md). The account map — repositories, the
+upstream fork, workflows and how to check current state — is [project.md](project.md).
 
 ## References for specific changes
 
