@@ -17,9 +17,9 @@ the maintainer's machine.
 Muse ships Android only. Upstream also builds desktop and iOS apps; the fork deletes that
 surface after every merge.
 
-- `main` descends from `upstream/main`, so updates are ordinary merges. Muse's history from
-  1.0.2 is on `legacy/muse-2026-12-06`; the rebrand and release history before it is on
-  `legacy/muse-pre-1.0.2`.
+- `main` descends from `upstream/main`, so updates are ordinary merges. Muse's history to
+  1.0.2 is archived in the annotated tag `legacy-muse-2026-12-06`; the rebrand and release
+  history before it is in `legacy-muse-pre-1.0.2`.
 - `scripts/sync-upstream.sh` merges upstream, renames packages, restores the brand strings
   and copies the branding overlay. It exits 3 when a file changed on both sides and 4 on
   branding drift instead of guessing.
