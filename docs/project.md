@@ -36,7 +36,6 @@ Public repositories are visible to anyone. The private ones need access from the
 | [`Muse-Akheeyyy/Muse`](https://github.com/Muse-Akheeyyy/Muse) | public | The app. Sources, docs, CI and releases. |
 | [`Muse-Akheeyyy/muse-site`](https://github.com/Muse-Akheeyyy/muse-site) | public | Website at [muse-akheeyyy.pages.dev](https://muse-akheeyyy.pages.dev). |
 | [`Muse-Akheeyyy/.github`](https://github.com/Muse-Akheeyyy/.github) | public | The account profile README. |
-| `Muse-Akheeyyy/muse-ops` | private | Telegram assistant: a Cloudflare Worker plus an optional agent runner workflow. Answers questions about Muse and dispatches its workflows. Holds no write credential to the app repository. |
 | `Muse-Akheeyyy/muse-signing` | private | Encrypted backup of the Android release keystore. See [releasing.md](releasing.md). |
 
 Upstream repositories that matter here:
