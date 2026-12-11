@@ -6,6 +6,8 @@ Start with [development.md](development.md) to build the app and find the code f
 
 Contributor rules are in [AGENTS.md](../AGENTS.md). The account map — repositories, the
 upstream fork, workflows and how to check current state — is [project.md](project.md).
+How upstream updates were ported by hand before the sync script is in
+[history](history/README.md).
 
 ## References for specific changes
 
