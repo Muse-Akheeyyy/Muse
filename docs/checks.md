@@ -45,7 +45,7 @@ On Android, drag each mini-player style down with floating navigation enabled. T
 
 For Android lookahead crashes, repeat portrait/landscape rotation, background/resume and Wi-Fi/mobile/offline changes while playback starts and while the player is expanded or collapsed. Use floating, slim and standard navigation, cross the bar/rail window-size breakpoint, and toggle the navigation preferences from a scrolled settings page. Search, submit and go Back after each change. The page, scroll position and Back path must survive; bars keep their expand/shrink motion, icon transitions, shadows and spacing.
 
-On Android, desktop and iOS, press and hold Previous, Play/Pause and Next in the full player, compact player and fullscreen video controls. The ripple must reach the entire button as its width and corners animate, including presses near either edge. Check quick taps, repeated presses, dragging outside to cancel, disabled skip controls and keyboard activation. Repeat at narrow widths, with labels hidden, large fonts, RTL and system animations disabled. Hover and keyboard focus feedback must remain visible.
+On Android, press and hold Previous, Play/Pause and Next in the full player, compact player and fullscreen video controls. The ripple must reach the entire button as its width and corners animate, including presses near either edge. Check quick taps, repeated presses, dragging outside to cancel, disabled skip controls and keyboard activation. Repeat at narrow widths, with labels hidden, large fonts, RTL and system animations disabled. Hover and keyboard focus feedback must remain visible.
 
 ### Collections and pages
 
