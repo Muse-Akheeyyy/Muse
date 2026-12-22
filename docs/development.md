@@ -410,6 +410,8 @@ Android backup snapshots use Room's writer connection: `VACUUM INTO` on API 30+,
 
 Legacy database conversion removes dangling children covered by cascading foreign keys after the data migrations, then checks all foreign keys. Dangling history provenance keeps its row with a null event reference. Format and lyrics rows without local songs remain intact. Android onboarding and manual restore use this shared conversion.
 
+Settings that describe one device, such as the update install method and automatic installs, belong in `nonPortableKeys`. They stay out of exports, and a restore ignores them.
+
 Restore skips settings that this version does not have, so removing a setting cannot break older backups. Add a removed key to `convertedPortableSettingTypes` only when `importSettings` converts it to a replacement.
 
 Automatic backups are opt-in and keep the ten newest local archives. Android uses WorkManager. Backup creation and retention cleanup are serialized. Failed retention cleanup retries without creating another archive.

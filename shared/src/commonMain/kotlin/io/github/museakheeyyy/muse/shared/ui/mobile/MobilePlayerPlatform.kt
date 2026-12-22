@@ -61,6 +61,7 @@ import io.github.museakheeyyy.muse.shared.ui.menu.tempoPitchMenuAction
 import io.github.museakheeyyy.muse.shared.ui.playback.LocalPlaybackController
 import io.github.museakheeyyy.muse.shared.ui.player.PlayerArtworkCrossfade
 import io.github.museakheeyyy.muse.shared.ui.player.PlayerPlatform
+import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
 import io.github.museakheeyyy.muse.shared.viewmodels.LyricsUiState
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
@@ -340,7 +341,7 @@ internal class MobilePlayerPlatform(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
-        onOpenLyricsSettings: () -> Unit,
+        onOpenLyricsSettings: (SettingsPageId) -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val current = uiState.currentSong ?: return onDismiss()
@@ -361,7 +362,7 @@ internal class MobilePlayerPlatform(
                     timingOffsetMs = uiState.lyricsOffsetMs,
                     isLoading = uiState.isLyricsLoading,
                     providerSearch = uiState.lyricsProviderSearch,
-                    manualAiTranslationEnabled = uiState.manualAiTranslationEnabled,
+                    translationProgress = uiState.lyricsTranslationProgress,
                 ),
             onDismiss = onDismiss,
             onOpenLyricsSettings = onOpenLyricsSettings,
@@ -400,7 +401,7 @@ internal class MobilePlayerPlatform(
             onSelectProvider = { result -> viewModel.selectLyricsProviderResult(current.id, result) },
             onShowLyricsOffset = onShowLyricsOffset,
             onLyricsChanged = { viewModel.refreshEditedLyrics(current.id) },
-            onManualAiTranslationChange = viewModel::setManualLyricsTranslation,
+            onTranslate = viewModel::setManualLyricsTranslation,
         )
     }
 

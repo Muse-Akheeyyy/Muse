@@ -17,9 +17,11 @@ import io.github.museakheeyyy.muse.shared.api.artwork.YouTubeCanvasClip
 import io.github.museakheeyyy.muse.shared.api.artwork.isEnabled
 import io.github.museakheeyyy.muse.shared.api.artwork.youtubeCanvasPlaybackClips
 import io.github.museakheeyyy.muse.shared.api.lyrics.LyricsTranslationFailure
+import io.github.museakheeyyy.muse.shared.api.lyrics.LyricsTranslationSettingsChange
 import io.github.museakheeyyy.muse.shared.api.lyrics.LyricsUtils
 import io.github.museakheeyyy.muse.shared.api.lyrics.MusicVideoLyricsRetimer
 import io.github.museakheeyyy.muse.shared.api.lyrics.lyricsTimingKind
+import io.github.museakheeyyy.muse.shared.api.lyrics.lyricsTranslationSettingsChanges
 import io.github.museakheeyyy.muse.shared.api.musicvideo.CounterpartPositionMap
 import io.github.museakheeyyy.muse.shared.api.musicvideo.MusicTrackResult
 import io.github.museakheeyyy.muse.shared.api.musicvideo.MusicVideoResolver
@@ -33,6 +35,7 @@ import io.github.museakheeyyy.muse.shared.model.LyricsEntry
 import io.github.museakheeyyy.muse.shared.model.LyricsProvider
 import io.github.museakheeyyy.muse.shared.model.LyricsProviderResult
 import io.github.museakheeyyy.muse.shared.model.LyricsTimingKind
+import io.github.museakheeyyy.muse.shared.model.LyricsTranslationOutcome
 import io.github.museakheeyyy.muse.shared.model.LyricsTranslationProgress
 import io.github.museakheeyyy.muse.shared.model.LyricsWithProvider
 import io.github.museakheeyyy.muse.shared.model.MlxDocument
@@ -632,6 +635,10 @@ class PlayerViewModel(
                     playerConnection.currentSong.value?.let(::fetchMusicVideoCanvas)
                 }
             }.launchIn(viewModelScope)
+
+        lyricsTranslationSettingsChanges()
+            .onEach { translateLyricsAfterSettingsChange(it) }
+            .launchIn(viewModelScope)
 
         snapshotFlow { Settings.shared.youtubeCanvasQuality }
             .distinctUntilChanged()
@@ -1599,6 +1606,16 @@ class PlayerViewModel(
             }
     }
 
+    /** Setup and settings can turn translation on or off or change its language while a song is open. */
+    private fun translateLyricsAfterSettingsChange(change: LyricsTranslationSettingsChange) {
+        val state = _uiState.value
+        if (change.needsTranslation(state.lyrics, state.lyricsTranslationProgress)) {
+            setManualLyricsTranslation(state.manualAiTranslationEnabled)
+        } else if (change.stopsTranslation(state.lyricsTranslationProgress)) {
+            setManualLyricsTranslation(false)
+        }
+    }
+
     fun setManualLyricsTranslation(
         enabled: Boolean,
         skipTranslationCache: Boolean = false,
@@ -1612,24 +1629,29 @@ class PlayerViewModel(
         val previousRetimeJob = retimeLyricsJob
         previousFetchJob?.cancel()
         previousRetimeJob?.cancel()
-        _uiState.value = state.copy(manualAiTranslationEnabled = enabled, lyricsTranslationProgress = LyricsTranslationProgress())
+        _uiState.value =
+            state.copy(
+                manualAiTranslationEnabled = enabled,
+                lyricsTranslationProgress = LyricsTranslationProgress(isTranslating = enabled),
+            )
         lyricsFetchJob =
             viewModelScope.launch {
                 previousFetchJob?.join()
                 previousRetimeJob?.join()
                 if (!isCurrentLyricsRequest(songId, requestId)) return@launch
                 try {
+                    val usable = lyricsRepository.withUsableTranslations(songId, state.lyrics)
+                    if (!isCurrentLyricsRequest(songId, requestId)) return@launch
+                    _uiState.value = _uiState.value.copy(lyrics = usable)
                     val enriched =
                         enrichLyrics(
                             songId,
-                            state.lyrics,
+                            usable,
                             requestId,
                             forceAiTranslation = enabled,
                             skipTranslationCache = skipTranslationCache,
                         )
-                    if (isCurrentLyricsRequest(songId, requestId)) {
-                        _uiState.value = _uiState.value.copy(lyrics = enriched)
-                    }
+                    if (isCurrentLyricsRequest(songId, requestId)) _uiState.value = _uiState.value.copy(lyrics = enriched)
                 } finally {
                     if (isCurrentLyricsRequest(songId, requestId)) _uiState.value = _uiState.value.copy(isLyricsLoading = false)
                 }
@@ -1915,9 +1937,11 @@ class PlayerViewModel(
                             LyricsUtils.parseLyrics(effectiveResult.lyrics)
                         }
                 val mlxSongwriters = document?.song?.songwriters.orEmpty()
+                val usable = lyricsRepository.withUsableTranslations(songId, parsed)
+                if (!isCurrentLyricsRequest(songId, requestId)) return@launch
                 _uiState.value =
                     _uiState.value.copy(
-                        lyrics = parsed,
+                        lyrics = usable,
                         lyricsAgents = document?.agents ?: emptyMap(),
                         lyricsSongwriters = mlxSongwriters,
                         lyricsMeta = document?.meta,
@@ -1938,7 +1962,7 @@ class PlayerViewModel(
                 }
                 val enriched = enrichLyrics(songId, parsed, requestId)
                 if (!isCurrentLyricsRequest(songId, requestId)) return@launch
-                if (enriched != parsed) {
+                if (enriched != usable) {
                     _uiState.value = _uiState.value.copy(lyrics = enriched)
                 }
                 retimeLyricsIfVideoModeActive(songId, requestId = requestId)
@@ -1963,7 +1987,8 @@ class PlayerViewModel(
                 skipTranslationCache = skipTranslationCache,
                 onDictionaryPreparation = onDictionaryPreparation,
                 onTranslationProgress = { progress ->
-                    if (isCurrentLyricsRequest(songId, requestId)) {
+                    // The empty update comes before the translated lines are ready; the finally block below ends the progress instead.
+                    if (progress.isTranslating && isCurrentLyricsRequest(songId, requestId)) {
                         _uiState.value = _uiState.value.copy(lyricsTranslationProgress = progress)
                     }
                 },
@@ -1971,14 +1996,27 @@ class PlayerViewModel(
                     if (isCurrentLyricsRequest(songId, requestId)) {
                         failedTranslationRequestId = requestId
                         _uiState.value =
-                            _uiState.value.copy(manualAiTranslationEnabled = false, lyricsTranslationProgress = LyricsTranslationProgress())
+                            _uiState.value.copy(
+                                manualAiTranslationEnabled = false,
+                                lyricsTranslationProgress = LyricsTranslationProgress(outcome = LyricsTranslationOutcome.Failed(failure)),
+                            )
                         translationFailures.trySend(failure)
+                    }
+                },
+                onTranslationNotNeeded = {
+                    if (isCurrentLyricsRequest(songId, requestId)) {
+                        _uiState.value =
+                            _uiState.value.copy(
+                                lyricsTranslationProgress =
+                                    _uiState.value.lyricsTranslationProgress.copy(outcome = LyricsTranslationOutcome.NothingToTranslate),
+                            )
                     }
                 },
             )
         } finally {
             if (isCurrentLyricsRequest(songId, requestId)) {
-                _uiState.value = _uiState.value.copy(lyricsTranslationProgress = LyricsTranslationProgress())
+                _uiState.value =
+                    _uiState.value.copy(lyricsTranslationProgress = _uiState.value.lyricsTranslationProgress.finished())
             }
         }
     }
