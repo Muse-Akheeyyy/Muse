@@ -7,7 +7,6 @@
 
 package io.github.museakheeyyy.muse.shared.ui.player
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.MutableTransitionState
@@ -15,9 +14,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -55,7 +52,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,7 +59,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +69,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -87,8 +81,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -98,7 +90,6 @@ import io.github.museakheeyyy.muse.shared.api.lyrics.LyricsUtils
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.album_art
 import io.github.museakheeyyy.muse.shared.generated.resources.close
-import io.github.museakheeyyy.muse.shared.generated.resources.enter_pip
 import io.github.museakheeyyy.muse.shared.generated.resources.exit_fullscreen
 import io.github.museakheeyyy.muse.shared.generated.resources.more_options
 import io.github.museakheeyyy.muse.shared.generated.resources.pause
@@ -109,7 +100,6 @@ import io.github.museakheeyyy.muse.shared.model.RepeatMode
 import io.github.museakheeyyy.muse.shared.playback.LocalPlayerSession
 import io.github.museakheeyyy.muse.shared.playback.SleepTimerState
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.ui.LocalIsInPipMode
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.BlurredArtworkBackground
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerConnectedButtonGroup
@@ -119,14 +109,14 @@ import io.github.museakheeyyy.muse.shared.ui.components.applySheetBackContentTra
 import io.github.museakheeyyy.muse.shared.ui.components.applySheetBackTransform
 import io.github.museakheeyyy.muse.shared.ui.components.formatSleepTimerRemaining
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
-import io.github.museakheeyyy.muse.shared.ui.components.lyrics.ActiveLyricsLineContent
+import io.github.museakheeyyy.muse.shared.ui.components.lyrics.SubtitleCard
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
+import io.github.museakheeyyy.muse.shared.ui.components.lyrics.rememberSubtitleCue
 import io.github.museakheeyyy.muse.shared.ui.components.rememberSheetBackProgress
 import io.github.museakheeyyy.muse.shared.ui.components.sliders.collectPlaybackDisplayState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.blockInput
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
-import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.utils.nativeBlurCompat
 import io.github.museakheeyyy.muse.shared.ui.utils.supportsNativeBlur
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
@@ -225,7 +215,7 @@ fun FullscreenPlayerContent(
                                     .fillMaxWidth()
                                     .aspectRatio(
                                         16 / 9f,
-                                    ).clip(RoundedCornerShape(uiEnhanced(16.dp, 24.dp)))
+                                    ).clip(RoundedCornerShape(24.dp))
                             } else {
                                 Modifier.fillMaxSize()
                             },
@@ -234,12 +224,10 @@ fun FullscreenPlayerContent(
                 if (showVideoSurface) {
                     LocalPlayerPlatform.current.MusicVideoSurface(
                         modifier = videoModifier,
-                        cornerRadius = if (isSplitScreen) uiEnhanced(16.dp, 24.dp) else 0.dp,
+                        cornerRadius = if (isSplitScreen) 24.dp else 0.dp,
                         fillContainer = false,
                         showControls = false,
-                        useSurfaceView = false,
                         onFullscreenClick = null,
-                        onPiPClick = null,
                     )
                 } else if (currentSong?.displayThumbnail != null) {
                     AsyncImage(
@@ -249,43 +237,40 @@ fun FullscreenPlayerContent(
                             Modifier
                                 .fillMaxWidth(if (isSplitScreen) 1f else 0.8f)
                                 .aspectRatio(1f)
-                                .clip(RoundedCornerShape(uiEnhanced(16.dp, 28.dp)))
-                                .shadow(24.dp, RoundedCornerShape(uiEnhanced(16.dp, 28.dp))),
+                                .clip(RoundedCornerShape(28.dp))
+                                .shadow(24.dp, RoundedCornerShape(28.dp)),
                         contentScale = ContentScale.Crop,
                     )
                 }
-                val isInPipMode = LocalIsInPipMode.current
-
-                if (!isInPipMode) {
-                    FullscreenControlsOverlay(
-                        currentSong = currentSong,
-                        isPlaying = isPlaying,
-                        duration = duration,
-                        isLiked = isLiked,
-                        uiState = uiState,
-                        showVideoSurface = showVideoSurface,
-                        onTogglePlay = viewModel::togglePlayPause,
-                        onSkipNext = viewModel::next,
-                        onSkipPrevious = viewModel::previous,
-                        onToggleLike = onToggleLike,
-                        onShareSong = onShareSong,
-                        onToggleFullscreen = onToggleFullscreen,
-                        onNavigateToArtist = onNavigateToArtist,
-                        onToggleLyrics = { viewModel.setLyricsVisible(!uiState.isLyricsVisible) },
-                        onToggleQueue = { viewModel.setQueueVisible(!uiState.isQueueVisible) },
-                        onToggleShuffle = viewModel::toggleShuffle,
-                        onToggleRepeat = viewModel::toggleRepeat,
-                        onShowSleepTimer = onShowSleepTimer,
-                        onShowPlayerMenu = onShowPlayerMenu,
-                        onToggleSubtitle = { viewModel.setSubtitleActive(!uiState.isSubtitleActive) },
-                        onOpenCast = onOpenCast,
-                        isCasting = isCasting,
-                        canControlPlayback = canControlPlayback,
-                        visible = controlsVisible,
-                        onVisibilityChange = { controlsVisible = it },
-                        viewModel = viewModel,
-                    )
-                }
+                FullscreenControlsOverlay(
+                    currentSong = currentSong,
+                    isPlaying = isPlaying,
+                    duration = duration,
+                    isLiked = isLiked,
+                    uiState = uiState,
+                    onTogglePlay = viewModel::togglePlayPause,
+                    onSkipNext = viewModel::next,
+                    onSkipPrevious = viewModel::previous,
+                    onLongSkipNext = viewModel::nextTrack,
+                    onLongSkipPrevious = viewModel::previousTrack,
+                    onToggleLike = onToggleLike,
+                    onShareSong = onShareSong,
+                    onToggleFullscreen = onToggleFullscreen,
+                    onNavigateToArtist = onNavigateToArtist,
+                    onToggleLyrics = { viewModel.setLyricsVisible(!uiState.isLyricsVisible) },
+                    onToggleQueue = { viewModel.setQueueVisible(!uiState.isQueueVisible) },
+                    onToggleShuffle = viewModel::toggleShuffle,
+                    onToggleRepeat = viewModel::toggleRepeat,
+                    onShowSleepTimer = onShowSleepTimer,
+                    onShowPlayerMenu = onShowPlayerMenu,
+                    onToggleSubtitle = { viewModel.setSubtitleActive(!uiState.isSubtitleActive) },
+                    onOpenCast = onOpenCast,
+                    isCasting = isCasting,
+                    canControlPlayback = canControlPlayback,
+                    visible = controlsVisible,
+                    onVisibilityChange = { controlsVisible = it },
+                    viewModel = viewModel,
+                )
                 if (uiState.isSubtitleActive && !uiState.isLyricsVisible) {
                     SubtitleOverlay(
                         uiState = uiState,
@@ -356,10 +341,11 @@ private fun FullscreenControlsOverlay(
     duration: Long,
     isLiked: Boolean,
     uiState: PlayerViewModel.PlayerUiState,
-    showVideoSurface: Boolean,
     onTogglePlay: () -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
+    onLongSkipNext: () -> Unit,
+    onLongSkipPrevious: () -> Unit,
     onToggleLike: () -> Unit,
     onShareSong: () -> Unit,
     onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
@@ -408,8 +394,6 @@ private fun FullscreenControlsOverlay(
     val currentSecond by viewModel.currentPosition.collectPlaybackDisplayState(contentActive && visible) {
         it.coerceAtLeast(0L) / 1_000L
     }
-
-    val platform = LocalPlayerPlatform.current
 
     Box(
         modifier =
@@ -516,6 +500,8 @@ private fun FullscreenControlsOverlay(
                             onSkipPrevious = onSkipPrevious,
                             onTogglePlay = onTogglePlay,
                             onSkipNext = onSkipNext,
+                            onLongSkipPrevious = onLongSkipPrevious,
+                            onLongSkipNext = onLongSkipNext,
                             buttonHeight = 56.dp,
                             showLabels = true,
                             useRoundedRect = Settings.shared.useRoundedRectPlayButton,
@@ -547,21 +533,6 @@ private fun FullscreenControlsOverlay(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.padding(bottom = 4.dp),
                         ) {
-                            if (platform.supportsPictureInPicture) {
-                                IconButton(
-                                    onClick = { platform.enterPictureInPicture(isPlaying = isPlaying, hasVideo = showVideoSurface) },
-                                    modifier = Modifier.size(40.dp, 32.dp),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        imageVector = MetrolistIcons.Filled.PictureInPicture,
-                                        contentDescription = stringResource(Res.string.enter_pip),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            }
-
                             IconButton(
                                 onClick = onToggleFullscreen,
                                 modifier = Modifier.size(40.dp, 32.dp),
@@ -693,35 +664,7 @@ private fun SubtitleOverlay(
             finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
         )
 
-    val currentLineIndex by remember(lyrics, lyricsPositionState) {
-        derivedStateOf(structuralEqualityPolicy()) { LyricsUtils.findCurrentLineIndex(lyrics, lyricsPositionState.value) }
-    }
-    val currentLine = lyrics.getOrNull(currentLineIndex)
-    val nextLine = lyrics.getOrNull(currentLineIndex + 1)
-
-    val lineEndTime =
-        if (currentLine != null) {
-            LyricsUtils.getLineEndTime(currentLine, nextLine, LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS)
-        } else {
-            0L
-        }
-
-    val isVisible by remember(lyrics, currentLineIndex, currentLine, nextLine, lineEndTime, lyricsPositionState) {
-        derivedStateOf(structuralEqualityPolicy()) {
-            val lyricsPosition = lyricsPositionState.value
-            val inSignificantGap =
-                currentLine != null &&
-                    nextLine != null &&
-                    lyricsPosition > lineEndTime &&
-                    (nextLine.time - lineEndTime) > 5000L
-            val afterLastLine = currentLine != null && nextLine == null && lyricsPosition > lineEndTime + 2000L
-            val isBeforeFirstLine =
-                currentLineIndex == -1 &&
-                    (lyrics.firstOrNull()?.time ?: 0L) > 5000L &&
-                    lyricsPosition < (lyrics.firstOrNull()?.time ?: 0L)
-            currentLine != null && !inSignificantGap && !afterLastLine && !isBeforeFirstLine
-        }
-    }
+    val cue = rememberSubtitleCue(lyrics, lyricsPositionState)
 
     Box(
         modifier =
@@ -732,7 +675,7 @@ private fun SubtitleOverlay(
         contentAlignment = Alignment.BottomCenter,
     ) {
         AnimatedVisibility(
-            visible = isVisible,
+            visible = cue.isVisible,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier =
@@ -765,53 +708,16 @@ private fun SubtitleOverlay(
                         }
                     },
         ) {
-            Surface(
-                color = lerp(MaterialTheme.colorScheme.secondaryContainer, Color.Black, 0.25f).copy(alpha = 0.88f),
-                shape = MaterialTheme.shapes.large,
+            SubtitleCard(
+                cue = cue,
+                positionState = lyricsPositionState,
+                isPlaying = isPlaying,
                 modifier =
                     Modifier
                         .wrapContentSize(Alignment.Center)
                         .animateContentSize(animationSpec = tween(200))
                         .widthIn(min = 120.dp, max = 600.dp),
-            ) {
-                Box(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AnimatedContent(
-                        targetState = currentLine to lineEndTime,
-                        transitionSpec = {
-                            (fadeIn(animationSpec = tween(200)) + slideInVertically(initialOffsetY = { it / 4 }))
-                                .togetherWith(fadeOut(animationSpec = tween(200)))
-                        },
-                        label = "subtitleContentSwitch",
-                    ) { (line, displayedLineEndTime) ->
-                        if (line != null) {
-                            val isActive by remember(line, displayedLineEndTime, lyricsPositionState) {
-                                derivedStateOf(structuralEqualityPolicy()) { lyricsPositionState.value in line.time..displayedLineEndTime }
-                            }
-                            val style =
-                                MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = Settings.shared.subtitleTextSize.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
-                                )
-                            ActiveLyricsLineContent(
-                                entry = line,
-                                isActive = isActive,
-                                positionProvider = { lyricsPositionState.value },
-                                lineEndTimeMs = displayedLineEndTime,
-                                isPlaying = isPlaying,
-                                textColor = Color.White,
-                                lyricStyle = style,
-                                textMeasurer = rememberTextMeasurer(),
-                                alignment = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
-                                fillWidth = false,
-                            )
-                        }
-                    }
-                }
-            }
+            )
         }
     }
 }

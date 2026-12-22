@@ -87,7 +87,11 @@ class CIWorkflowTest(unittest.TestCase):
             scheduled = set()
             for name, body in jobs.items():
                 condition = re.search(r"^    if: (.*)$", body, re.M)
-                if not condition or selected[re.search(r"outputs.([\w-]+)", condition[1])[1]]:
+                if not condition:
+                    scheduled.add(name)
+                    continue
+                match = re.search(r"outputs\.([\w-]+)", condition[1])
+                if match is None or selected[match[1]]:
                     scheduled.add(name)
             self.assertEqual(scheduled, expected, paths)
         self.assertEqual(workflow.count("uses: ./.github/actions/ci-changes"), 1)
@@ -103,25 +107,32 @@ class CIWorkflowTest(unittest.TestCase):
             (root / "gradlew").write_text('#!/bin/bash\nprintf "%s\\n" "$@" > "$TASK_LOG"\n')
             (root / "gradlew").chmod(0o755)
             log = root / "tasks"
+            output = root / "output"
+            output.write_text("")
             result = subprocess.run(["bash", "-c", script], cwd=root, capture_output=True, text=True,
-                                    env={**os.environ, "TASK_LOG": str(log), **environment})
+                                    env={**os.environ, "TASK_LOG": str(log), "GITHUB_OUTPUT": str(output), **environment})
             self.assertEqual(result.returncode, 0, result.stderr)
             return log.read_text().splitlines()
 
     def test_android_keeps_tests_and_lint_without_push_assembly(self):
         for assemble in ("true", "false"):
             tasks = self.task_arguments("reusable-android-build.yml", "Build Android",
-                                        BUILD_VARIANT="debug", ASSEMBLE=assemble, VERIFICATION_ONLY="true")
-            for task in (":androidApp:ktlintCheck", ":androidApp:lintDebug",
-                         ":androidApp:testDebugUnitTest", ":shared:testAndroidHostTest"):
+                                        BUILD_VARIANT="debug", ASSEMBLE=assemble)
+            for task in (":androidApp:ktlintCheck", ":androidApp:lintStandardDebug",
+                         ":androidApp:testStandardDebugUnitTest", ":shared:testAndroidHostTest"):
                 self.assertIn(task, tasks)
-            self.assertEqual(":androidApp:assembleDebug" in tasks, assemble == "true")
-            self.assertIn("-Pmetrolist.sourceRevision=", tasks)
+            self.assertEqual(":androidApp:assembleStandardDebug" in tasks, assemble == "true")
         release_tasks = self.task_arguments("reusable-android-build.yml", "Build Android",
-                                            BUILD_VARIANT="release", ASSEMBLE="true", VERIFICATION_ONLY="false")
-        self.assertIn(":androidApp:assembleRelease", release_tasks)
-        self.assertNotIn(":androidApp:testDebugUnitTest", release_tasks)
+                                            BUILD_VARIANT="release", ASSEMBLE="true")
+        self.assertIn(":androidApp:assembleStandardRelease", release_tasks)
+        self.assertNotIn(":androidApp:testStandardDebugUnitTest", release_tasks)
         self.assertIn("--no-configuration-cache", release_tasks)
+        self.assertIn("-x", release_tasks)
+        self.assertIn(":androidApp:lintVitalStandardRelease", release_tasks)
+        foss_tasks = self.task_arguments("reusable-android-build.yml", "Build Android",
+                                         BUILD_VARIANT="foss", ASSEMBLE="true")
+        self.assertIn(":androidApp:assembleFossRelease", foss_tasks)
+        self.assertIn("--no-build-cache", foss_tasks)
 
 
 class ReleaseGateTest(unittest.TestCase):

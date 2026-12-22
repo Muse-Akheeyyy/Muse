@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +26,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.move_to_bottom
 import io.github.museakheeyyy.muse.shared.generated.resources.move_to_top
 import io.github.museakheeyyy.muse.shared.generated.resources.move_up
 import io.github.museakheeyyy.muse.shared.generated.resources.playlist_reorder
+import io.github.museakheeyyy.muse.shared.ui.components.DropdownMenuPopup
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight

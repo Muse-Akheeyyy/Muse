@@ -3,6 +3,7 @@ package io.github.museakheeyyy.muse.shared.api
 import com.metrolist.innertubex.models.response.BrowseResponse
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.asArray
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.asObject
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.continuationActionItems
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.feedbackToken
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.findAllObjects
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseItem
@@ -125,12 +126,7 @@ internal object YouTubeHistoryParser {
             response.onResponseReceivedEndpoints,
         ).forEach { actions ->
             actions.forEach { element ->
-                val action = element.asObject() ?: return@forEach
-                val continuationItems =
-                    action["appendContinuationItemsAction"].asObject()?.get("continuationItems").asArray()
-                        ?: action["reloadContinuationItemsCommand"].asObject()?.get("continuationItems").asArray()
-                        ?: action["appendContinuationItemsCommand"].asObject()?.get("continuationItems").asArray()
-                        ?: return@forEach
+                val continuationItems = element.asObject()?.continuationActionItems() ?: return@forEach
                 var playedText = inheritedPlayedText
                 continuationItems.forEach { item ->
                     val itemObject = item.asObject() ?: return@forEach

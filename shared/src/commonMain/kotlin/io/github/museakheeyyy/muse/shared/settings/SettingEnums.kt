@@ -50,6 +50,7 @@ enum class SliderStyle {
 
     // Last, since portable settings store the ordinal.
     DEFAULT_BUFFERED,
+    METRO,
     ;
 
     // Draws the stock Material 3 slider; DEFAULT_BUFFERED also shades the buffered part on it.
@@ -119,6 +120,9 @@ enum class LibraryContentSort {
     LENGTH,
     PLAYTIME,
     DOWNLOADED,
+    MOST_PLAYED,
+    LAST_USED,
+    RECENTLY_PLAYED,
 }
 
 enum class FontOption {
@@ -134,11 +138,6 @@ enum class AnimatedCoverResolution {
     MEDIUM_720,
     HIGH_1080,
     ORIGINAL,
-}
-
-enum class YouTubeCanvasMode {
-    SHORT_CLIPS,
-    FULL_VIDEO,
 }
 
 enum class LoudnessLevel(

@@ -31,7 +31,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -41,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
@@ -75,18 +75,28 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
+import io.github.museakheeyyy.muse.shared.generated.resources.playlist_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.remove_recent_search_action
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
+import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SearchFilter
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
+import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
+import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
+import io.github.museakheeyyy.muse.shared.ui.components.DropdownMenu
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
+import io.github.museakheeyyy.muse.shared.ui.playback.LocalPlaybackController
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.viewmodels.SearchViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 data class SearchScreenText(
@@ -96,6 +106,26 @@ data class SearchScreenText(
     val clear: String,
     val microphoneContentDescription: String,
 )
+
+@Composable
+fun searchPlaylistPlayer(
+    scope: CoroutineScope,
+    snackbar: SnackbarHostState,
+): (PlaylistItem) -> Unit {
+    val playback = LocalPlaybackController.current
+    return { playlist ->
+        val generation = playback.reserveExplicitPlaybackGeneration()
+        scope.launch {
+            val songs = BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromPlaylist(playlist.id)
+            if (generation != playback.explicitPlaybackGeneration) return@launch
+            if (songs.isEmpty()) {
+                snackbar.showSnackbar(getString(Res.string.playlist_unavailable))
+            } else {
+                playback.playQueueAtGeneration(generation, songs, queueTitle = playlist.title)
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,6 +138,7 @@ fun SearchScreen(
     onItemClick: (YTItem) -> Unit,
     onVideoItemClick: (YTItem) -> Unit = onItemClick,
     onItemLongClick: (YTItem) -> Unit,
+    onPlaylistPlay: (PlaylistItem) -> Unit,
     onSongSave: (SongItem) -> Unit,
     onHistoryItemClick: (String) -> Unit,
     onHistoryItemInsert: (String) -> Unit,
@@ -191,6 +222,7 @@ fun SearchScreen(
                         onVideoItemClick(it)
                     },
                     onItemLongClick = onItemLongClick,
+                    onPlaylistPlay = onPlaylistPlay,
                     onSongSave = onSongSave,
                     onHistoryItemClick = {
                         dismissKeyboard()

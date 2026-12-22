@@ -18,10 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -69,6 +67,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.no_other_devices_n
 import io.github.museakheeyyy.muse.shared.generated.resources.none
 import io.github.museakheeyyy.muse.shared.generated.resources.scrobble_connecting
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.ui.components.DropdownMenu
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
@@ -101,21 +100,10 @@ fun ConnectedDevicesContent(
         modifier.fillMaxWidth().verticalScrollWithDrag(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(
-                    Res.string.connected_devices,
-                ),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier =
-                    Modifier.weight(1f).semantics {
-                        heading()
-                    },
-            )
-            FilledTonalIconButton(onClick = onClose, modifier = closeButtonModifier, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.close))
-            }
-        }
+        SheetHeader(
+            title = stringResource(Res.string.connected_devices),
+            actions = { SheetCloseButton(onClick = onClose, modifier = closeButtonModifier) },
+        )
         if (empty) {
             Column(
                 Modifier.fillMaxWidth().padding(vertical = 20.dp),

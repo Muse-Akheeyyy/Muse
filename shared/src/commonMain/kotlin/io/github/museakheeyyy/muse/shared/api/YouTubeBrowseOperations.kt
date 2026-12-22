@@ -10,6 +10,7 @@ import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.continuation
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.pageTitle
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseItem
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.primarySectionList
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.primitiveText
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.processShelfToSections
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.runText
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.secondarySectionList
@@ -148,6 +149,7 @@ internal class YouTubeBrowseOperations(
         params: String? = null,
         title: String? = null,
         loadAllPages: Boolean = true,
+        hideAiLabeled: Boolean = true,
     ): BrowsePageData =
         withContext(responseDecodeDispatcher) {
             try {
@@ -175,6 +177,7 @@ internal class YouTubeBrowseOperations(
 
                 val primarySectionList = response.primarySectionList()
                 val secondarySectionList = response.secondarySectionList()
+                val visitorData = response.visitorData()
                 val sections =
                     processBrowseSections(
                         listOfNotNull(primarySectionList, secondarySectionList)
@@ -184,15 +187,17 @@ internal class YouTubeBrowseOperations(
                         isPersonal = true,
                         setLogin = setLogin,
                         loadAllPages = loadAllPages,
+                        visitorData = visitorData,
                     )
 
                 BrowsePageData(
                     title = title ?: response.pageTitle(),
                     sections =
                         BlockedContent
-                            .filterSections(sections)
+                            .filterSections(sections, browseSnapshot(hideAiLabeled))
                             .let { if (isMoodsAndGenresBrowseId(browseId)) it.moveSongSectionsLast() else it },
                     continuation = primarySectionList?.continuationToken() ?: secondarySectionList?.continuationToken(),
+                    visitorData = visitorData,
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -207,6 +212,7 @@ internal class YouTubeBrowseOperations(
         isPersonal: Boolean,
         setLogin: Boolean,
         loadAllPages: Boolean,
+        visitorData: String?,
         shelfRequests: Semaphore = Semaphore(SHELF_CONCURRENCY),
     ): List<HomeSection> =
         coroutineScope {
@@ -214,7 +220,7 @@ internal class YouTubeBrowseOperations(
                 .map { element ->
                     async {
                         val sections = mutableListOf<HomeSection>()
-                        processBrowseSection(element, sections, isPersonal, setLogin, loadAllPages, shelfRequests)
+                        processBrowseSection(element, sections, isPersonal, setLogin, loadAllPages, visitorData, shelfRequests)
                         sections
                     }
                 }.awaitAll()
@@ -228,6 +234,7 @@ internal class YouTubeBrowseOperations(
         isPersonal: Boolean = false,
         setLogin: Boolean = false,
         loadAllPages: Boolean,
+        visitorData: String?,
         shelfRequests: Semaphore,
     ) {
         val itemSection = sectionElement["itemSectionRenderer"]?.jsonObject
@@ -238,6 +245,7 @@ internal class YouTubeBrowseOperations(
                     isPersonal,
                     setLogin,
                     loadAllPages,
+                    visitorData,
                     shelfRequests,
                 )
             return
@@ -273,7 +281,7 @@ internal class YouTubeBrowseOperations(
         val token = shelf.continuationToken() ?: (shelf["contents"] ?: shelf["items"]).findContinuationToken()
         val rest =
             shelfRequests.withPermit {
-                shelfPager().collectPage(token, maxPages = if (loadAllPages) 50 else 0, setLogin = setLogin)
+                shelfPager(visitorData).collectPage(token, maxPages = if (loadAllPages) 50 else 0, setLogin = setLogin)
             }
         val items = initialSection?.items.orEmpty() + rest.items
 
@@ -296,28 +304,42 @@ internal class YouTubeBrowseOperations(
         }
     }
 
-    private fun shelfPager() =
+    private fun shelfPager(visitorData: String?) =
         BrowseContinuationPager(
-            pageSource = BrowseContinuationPageSource { token, setLogin -> browseContinuation(token, setLogin) },
+            pageSource = BrowseContinuationPageSource { token, setLogin -> browseContinuation(token, setLogin, visitorData) },
             itemParser = ::parseItem,
         )
 
     suspend fun getBrowseShelfContinuation(
         token: String,
         setLogin: Boolean,
+        visitorData: String? = null,
     ): YouTubeDataPage<YTItem> =
         withContext(responseDecodeDispatcher) {
-            val page = shelfPager().loadPage(token, setLogin)
+            val page = shelfPager(visitorData).loadPage(token, setLogin)
             return@withContext YouTubeDataPage(BlockedContent.filterItems(page.items), page.continuation)
         }
 
+    private fun BrowseResponse.visitorData(): String? = responseContext?.get("visitorData").primitiveText()?.takeIf(String::isNotBlank)
+
+    /**
+     * Discography grid tokens resolve only for the visitor that issued them, and browse requests omit the session
+     * visitor while a region override is active, so continuations reuse the visitor from the first page's response.
+     */
     private suspend fun browseContinuation(
         token: String,
         setLogin: Boolean,
+        visitorData: String?,
     ): BrowseResponse {
         val session = innerTube.sessionSnapshot()
         val revision = SongLikeState.voteObservationRevision()
-        val response = innerTube.browse(YouTubeClient.WEB_REMIX, continuation = token, setLogin = setLogin)
+        val response =
+            innerTube.browse(
+                YouTubeClient.WEB_REMIX,
+                continuation = token,
+                setLogin = setLogin,
+                requestVisitorData = visitorData,
+            )
         check(response.status.isSuccess()) { "Browse continuation failed with HTTP ${response.status.value}" }
         return response.browseResponseWithVotes(
             innerTube,
@@ -332,10 +354,12 @@ internal class YouTubeBrowseOperations(
         token: String,
         isPersonal: Boolean = false,
         loadAllPages: Boolean = true,
+        visitorData: String? = null,
+        hideAiLabeled: Boolean = true,
     ): Pair<List<HomeSection>, String?> =
         withContext(responseDecodeDispatcher) {
             val setLogin = isPersonal || innerTube.useLoginForBrowse
-            val response = browseContinuation(token, setLogin)
+            val response = browseContinuation(token, setLogin, visitorData)
             val cont = response.continuationContents?.sectionListContinuation
             val sections =
                 processBrowseSections(
@@ -347,6 +371,7 @@ internal class YouTubeBrowseOperations(
                     isPersonal,
                     setLogin,
                     loadAllPages = false,
+                    visitorData = visitorData,
                 )
             val next =
                 cont
@@ -369,7 +394,7 @@ internal class YouTubeBrowseOperations(
                                 if (section.continuation != null) {
                                     val extra =
                                         shelfRequests.withPermit {
-                                            shelfPager().collectPage(
+                                            shelfPager(visitorData).collectPage(
                                                 section.continuation,
                                                 maxPages = if (loadAllPages) 4 else 0,
                                                 setLogin = setLogin,
@@ -382,6 +407,9 @@ internal class YouTubeBrowseOperations(
                             }
                         }.awaitAll()
                 }
-            return@withContext BlockedContent.filterSections(filledSections) to next
+            return@withContext BlockedContent.filterSections(filledSections, browseSnapshot(hideAiLabeled)) to next
         }
+
+    // Artist pages are collections, so they keep AI-labeled songs that feeds hide.
+    private fun browseSnapshot(hideAiLabeled: Boolean) = if (hideAiLabeled) BlockedContent.feedSnapshot() else BlockedContent.snapshot()
 }

@@ -3,6 +3,7 @@ package io.github.museakheeyyy.muse.shared.playlistimport
 import androidx.room3.immediateTransaction
 import androidx.room3.useWriterConnection
 import io.github.museakheeyyy.muse.shared.api.YouTubeRepository
+import io.github.museakheeyyy.muse.shared.api.YouTubeRepository.PlaybackTrackingSession
 import io.github.museakheeyyy.muse.shared.api.playlistSongOccurrences
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.entities.ArtistEntity
@@ -21,10 +22,11 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SearchFilter
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.artworkExplicitness
-import io.github.museakheeyyy.muse.shared.model.isVideoType
-import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.model.toEntity
+import io.github.museakheeyyy.muse.shared.playlist.PlaylistChanges
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -32,6 +34,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -39,8 +42,6 @@ import org.jetbrains.compose.resources.getString
 import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-
-private fun uriScheme(value: String): String? = Regex("^([A-Za-z][A-Za-z0-9+.-]*):").find(value)?.groupValues?.get(1)
 
 internal suspend fun resolveSongByVideoIdOrFallback(
     videoId: String?,
@@ -230,10 +231,7 @@ class PlaylistImportManager(
                 throw ImportException(ImportErrorKey.Generic)
             }
             val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
-            val remoteDestination =
-                destination == Destination.NewSynced ||
-                    (destination is Destination.EXISTING && !destination.playlist.isLocal)
-            if (remoteDestination && importSongs.any(SongItem::isLocal)) {
+            if (destination.isRemote && importSongs.any(SongItem::isLocal)) {
                 throw ImportException(ImportErrorKey.LocalFilesRequireLocalPlaylist)
             }
 
@@ -245,11 +243,11 @@ class PlaylistImportManager(
                         isLocal = true,
                     )
                 resumablePlaylist = playlist
-                SongLikeState.activateCurrentAccount()
-                val account = Settings.shared.likedSongsOrderAccount
+                val account = SongLikeState.activateCurrentAccount()
+                val voteSession = SongLikeState.voteSession(repository, account)
                 return SongLikeState.withImportVoteSync {
-                    SongLikeState.activateCurrentAccount()
-                    if (Settings.shared.likedSongsOrderAccount != account) throw CancellationException("YouTube account changed")
+                    val appendLikes = SongLikeState.captureLikeImporter()
+                    if (SongLikeState.activateCurrentAccount() != account) throw CancellationException("YouTube account changed")
                     val songsToLike = importSongs.filterNot { SongLikeState.isLiked(it.id) }
 
                     val persistedLikes = mutableListOf<SongItem>()
@@ -271,10 +269,9 @@ class PlaylistImportManager(
                         }
                         val remoteSongs = songsToLike.filterNot(SongItem::isLocal)
                         val remoteById = remoteSongs.associateBy(SongItem::id)
-                        SongLikeState.activateCurrentAccount()
-                        if (Settings.shared.likedSongsOrderAccount != account) throw CancellationException("YouTube account changed")
+                        if (SongLikeState.activateCurrentAccount() != account) throw CancellationException("YouTube account changed")
                         val voteResult =
-                            repository.likeVideos(remoteSongs.map(SongItem::id)) { id ->
+                            repository.likeVideos(remoteSongs.map(SongItem::id), voteSession) { id ->
                                 remoteById[id]?.let { persistLikedSong(it) }
                             }
                         if (!voteResult.authenticated) remoteSongs.forEach { persistLikedSong(it) }
@@ -287,13 +284,14 @@ class PlaylistImportManager(
                         }
                         Result.success(ImportResult(playlist, importedSongCount))
                     } finally {
-                        SongLikeState.appendLikes(persistedLikes, account)
+                        appendLikes(persistedLikes)
                     }
                 }
             }
 
+            val session = repository.playbackTrackingSession()
             val firstThumbnail = importSongs.firstOrNull { !it.thumbnail.isNullOrBlank() }?.thumbnail
-            val playlist =
+            var playlist =
                 when (destination) {
                     Destination.NewLocal -> {
                         PlaylistEntity(
@@ -334,6 +332,12 @@ class PlaylistImportManager(
                         error("Favorites handled above")
                     }
                 }
+
+            suspend fun currentDestination(): PlaylistEntity =
+                database.dao().findPlaylistEntity(playlist.id)?.takeIf {
+                    it.id == playlist.id && it.isEditable && it.isLocal == playlist.isLocal && it.browseId == playlist.browseId
+                } ?: throw ImportException(ImportErrorKey.Generic)
+
             val remoteId = playlist.browseId?.removePrefix("VL")?.takeUnless { playlist.isLocal }
             resumablePlaylist = playlist.takeIf { remoteId != null || destination is Destination.EXISTING }
             val remoteCounts =
@@ -351,7 +355,10 @@ class PlaylistImportManager(
                     var committedCount = 0
                     database.useWriterConnection { connection ->
                         connection.immediateTransaction {
-                            if (batchIndex == 0) {
+                            // Matching can outlive a rename or deletion. Never write the original destination back.
+                            if (destination is Destination.EXISTING) {
+                                playlist = currentDestination()
+                            } else if (batchIndex == 0) {
                                 database.dao().upsert(playlist)
                             }
                             var nextPosition = database.dao().nextPlaylistPosition(playlist.id)
@@ -368,7 +375,11 @@ class PlaylistImportManager(
                     onProgress(importedSongCount, importSongs.size, chunk.lastOrNull())
                 }
             } else {
-                database.dao().upsert(playlist)
+                if (destination is Destination.EXISTING) {
+                    playlist = currentDestination()
+                } else {
+                    database.dao().upsert(playlist)
+                }
                 val originalRemoteCounts = remoteCounts.toMap()
                 val selectedIds = importSongs.map { it.id }
                 if (sourceYouTubePlaylistId != null && selectedIds.none { it in remoteCounts }) {
@@ -383,7 +394,7 @@ class PlaylistImportManager(
                         sourceSongs.clear()
                     }
                     if (sourceSongs.map { it.id } == selectedIds) {
-                        val copied = repository.addPlaylistToPlaylist(remoteId, sourceYouTubePlaylistId)
+                        val copied = repository.addPlaylistToPlaylist(remoteId, sourceYouTubePlaylistId, session)
                         if (copied.isSuccess) {
                             remoteCounts.putAll(selectedIds.groupingBy { it }.eachCount())
                         } else {
@@ -398,7 +409,7 @@ class PlaylistImportManager(
                     val occurrence = nextOccurrence(song)
                     val addedRemotely = remoteCounts.getOrElse(song.id) { 0 } < occurrence
                     if (addedRemotely) {
-                        val addResult = addRemoteSong(remoteId, song.id, occurrence)
+                        val addResult = addRemoteSong(remoteId, song.id, occurrence, session)
                         if (addResult.isFailure) {
                             failedSongCount++
                             if (firstFailure == null) firstFailure = addResult.exceptionOrNull()
@@ -410,6 +421,7 @@ class PlaylistImportManager(
                     val persisted =
                         database.useWriterConnection { connection ->
                             connection.immediateTransaction {
+                                if (destination is Destination.EXISTING) playlist = currentDestination()
                                 persistSong(
                                     playlist,
                                     song,
@@ -450,6 +462,12 @@ class PlaylistImportManager(
                     error
                 },
             )
+        } finally {
+            // Earlier batches stay committed even if a later batch fails or the import is cancelled.
+            val local = resumablePlaylist
+            if (local?.isLocal == true && importedSongCount > 0) {
+                withContext(NonCancellable) { PlaylistChanges.notifyChanged(local.id) }
+            }
         }
     }
 
@@ -519,8 +537,9 @@ class PlaylistImportManager(
         playlistId: String,
         songId: String,
         occurrence: Int,
+        session: PlaybackTrackingSession,
     ): Result<Unit> {
-        var failure: Result<Unit> = repository.addToPlaylist(playlistId, songId)
+        var failure: Result<Unit> = repository.addToPlaylist(playlistId, songId, session = session)
         repeat(REMOTE_ADD_RETRIES) { attempt ->
             if (failure.isSuccess) return failure
             val remoteCounts =
@@ -534,7 +553,7 @@ class PlaylistImportManager(
             if ((remoteCounts.getOrNull()?.get(songId) ?: 0) >= occurrence) return Result.success(Unit)
             if (!shouldRetryRemoteAdd(attempt, remoteCounts.isSuccess)) return failure
             delay((REMOTE_ADD_RETRY_DELAY_MILLIS * (attempt + 1)).milliseconds)
-            failure = repository.addToPlaylist(playlistId, songId)
+            failure = repository.addToPlaylist(playlistId, songId, session = session)
         }
         return failure
     }
@@ -550,15 +569,7 @@ class PlaylistImportManager(
         if (dao.checkInPlaylist(playlist.id, song.id) >= occurrence) return false
         if (existing == null) {
             dao.upsert(song.toEntity())
-            song.artists.forEachIndexed { artistIndex, artist ->
-                val artistId = artist.id ?: ArtistEntity.generateArtistId()
-                if (dao.getArtistById(artistId) == null) {
-                    dao.upsert(
-                        ArtistEntity(id = artistId, name = artist.name, thumbnailUrl = artist.thumbnail, isLocal = artist.id == null),
-                    )
-                }
-                dao.upsert(SongArtistMap(song.id, artistId, artistIndex))
-            }
+            storeMissingArtists(song)
         }
         dao.insert(
             PlaylistSongMap(
@@ -609,18 +620,25 @@ class PlaylistImportManager(
                 likedDate = now,
             )
         dao.upsert(entity)
-        song.artists.forEachIndexed { artistIndex, artist ->
+        storeMissingArtists(song)
+    }
+
+    private suspend fun storeMissingArtists(song: SongItem) {
+        val dao = database.dao()
+        song.artists.forEachIndexed { index, artist ->
             val artistId = artist.id ?: ArtistEntity.generateArtistId()
             if (dao.getArtistById(artistId) == null) {
                 dao.upsert(
                     ArtistEntity(id = artistId, name = artist.name, thumbnailUrl = artist.thumbnail, isLocal = artist.id == null),
                 )
             }
-            dao.upsert(SongArtistMap(song.id, artistId, artistIndex))
+            dao.upsert(SongArtistMap(song.id, artistId, index))
         }
     }
 
     sealed interface Destination {
+        val isRemote: Boolean get() = this == NewSynced || (this is EXISTING && !playlist.isLocal)
+
         data object NewLocal : Destination
 
         data object NewSynced : Destination
@@ -773,23 +791,3 @@ class PlaylistImportManager(
         }
     }
 }
-
-private fun SongItem.toEntity() =
-    SongEntity(
-        id = id,
-        title = canonicalTitle ?: title,
-        customTitle = customTitle,
-        duration = duration?.toInt() ?: -1,
-        thumbnailUrl = thumbnail,
-        albumId = album?.id,
-        albumName = album?.name,
-        explicit = isExplicit,
-        explicitness = artworkExplicitness,
-        libraryAddToken = libraryAddToken,
-        libraryRemoveToken = libraryRemoveToken,
-        isUploaded = isUploaded,
-        isLocal = isLocal,
-        uploadEntityId = uploadEntityId,
-        isVideo = isVideoType(musicVideoType),
-        isEpisode = musicVideoType == "MUSIC_VIDEO_TYPE_PODCAST_EPISODE",
-    )

@@ -64,6 +64,8 @@ actual fun getAppArchitecture(): String = (if (Process.is64Bit()) Build.SUPPORTE
 
 actual val isPullToRefreshSupported: Boolean = true
 
+actual val pacesLyricsFrames: Boolean = false
+
 actual fun openUrl(url: String) {
     tryOpenUrl(url) {}
 }

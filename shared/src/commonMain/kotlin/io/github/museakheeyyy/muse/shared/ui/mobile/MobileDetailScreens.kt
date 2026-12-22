@@ -67,6 +67,9 @@ import io.github.museakheeyyy.muse.shared.model.playlistSearchIndices
 import io.github.museakheeyyy.muse.shared.model.sortedForPlaylist
 import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.model.withDownloadsPlayable
+import io.github.museakheeyyy.muse.shared.model.withPlayedUpdate
+import io.github.museakheeyyy.muse.shared.model.withSavedUpdate
+import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
 import io.github.museakheeyyy.muse.shared.playback.fullArtistShelfQueue
 import io.github.museakheeyyy.muse.shared.playlist.PlaylistChanges
 import io.github.museakheeyyy.muse.shared.playlist.addSongToStoredPlaylist
@@ -406,6 +409,7 @@ internal fun MobileArtistScreen(
         isSubscribed = subscription.isSubscribed,
         subscribeSuccessCount = subscription.subscribeSuccessCount,
         showSubscribe = true,
+        onUnblockClick = { BlockedContent.unblockArtist(artist?.id ?: artistId) },
         onSubscribeClick = {
             subscription.toggle(
                 scope,
@@ -588,7 +592,7 @@ internal fun MobilePlaylistScreen(
         }
     }
 
-    fun loadRemaining(action: (List<SongItem>) -> Unit = {}) {
+    fun loadRemaining(action: suspend (List<SongItem>) -> Unit = {}) {
         scope.launch {
             try {
                 val complete =
@@ -631,25 +635,41 @@ internal fun MobilePlaylistScreen(
             val data = playlistData
             val loadedSongs = remember(data) { data.playlistSongs() }
             val metadataRevision by SongMetadataState.revision.collectAsState()
-            val listeningTimes = SongMetadataState.listeningTimes(sorting.sort == PlaylistSongSort.LISTENING_TIME)
+            val playbackValues = SongMetadataState.playbackValues(sorting.sort)
             val sourceSongs = if (reorder.entries.isNotEmpty()) reorder.entries.map { it.first } else loadedSongs
             val canEdit =
                 (data["header"]?.firstOrNull() as? PlaylistItem)?.canEdit == true &&
                     GlobalYouTubeRepository.instance.canManagePlaylists()
             val reorderMode = sorting.sort.isReordering(Settings.shared.playlistEditLock, canEdit && editingPrepared)
             val songs =
-                remember(sourceSongs, blockedVersion, sorting, reorderMode, metadataRevision, listeningTimes) {
+                remember(sourceSongs, blockedVersion, sorting, reorderMode, metadataRevision, playbackValues) {
                     val visible = BlockedContent.filterSongs(sourceSongs)
-                    if (reorderMode) {
+                    if (playbackValues == null || reorderMode) {
                         visible
                     } else {
                         visible.sortedForPlaylist(
                             sorting.sort,
                             sorting.direction,
-                            listeningTimes = listeningTimes,
+                            playbackValues = playbackValues,
                         )
                     }
                 }
+
+            fun withOrderedSongs(action: (List<SongItem>) -> Unit) {
+                val loadedValues = playbackValues.takeUnless { page?.hasMore == true }
+                loadRemaining { complete ->
+                    val values = loadedValues ?: SongMetadataState.playbackValuesSnapshot(sorting.sort)
+                    action(complete.sortedForPlaylist(sorting.sort, sorting.direction, playbackValues = values))
+                }
+            }
+
+            fun withPlaybackSongs(action: (List<SongItem>) -> Unit) {
+                val generation = playbackController.reserveExplicitPlaybackGeneration()
+                withOrderedSongs { ordered ->
+                    if (playbackController.explicitPlaybackGeneration == generation) action(ordered)
+                }
+            }
+
             val playlist =
                 remember(data, fallbackTitle, songs, customThumbnail) {
                     val header =
@@ -728,14 +748,38 @@ internal fun MobilePlaylistScreen(
                     if (selection.active) displayedRows.filter { selection.isSelected(it.second) }.map { it.first } else emptyList()
                 }
             val displayedKeys = remember(displayedRows) { displayedRows.mapTo(mutableSetOf()) { it.second } }
+
+            fun removeSong(song: SongItem) {
+                scope.launch {
+                    editMutex.withLock {
+                        removeSongsFromStoredPlaylist(
+                            database,
+                            GlobalYouTubeRepository.instance,
+                            playlistId,
+                            listOf(song),
+                        ).onFailure { onSwipeFeedback(if (it is PlaylistNotFoundException) missingPlaylistText else errorText) }
+                    }
+                }
+            }
             PlaylistContent(
                 isTrackSelected = { selection.isSelected(key(it)) },
                 trackContainer = {
                     song,
-                    _,
+                    isSuggestion,
                     content,
                     ->
-                    SongSwipeActions(song, onSwipeFeedback, enabled = !reorderMode && !selection.active, content = content)
+                    SongSwipeActions(
+                        song.fromPlaylist(playlistId.takeUnless { isSuggestion }),
+                        onSwipeFeedback,
+                        enabled = !reorderMode && !selection.active,
+                        onRemoveFromPlaylist =
+                            if (!isSuggestion && canEdit && !song.playlistSetVideoId.isNullOrBlank()) {
+                                { removeSong(song) }
+                            } else {
+                                null
+                            },
+                        content = content,
+                    )
                 },
                 playlist = playlist,
                 songs = displayedSongs,
@@ -764,7 +808,7 @@ internal fun MobilePlaylistScreen(
                         onSortChange = {
                             Settings.shared.setPlaylistSongSorting(
                                 "playlist:$playlistId",
-                                SavedPlaylistSongSorting(it, sorting.direction),
+                                SavedPlaylistSongSorting(it, it.directionOnSelection(sorting.direction)),
                             )
                         },
                         onSortDirectionChange = {
@@ -827,27 +871,14 @@ internal fun MobilePlaylistScreen(
                 onSearchQueryChange = { selectionQuery = it },
                 text = playlistContentText(),
                 onPlayAll = {
-                    loadRemaining { complete ->
-                        val queue =
-                            complete
-                                .sortedForPlaylist(
-                                    sorting.sort,
-                                    sorting.direction,
-                                    listeningTimes = listeningTimes,
-                                ).filterForPlaylistSearch(selectionQuery)
+                    withPlaybackSongs { ordered ->
+                        val queue = ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId)
                         queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                     }
                 },
                 onShuffle = {
-                    loadRemaining { complete ->
-                        playbackController.shuffleQueue(
-                            complete
-                                .sortedForPlaylist(
-                                    sorting.sort,
-                                    sorting.direction,
-                                    listeningTimes = listeningTimes,
-                                ).filterForPlaylistSearch(selectionQuery),
-                        )
+                    withPlaybackSongs { ordered ->
+                        playbackController.shuffleQueue(ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId))
                     }
                 },
                 onMoreOptions = { onMoreOptions(playlist) },
@@ -856,19 +887,9 @@ internal fun MobilePlaylistScreen(
                     if (selection.active) {
                         selection.toggle(displayedRows[index].second)
                     } else {
-                        loadRemaining { complete ->
-                            val queue =
-                                if (reorderMode) {
-                                    songs
-                                } else {
-                                    complete.sortedForPlaylist(
-                                        sorting.sort,
-                                        sorting.direction,
-                                        listeningTimes = listeningTimes,
-                                    )
-                                }
+                        withPlaybackSongs { queue ->
                             val target = queue.indexOfPlaylistOccurrence(song)
-                            if (target >= 0) playbackController.playQueue(queue, target)
+                            if (target >= 0) playbackController.playQueue(queue.fromPlaylist(playlistId), target)
                         }
                     }
                 },
@@ -880,24 +901,17 @@ internal fun MobilePlaylistScreen(
                     SongSelectionControls(
                         selectedCount = selectedSongs.size,
                         selectedSongs = selectedSongs,
-                        onPlay = { selectedSongs.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, selectedSongs) } },
+                        onPlay = {
+                            val queue = selectedSongs.fromPlaylist(playlistId)
+                            queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
+                        },
                         onShuffle = {
-                            playbackController.shuffleQueue(selectedSongs)
+                            playbackController.shuffleQueue(selectedSongs.fromPlaylist(playlistId))
                         },
                         allSelected = selection.allSelected(displayedKeys),
                         onDone = selection::exit,
                         onSelectAll = {
-                            loadRemaining { complete ->
-                                val ordered =
-                                    if (reorderMode) {
-                                        complete
-                                    } else {
-                                        complete.sortedForPlaylist(
-                                            sorting.sort,
-                                            sorting.direction,
-                                            listeningTimes = listeningTimes,
-                                        )
-                                    }
+                            withOrderedSongs { ordered ->
                                 selection.toggleAll(
                                     ordered.playlistSearchIndices(selectionQuery).mapTo(mutableSetOf()) { index ->
                                         ordered[index].playlistOccurrenceKey(index)
@@ -905,8 +919,8 @@ internal fun MobilePlaylistScreen(
                                 )
                             }
                         },
-                        onPlayNext = { playbackController.playNext(selectedSongs) },
-                        onAddToQueue = { playbackController.addToQueue(selectedSongs) },
+                        onPlayNext = { playbackController.playNext(selectedSongs.fromPlaylist(playlistId)) },
+                        onAddToQueue = { playbackController.addToQueue(selectedSongs.fromPlaylist(playlistId)) },
                         onDownload = { onDownload(selectedSongs) },
                         onAddToPlaylist = { onAddToPlaylist(selectedSongs) },
                         onRemove =
@@ -988,6 +1002,12 @@ internal fun MobilePodcastScreen(
     var reloadKey by remember(podcastId) { mutableIntStateOf(0) }
 
     val blockedVersion by BlockedContent.version.collectAsState()
+    val signedOutSaved by remember(database, podcastId) {
+        PodcastLibrary.signedOutPodcastSaved(database, podcastId)
+    }.collectAsState(null)
+    val signedOutSavedEpisodeIds by remember(database) {
+        PodcastLibrary.signedOutSavedEpisodeIds(database)
+    }.collectAsState(null)
 
     LaunchedEffect(podcastId, reloadKey) {
         isLoading = true
@@ -1007,10 +1027,17 @@ internal fun MobilePodcastScreen(
     }
 
     val currentPage =
-        remember(page, blockedVersion) {
+        remember(page, blockedVersion, signedOutSaved, signedOutSavedEpisodeIds) {
             val blocked = BlockedContent.snapshot()
             page?.let { loaded ->
-                loaded.copy(episodes = loaded.episodes.filterNot { blocked.isBlocked(it.toSongItem(loaded.podcast.title)) })
+                val savedIds = signedOutSavedEpisodeIds
+                loaded.copy(
+                    saved = signedOutSaved ?: loaded.saved,
+                    episodes =
+                        loaded.episodes
+                            .filterNot { blocked.isBlocked(it.toSongItem(loaded.podcast.title)) }
+                            .map { episode -> if (savedIds == null) episode else episode.copy(saved = episode.id in savedIds) },
+                )
             }
         }
     PodcastContent(
@@ -1063,7 +1090,32 @@ internal fun MobilePodcastScreen(
                     val updated = PodcastLibrary.setEpisodeSaved(database, episode, !episode.saved).getOrThrow()
                     page =
                         page?.let { latest ->
-                            latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it })
+                            latest.copy(
+                                episodes =
+                                    latest.episodes.map { current ->
+                                        if (current.id == updated.id) current.withSavedUpdate(updated) else current
+                                    },
+                            )
+                        }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    onSaveError(episodeSaveError)
+                }
+            }
+        },
+        onToggleEpisodePlayed = { episode, played ->
+            scope.launch {
+                try {
+                    val updated = PodcastLibrary.setEpisodePlayed(database, episode, played).getOrThrow()
+                    page =
+                        page?.let { latest ->
+                            latest.copy(
+                                episodes =
+                                    latest.episodes.map { current ->
+                                        if (current.id == updated.id) current.withPlayedUpdate(updated) else current
+                                    },
+                            )
                         }
                 } catch (error: CancellationException) {
                     throw error

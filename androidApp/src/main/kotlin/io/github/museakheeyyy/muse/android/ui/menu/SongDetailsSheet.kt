@@ -5,8 +5,6 @@
 
 package io.github.museakheeyyy.muse.android.ui.menu
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,13 +12,10 @@ import io.github.museakheeyyy.muse.android.playback.PlayerConnection
 import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.model.SongItem
-import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.menu.SongDetailsContent
-import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongDetailsSheet(
     song: SongItem?,
@@ -32,8 +27,7 @@ fun SongDetailsSheet(
     val playerConnection: PlayerConnection = koinInject()
     val currentResource by playerConnection.currentPlaybackResource.collectAsState()
     val currentVolume by playerConnection.volume.collectAsState()
-    val sheetState = rememberModalSheetState(SheetValue.Hidden)
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, shape = ComponentShapes.BottomSheetShape) {
+    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
         SongDetailsContent(song, database, playbackResource ?: currentResource, volume ?: currentVolume)
     }
 }

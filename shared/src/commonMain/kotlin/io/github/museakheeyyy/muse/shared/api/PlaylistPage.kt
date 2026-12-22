@@ -4,6 +4,7 @@ import com.metrolist.innertubex.InnerTube
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.AlbumPage
 import io.github.museakheeyyy.muse.shared.model.AlbumTiny
+import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import kotlinx.coroutines.sync.Mutex
@@ -28,6 +29,15 @@ data class PlaylistPage internal constructor(
 ) {
     val hasMore: Boolean get() = pending.isNotEmpty()
     val songs: List<SongItem> = sections.playlistSongs()
+
+    // Mix continuations keep generating songs and never end, so the loaded pages are the whole mix.
+    internal val isEndlessMix: Boolean
+        get() =
+            sections["header"]
+                ?.filterIsInstance<PlaylistItem>()
+                ?.firstOrNull()
+                ?.id
+                ?.isMixPlaylistId() == true
 }
 
 internal fun PlaylistPage.withAlbumMetadata(): PlaylistPage {

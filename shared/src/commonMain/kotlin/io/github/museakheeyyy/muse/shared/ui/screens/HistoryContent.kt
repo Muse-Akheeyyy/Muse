@@ -115,8 +115,9 @@ import io.github.museakheeyyy.muse.shared.ui.components.LocalVisualWorkActive
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
+import io.github.museakheeyyy.muse.shared.ui.components.isAiLabeled
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
-import io.github.museakheeyyy.muse.shared.ui.menu.SongSelectionMenuSheet
+import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuSheet
 import io.github.museakheeyyy.muse.shared.ui.menu.historySelectionMenuModel
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
@@ -407,6 +408,7 @@ fun HistoryContent(
                                         showInlineMenu = showInlineEntryMenu,
                                         editText = stringResource(Res.string.edit),
                                         deleteText = stringResource(Res.string.delete),
+                                        isAiLabeled = isAiLabeled(entry.songId),
                                     )
                                 }
                             }
@@ -460,7 +462,7 @@ fun HistoryContent(
 
         if (showSelectionMenu && isSelectMode) {
             val deleteLabel = stringResource(Res.string.delete_selected_count, selectedIds.size)
-            SongSelectionMenuSheet(
+            MediaMenuSheet(
                 model =
                     historySelectionMenuModel(
                         count = selectedIds.size,

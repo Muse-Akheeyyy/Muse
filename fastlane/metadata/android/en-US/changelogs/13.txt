@@ -1,0 +1,10 @@
+Synced with upstream through 10 December.
+- Downloaded and Liked chips filter your library in place
+- Songs cache as they play, so the next track is ready
+- Scrobbling services share one page
+- Search ignores accents
+- The notification's Previous button can become Like
+- The sleep timer wheel scrolls smoothly
+- Audio starts faster with upcoming tracks fetched ahead of time
+- Fullscreen lyrics work in landscape again
+- Pages keep predictive-back animation

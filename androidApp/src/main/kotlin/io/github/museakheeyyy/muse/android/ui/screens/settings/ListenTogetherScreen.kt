@@ -1,6 +1,5 @@
 package io.github.museakheeyyy.muse.android.ui.screens.settings
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,7 +13,7 @@ import io.github.museakheeyyy.muse.android.LocalMiniPlayerBottomInset
 import io.github.museakheeyyy.muse.android.utils.CrashLogUploader
 import io.github.museakheeyyy.muse.android.utils.buildListenTogetherDebugReport
 import io.github.museakheeyyy.muse.android.utils.copyToClipboard
-import io.github.museakheeyyy.muse.android.utils.startActivitySafely
+import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.copied
 import io.github.museakheeyyy.muse.shared.generated.resources.listen_together_debug_clip_label
@@ -129,14 +128,7 @@ fun ListenTogetherLogsScreen(onNavigateBack: () -> Unit) {
         onNavigateBack = onNavigateBack,
         onCopyText = { label, text -> context.copyToClipboard(label, text, copiedMessage) },
         onShareText = { logText ->
-            val shareIntent =
-                Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, logText)
-                }
-            context.startActivitySafely(
-                Intent.createChooser(shareIntent, listenTogetherShareLogsText),
-            )
+            context.shareText(logText, listenTogetherShareLogsText)
         },
         bottomInset = LocalMiniPlayerBottomInset.current,
     )

@@ -45,7 +45,7 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
-import io.github.museakheeyyy.muse.shared.utils.isCrashReportingAvailable
+import io.github.museakheeyyy.muse.shared.ui.screens.localizedHiddenLibraryItem
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -121,7 +121,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             ) { settings.blockScreenshots = it }
         }
         group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
-            if (isCrashReportingAvailable()) {
+            if (host.crashReportingAvailable) {
                 switch(
                     id = "sentry",
                     title = stringResource(Res.string.sentry_reporting),
@@ -229,7 +229,8 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                         onClick = {},
                     )
                 } else {
-                    hiddenItems.forEach { item ->
+                    hiddenItems.forEach { storedItem ->
+                        val item = localizedHiddenLibraryItem(storedItem)
                         val typeLabel =
                             when (item.type) {
                                 HiddenLibraryItemType.AUTO -> stringResource(Res.string.hidden_item_type_auto)

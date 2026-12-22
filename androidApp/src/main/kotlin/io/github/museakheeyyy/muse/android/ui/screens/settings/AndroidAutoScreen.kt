@@ -49,18 +49,23 @@ import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinne
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinned_playlist_mode_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinned_playlists
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinned_playlists_count
-import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinned_playlists_desc
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_pinned_playlists_order
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_play_in_order
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_play_queue
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_play_radio
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_play_single_song
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_playlists_load_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_quick_add_playlist
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_show_tracks
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_song_playback_mode
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_song_playback_mode_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_templates
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_templates_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_title
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_voice_search_name_conflict
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_voice_search_name_conflict_desc
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_voice_search_prefer_artist
+import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_voice_search_prefer_song
 import io.github.museakheeyyy.muse.shared.generated.resources.android_auto_youtube_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.cached_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
@@ -81,6 +86,7 @@ import io.github.museakheeyyy.muse.shared.settings.AutomotivePinnedPlaylist
 import io.github.museakheeyyy.muse.shared.settings.AutomotivePinnedPlaylistPlaybackMode
 import io.github.museakheeyyy.muse.shared.settings.AutomotivePlaylistSource
 import io.github.museakheeyyy.muse.shared.settings.AutomotiveSongPlaybackMode
+import io.github.museakheeyyy.muse.shared.settings.AutomotiveVoiceSearchNameConflict
 import io.github.museakheeyyy.muse.shared.settings.MAX_AUTOMOTIVE_PINNED_PLAYLISTS
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.getAutomotivePinnedPlaylists
@@ -167,8 +173,12 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
             ),
         )
     val availablePlaylists = (automaticChoices + localChoices + youtubeChoices).distinctBy { it.source to it.id }
+    val localizedPinnedPlaylists =
+        pinnedPlaylists.map { pin ->
+            automaticChoices.firstOrNull { it.source == pin.source && it.id == pin.id } ?: pin
+        }
     val pinnedDescription =
-        "${stringResource(Res.string.android_auto_pinned_playlists_desc)} ${
+        "${stringResource(Res.string.android_auto_pinned_playlists_order)} ${
             stringResource(
                 Res.string.android_auto_pinned_playlists_count,
                 pinnedPlaylists.size,
@@ -235,7 +245,7 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
                         title = stringResource(Res.string.android_auto_pinned_playlists),
                         description = pinnedDescription,
                         onClick = {
-                            draftPins = pinnedPlaylists
+                            draftPins = localizedPinnedPlaylists
                             showPlaylistDialog = true
                         },
                     ),
@@ -248,6 +258,7 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
                             when (mode) {
                                 AutomotivePinnedPlaylistPlaybackMode.IN_ORDER -> stringResource(Res.string.android_auto_play_in_order)
                                 AutomotivePinnedPlaylistPlaybackMode.SHUFFLE -> stringResource(Res.string.shuffle)
+                                AutomotivePinnedPlaylistPlaybackMode.SHOW_TRACKS -> stringResource(Res.string.android_auto_show_tracks)
                             }
                         },
                         onOptionSelected = { mode ->
@@ -268,6 +279,26 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
                             }
                         },
                         onOptionSelected = { mode -> Settings.shared.androidAutoSongPlaybackMode = mode },
+                    ),
+                    listChooserSettingsItem(
+                        title = stringResource(Res.string.android_auto_voice_search_name_conflict),
+                        description = stringResource(Res.string.android_auto_voice_search_name_conflict_desc),
+                        options = AutomotiveVoiceSearchNameConflict.entries,
+                        selectedOption = Settings.shared.androidAutoVoiceSearchNameConflict,
+                        optionToString = { preference ->
+                            when (preference) {
+                                AutomotiveVoiceSearchNameConflict.PREFER_SONG -> {
+                                    stringResource(Res.string.android_auto_voice_search_prefer_song)
+                                }
+
+                                AutomotiveVoiceSearchNameConflict.PREFER_ARTIST -> {
+                                    stringResource(Res.string.android_auto_voice_search_prefer_artist)
+                                }
+                            }
+                        },
+                        onOptionSelected = { preference ->
+                            Settings.shared.androidAutoVoiceSearchNameConflict = preference
+                        },
                     ),
                 ),
         )

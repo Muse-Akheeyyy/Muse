@@ -7,7 +7,6 @@
 package io.github.museakheeyyy.muse.android.ui.screens
 
 import android.content.Context
-import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -19,7 +18,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -43,9 +40,6 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -88,18 +82,18 @@ import io.github.museakheeyyy.muse.android.LocalMiniPlayerBottomInset
 import io.github.museakheeyyy.muse.android.extensions.isInternetConnected
 import io.github.museakheeyyy.muse.android.listentogether.AndroidListenTogetherManager
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
-import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
 import io.github.museakheeyyy.muse.android.ui.component.SwipeGestureHandler
 import io.github.museakheeyyy.muse.android.ui.component.tabContentTopPadding
 import io.github.museakheeyyy.muse.android.ui.components.handleItemClick
 import io.github.museakheeyyy.muse.android.ui.menu.AlbumMenu
 import io.github.museakheeyyy.muse.android.ui.menu.ArtistMenu
 import io.github.museakheeyyy.muse.android.ui.menu.CollectionExportDialog
+import io.github.museakheeyyy.muse.android.ui.menu.MediaMenuBottomSheet
 import io.github.museakheeyyy.muse.android.ui.menu.PlaylistMenu
 import io.github.museakheeyyy.muse.android.ui.menu.PodcastMenu
 import io.github.museakheeyyy.muse.android.ui.menu.SongMenu
 import io.github.museakheeyyy.muse.android.ui.utils.playSong
-import io.github.museakheeyyy.muse.android.utils.startActivitySafely
+import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.android.viewmodels.LibraryViewModel
 import io.github.museakheeyyy.muse.android.viewmodels.loadOrderedCachedSongs
 import io.github.museakheeyyy.muse.shared.api.playlistSongs
@@ -135,6 +129,7 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
+import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItem
 import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItems
@@ -150,6 +145,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.ChipShelf
 import io.github.museakheeyyy.muse.shared.ui.components.FabMenuPopup
 import io.github.museakheeyyy.muse.shared.ui.components.LibraryItemContainer
+import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistDeleteConfirmation
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
@@ -157,6 +153,8 @@ import io.github.museakheeyyy.muse.shared.ui.components.ScrollingAddButton
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberScrollingFabState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuModel
+import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuSheetContent
 import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
 import io.github.museakheeyyy.muse.shared.ui.menu.toggleAlbumInLibrary
@@ -306,22 +304,6 @@ fun LibraryScreen(
     val moreOptionsLabel = stringResource(Res.string.more_options)
     val autoPlaylists = libraryAutoPlaylists(hasNewUploads)
 
-    fun share(
-        url: String,
-        chooserTitle: String,
-    ) {
-        val intent =
-            Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, url)
-            }
-        context.startActivitySafely(
-            Intent.createChooser(intent, chooserTitle).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
-        )
-    }
-
     suspend fun loadSongs(item: YTItem): List<SongItem> {
         if (item is PlaylistItem && item.isLocal) {
             return database
@@ -329,6 +311,7 @@ fun LibraryScreen(
                 .playlistSongs(item.id)
                 .first()
                 .map { it.song.toSongItem() }
+                .fromPlaylist(item.id)
         }
         return loadMediaItemSongs(item)
     }
@@ -530,6 +513,8 @@ fun LibraryScreen(
                     items = uiState.items,
                     albumItems = uiState.albums,
                     downloadedItems = uiState.downloadedSongs,
+                    downloadedAlbums = uiState.downloadedAlbums,
+                    downloadedCollectionSongIds = uiState.downloadedCollectionSongIds,
                     autoPlaylists = autoPlaylists,
                     hiddenItemKeys = hiddenItemKeys,
                     isLoading = uiState.isLoading,
@@ -668,7 +653,7 @@ fun LibraryScreen(
                     onPlayNext = { playerConnection?.addToQueue(item, playNext = true) },
                     onAddToQueue = { playerConnection?.addToQueue(item) },
                     onLike = { SongLikeState.toggleLike(item) },
-                    onShare = { share(ShareUrls.song(item.id), shareSongText) },
+                    onShare = { context.shareText(ShareUrls.song(item.id), shareSongText) },
                     onGoToAlbum = item.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
                     onGoToArtist = onNavigateToArtist,
                     onHideFromLibrary = hideFromLibrary,
@@ -692,7 +677,7 @@ fun LibraryScreen(
                     onShuffle = {
                         playerConnection?.playAlbum(item.id, item.title, shuffle = true)
                     },
-                    onShare = { share(ShareUrls.album(item.id), shareAlbumText) },
+                    onShare = { context.shareText(ShareUrls.album(item.id), shareAlbumText) },
                     onPlayNext = { queue(item, playNext = true) },
                     onAddToQueue = { queue(item, playNext = false) },
                     onGoToArtist = onNavigateToArtist,
@@ -710,7 +695,7 @@ fun LibraryScreen(
                             playerConnection?.shuffleQueue(it, queueTitle = item.title)
                         }
                     },
-                    onShare = { share(ShareUrls.artist(item.id), shareArtistText) },
+                    onShare = { context.shareText(ShareUrls.artist(item.id), shareArtistText) },
                     onHideFromLibrary = hideFromLibrary,
                 )
             }
@@ -737,7 +722,7 @@ fun LibraryScreen(
                     onShare =
                         item.takeUnless { it.isLocal }?.let {
                             {
-                                share(
+                                context.shareText(
                                     ShareUrls.playlist(item.id),
                                     sharePlaylistText,
                                 )
@@ -769,7 +754,7 @@ fun LibraryScreen(
                             playerConnection?.shuffleQueue(it, queueTitle = item.title, finite = true)
                         }
                     },
-                    onShare = { share(ShareUrls.podcast(item.id), sharePodcastText) },
+                    onShare = { context.shareText(ShareUrls.podcast(item.id), sharePodcastText) },
                     onPlayNext = { queue(item, playNext = true) },
                     onAddToQueue = { queue(item, playNext = false) },
                     onRemoveFromLibrary = hideFromLibrary,
@@ -777,20 +762,23 @@ fun LibraryScreen(
             }
 
             else -> {
-                AdaptiveModalBottomSheet(onDismissRequest = { menuItem = null }) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 24.dp)) {
-                        ListItem(
-                            leadingContent = { Icon(MetrolistIcons.Filled.VisibilityOff, contentDescription = null) },
-                            modifier =
-                                Modifier
-                                    .tvFocusHighlight(RoundedCornerShape(12.dp))
-                                    .clickable {
+                val model =
+                    MediaMenuModel(
+                        title = hiddenItem.title,
+                        subtitle = hiddenItem.author ?: hiddenItem.subtitle,
+                        thumbnail = hiddenItem.thumbnail,
+                        actionGroups =
+                            listOf(
+                                listOf(
+                                    PlayerMenuAction(MetrolistIcons.Filled.VisibilityOff, stringResource(Res.string.hide_from_library)) {
                                         hideFromLibrary()
                                         menuItem = null
-                                    }.padding(horizontal = 4.dp),
-                            elevation = ListItemDefaults.elevation(elevation = 0.dp),
-                        ) { Text(stringResource(Res.string.hide_from_library)) }
-                    }
+                                    },
+                                ),
+                            ),
+                    )
+                MediaMenuBottomSheet(model = model, onDismissRequest = { menuItem = null }) {
+                    MediaMenuSheetContent(model)
                 }
             }
         }

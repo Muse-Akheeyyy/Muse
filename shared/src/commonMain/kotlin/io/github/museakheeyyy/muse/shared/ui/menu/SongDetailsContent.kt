@@ -93,7 +93,9 @@ import io.github.museakheeyyy.muse.shared.generated.resources.yes
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_music
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
+import io.github.museakheeyyy.muse.shared.ui.components.Scrollbar
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
@@ -175,7 +177,7 @@ fun SongDetailsContent(
                     ?.orderedArtists
                     ?.joinToString(", ") { it.name }
                     ?.takeIf { it.isNotBlank() }
-                ?: song.artists.joinToString(", ") { it.displayName }
+                ?: song.artists.displayNames()
         val albumText = storedSong?.albumName ?: localSong?.album?.title ?: song.album?.name
         val duration = storedSong?.duration?.takeIf { it >= 0 }?.toLong() ?: song.duration
         val durationText = (durationMs ?: duration?.times(1000))?.takeIf { it > 0 }?.let(::formatDuration)

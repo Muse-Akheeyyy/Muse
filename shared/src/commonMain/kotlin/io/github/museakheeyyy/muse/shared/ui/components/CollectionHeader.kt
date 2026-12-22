@@ -30,15 +30,25 @@ import io.github.museakheeyyy.muse.shared.generated.resources.go_back
 import io.github.museakheeyyy.muse.shared.generated.resources.more_options
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
-import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 val CollectionHeaderHorizontalPadding = 16.dp
 
-fun collectionCoverShape(): RoundedCornerShape = RoundedCornerShape(uiEnhanced(8.dp, 28.dp))
+internal fun mediumCollectionArtworkSize(
+    contentWidth: Dp,
+    contentHeight: Dp,
+): Dp =
+    minOf(
+        256.dp,
+        (contentWidth - CollectionHeaderHorizontalPadding * 2 - 24.dp) * 0.4f,
+        // Lazy headers have unbounded height; use the viewport to leave room for songs.
+        contentHeight.coerceAtLeast(0.dp) * 0.4f,
+    )
 
-fun collectionInfoCardShape(): RoundedCornerShape = RoundedCornerShape(uiEnhanced(8.dp, 20.dp))
+fun collectionCoverShape(): RoundedCornerShape = RoundedCornerShape(28.dp)
+
+fun collectionInfoCardShape(): RoundedCornerShape = RoundedCornerShape(20.dp)
 
 @Composable
 internal fun CollectionHeader(
@@ -63,11 +73,11 @@ internal fun CollectionHeader(
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                artwork(Modifier.size(mediumArtworkSize), uiEnhanced(8.dp, 16.dp))
+                artwork(Modifier.size(mediumArtworkSize), 16.dp)
                 CollectionInfoCard(Modifier.weight(1f), content)
             }
         } else {
-            artwork(Modifier.fillMaxWidth().aspectRatio(1f), uiEnhanced(8.dp, if (isWide) 20.dp else 28.dp))
+            artwork(Modifier.fillMaxWidth().aspectRatio(1f), if (isWide) 20.dp else 28.dp)
             Spacer(Modifier.height(16.dp))
             CollectionInfoCard(content = content)
         }

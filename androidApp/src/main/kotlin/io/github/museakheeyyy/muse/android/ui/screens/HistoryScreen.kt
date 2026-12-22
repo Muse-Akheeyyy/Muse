@@ -1,5 +1,6 @@
 package io.github.museakheeyyy.muse.android.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,7 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import io.github.museakheeyyy.muse.android.LocalMiniPlayerBottomInset
+import io.github.museakheeyyy.muse.android.deviceconnect.AndroidDeviceConnect
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.ui.menu.SongMenu
 import io.github.museakheeyyy.muse.android.viewmodels.HistoryError
@@ -17,8 +20,12 @@ import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.delete
 import io.github.museakheeyyy.muse.shared.generated.resources.delete_failed
+import io.github.museakheeyyy.muse.shared.generated.resources.device_connect_unshareable_queue
 import io.github.museakheeyyy.muse.shared.generated.resources.edit
+import io.github.museakheeyyy.muse.shared.generated.resources.edit_history_entry
 import io.github.museakheeyyy.muse.shared.generated.resources.error_unknown
+import io.github.museakheeyyy.muse.shared.generated.resources.history
+import io.github.museakheeyyy.muse.shared.generated.resources.remove_from_history
 import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.model.HistoryEntryUi
 import io.github.museakheeyyy.muse.shared.model.toSongItem
@@ -56,6 +63,9 @@ fun HistoryScreen(
     var deleteEntry by remember { mutableStateOf<HistoryEntryUi?>(null) }
     val entries = uiState.uiEntries
     val displayedEntries = uiState.uiDisplayedEntries
+    val historyTitle = stringResource(Res.string.history)
+    val context = LocalContext.current
+    val unshareableQueue = stringResource(Res.string.device_connect_unshareable_queue)
 
     HistoryContent(
         headerActions = { BuiltinPlaylistMenuButton(BuiltinPlaylist.HISTORY, koinInject<MusicDatabase>()) },
@@ -79,7 +89,30 @@ fun HistoryScreen(
         onQueryChange = viewModel::setQuery,
         onSortChange = viewModel::setSortMode,
         onRefresh = viewModel::retry,
-        onPlay = { playerConnection.playSong(it.toSongItem(), url = "") },
+        onPlay = { entry ->
+            val remote = AndroidDeviceConnect.manager.remote
+            val isLocal = entry.songId.startsWith("local_")
+            if (isLocal && remote.isActive) {
+                Toast.makeText(context, unshareableQueue, Toast.LENGTH_SHORT).show()
+                return@HistoryContent
+            }
+            val queueEntries =
+                if (!isLocal && remote.willStartRemotePlayback) {
+                    displayedEntries.filterNot { it.songId.startsWith("local_") }
+                } else {
+                    displayedEntries
+                }
+            val index = queueEntries.indexOfFirst { it.id == entry.id }
+            if (index >= 0) {
+                playerConnection.playQueue(
+                    songs = queueEntries.map(HistoryEntryUi::toSongItem),
+                    startIndex = index,
+                    queueTitle = historyTitle,
+                    finite = true,
+                    shuffleModeEnabled = false,
+                )
+            }
+        },
         onSongMenu = { menuEntry = it },
         onToggleSelection = { viewModel.toggleSelection(it.toLong()) },
         onSelectAll = { viewModel.selectAll(it.mapTo(mutableSetOf(), String::toLong)) },
@@ -108,16 +141,13 @@ fun HistoryScreen(
             onAddToQueue = { playerConnection.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             showEditAction = false,
-            leadingPrimaryActions =
+            entryActions =
                 listOf(
-                    PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.edit)) {
+                    PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.edit_history_entry)) {
                         menuEntry = null
                         editEntry = entry
                     },
-                ),
-            trailingPrimaryActions =
-                listOf(
-                    PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.delete)) {
+                    PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.remove_from_history)) {
                         menuEntry = null
                         deleteEntry = entry
                     },

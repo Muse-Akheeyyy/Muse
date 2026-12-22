@@ -7,6 +7,7 @@ package io.github.museakheeyyy.muse.shared.ui.components.lyrics
 
 import io.github.museakheeyyy.muse.shared.model.LyricsEntry
 import io.github.museakheeyyy.muse.shared.model.WordTimestamp
+import io.github.museakheeyyy.muse.shared.utils.WHITESPACE_REGEX
 
 sealed interface LyricsListItem {
     data class Line(
@@ -52,7 +53,7 @@ internal fun normalizeBackgroundText(text: String): String =
         .trim()
         .removeSurrounding("(", ")")
         .trim()
-        .replace(Regex("\\s+"), " ")
+        .replace(WHITESPACE_REGEX, " ")
         .lowercase()
 
 internal fun combineBackgroundText(parts: List<String?>): String =

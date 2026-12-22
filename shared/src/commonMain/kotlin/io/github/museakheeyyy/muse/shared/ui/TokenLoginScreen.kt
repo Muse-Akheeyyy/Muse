@@ -70,11 +70,13 @@ import com.metrolist.innertubex.models.AccountInfo
 import io.github.museakheeyyy.muse.shared.auth.AuthManager
 import io.github.museakheeyyy.muse.shared.auth.hasSupportedYouTubeAuthCookie
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
+import io.github.museakheeyyy.muse.shared.generated.resources.account_login_with_token_hint
+import io.github.museakheeyyy.muse.shared.generated.resources.account_sign_in
 import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.dismiss
 import io.github.museakheeyyy.muse.shared.generated.resources.save_changes
-import io.github.museakheeyyy.muse.shared.generated.resources.token_adv_login_description
 import io.github.museakheeyyy.muse.shared.generated.resources.token_login_error_missing_auth_cookie
+import io.github.museakheeyyy.muse.shared.generated.resources.token_login_guide
 import io.github.museakheeyyy.muse.shared.generated.resources.token_login_save_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.token_login_saved
 import io.github.museakheeyyy.muse.shared.generated.resources.token_login_saving
@@ -481,11 +483,23 @@ fun TokenLoginScreen(
                             ) { Text(stringResource(Res.string.dismiss)) }
                         }
                     }
+                } else {
+                    Text(
+                        stringResource(Res.string.token_login_sensitive_warning_generic),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(MetrolistIcons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        stringResource(Res.string.token_adv_login_description),
+                        stringResource(
+                            Res.string.token_login_guide,
+                            stringResource(Res.string.account_login_with_token_hint),
+                            stringResource(Res.string.token_login_show_token),
+                            stringResource(Res.string.save_changes),
+                            stringResource(Res.string.account_sign_in),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

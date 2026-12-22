@@ -9,14 +9,13 @@ import io.github.museakheeyyy.muse.android.App
 import io.github.museakheeyyy.muse.android.playback.MusicService
 import io.github.museakheeyyy.muse.android.playback.PlayerConnection
 import io.github.museakheeyyy.muse.android.utils.launchAsync
+import io.github.museakheeyyy.muse.android.viewmodels.loadOrderedCachedSongs
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
-import io.github.museakheeyyy.muse.shared.db.entities.toSongItem
-import io.github.museakheeyyy.muse.shared.db.refreshHistoryPlaylist
 import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
+import io.github.museakheeyyy.muse.shared.widget.widgetTargetSongs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
@@ -51,7 +50,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 else -> null
             } ?: return
 
-        launchAsync {
+        val dispatcher = if (serviceAction == MusicWidgetReceiver.ACTION_UPDATE_WIDGET) Dispatchers.IO else Dispatchers.Main
+        launchAsync(dispatcher) {
             try {
                 val app = context.applicationContext as App
                 app.startup.await()
@@ -110,19 +110,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                             val songs =
                                 withContext(Dispatchers.IO) {
                                     val database = GlobalContext.get().get<MusicDatabase>()
-                                    val builtin = widgetBuiltinPlaylist(type, id)
-                                    if (builtin != null) {
-                                        database.widgetBuiltinSongs(builtin)
-                                    } else if (type == PlaylistWidgetReceiver.TARGET_TYPE_LOCAL) {
-                                        database.refreshHistoryPlaylist(id)
-                                        database
-                                            .dao()
-                                            .playlistSongs(id)
-                                            .first()
-                                            .map { it.song.toSongItem() }
-                                    } else {
-                                        emptyList()
-                                    }
+                                    database.widgetTargetSongs(type, id) { loadOrderedCachedSongs(database) }
                                 }
                             if (songs.isNotEmpty()) connection.playQueue(songs, queueTitle = title, finite = true)
                         }

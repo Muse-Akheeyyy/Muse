@@ -42,7 +42,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
@@ -60,6 +59,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.expand
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalNavigationContainerState
 import io.github.museakheeyyy.muse.shared.ui.navigation.blockInput
 import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
+import io.github.museakheeyyy.muse.shared.ui.theme.currentAppearanceLocals
 import io.github.museakheeyyy.muse.shared.ui.utils.mouseWheelScroll
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -141,7 +141,7 @@ fun ModalBottomSheet(
                 }
             }
         }
-    val density = LocalDensity.current
+    val appearanceLocals = currentAppearanceLocals()
     val dismissLabel = stringResource(Res.string.dismiss)
     val sheetLabel = stringResource(Res.string.bottom_sheet_pane_title)
     val expandLabel = stringResource(Res.string.expand)
@@ -150,7 +150,7 @@ fun ModalBottomSheet(
     val containers = LocalNavigationContainerState.current
     remember { containers?.takePopupSource() }
     ModalSheetDialog(onDismissRequest = dismissSheet, properties = properties, contentColor = contentColor) { backProgress ->
-        CompositionLocalProvider(LocalDensity provides density) {
+        CompositionLocalProvider(*appearanceLocals) {
             Box(Modifier.fillMaxSize().blockInput(!requestedVisible || !sheetState.acceptsInput)) {
                 Box(
                     Modifier

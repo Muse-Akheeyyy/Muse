@@ -60,8 +60,6 @@ import io.github.museakheeyyy.muse.shared.api.artwork.runYouTubeCanvasPlaybackCl
 import io.github.museakheeyyy.muse.shared.api.artwork.youtubeCanvasSeekPrerollMs
 import io.github.museakheeyyy.muse.shared.playback.SeekableMediaSource
 import io.github.museakheeyyy.muse.shared.playback.ffmpeg.SabrInputStream
-import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.settings.YouTubeCanvasMode
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.youtube.logging.YtLogger
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
@@ -153,7 +151,6 @@ fun AnimatedCoverVideo(
         if (!active) return@LaunchedEffect
         val prepareShortClips =
             playbackResource != null &&
-                Settings.shared.youtubeCanvasMode == YouTubeCanvasMode.SHORT_CLIPS &&
                 !CanvasCache.isCachedUrl(url) &&
                 clips.isNotEmpty() &&
                 !playbackResource.hasSabrVideo

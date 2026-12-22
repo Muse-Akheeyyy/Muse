@@ -6,15 +6,16 @@
 package io.github.museakheeyyy.muse.shared.settings
 
 import io.github.museakheeyyy.muse.shared.constants.DownloadQueueJsonKey
-import com.russhwolf.settings.Settings as KmpSettings
+import io.github.museakheeyyy.muse.shared.constants.PersistentPlaybackStateKey
+import com.russhwolf.settings.Settings as MultiplatformSettings
 
-internal expect fun defaultKmpSettings(): KmpSettings
+internal expect fun defaultMultiplatformSettings(): MultiplatformSettings
 
 internal val largeSettingKeys =
     setOf(
         "aiSlopBlocklistCache",
         "lastHomePageJson",
-        "persistentPlaybackState",
+        PersistentPlaybackStateKey,
         "persistentPlaybackPosition",
         "playbackClientHealthJson",
         "likedSongsJson",
@@ -30,7 +31,7 @@ internal interface DeferredSecretMigrationSettings {
 }
 
 internal fun migrateLargeSetting(
-    settings: KmpSettings,
+    settings: MultiplatformSettings,
     key: String,
     fileExists: Boolean,
     write: (String) -> Unit,
@@ -47,7 +48,7 @@ internal interface BatchSettings {
     )
 }
 
-internal fun KmpSettings.applyBatch(
+internal fun MultiplatformSettings.applyBatch(
     entries: List<PortableSetting>,
     removedKeys: Set<String>,
 ) {
@@ -67,7 +68,7 @@ internal fun KmpSettings.applyBatch(
     }
 }
 
-internal fun KmpSettings.removeExisting(vararg keys: String) {
+internal fun MultiplatformSettings.removeExisting(vararg keys: String) {
     val existing = keys.filterTo(mutableSetOf(), ::hasKey)
     if (existing.isNotEmpty()) applyBatch(emptyList(), existing)
 }

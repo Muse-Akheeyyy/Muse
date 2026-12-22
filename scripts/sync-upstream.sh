@@ -69,9 +69,13 @@ scripts/rebrand.sh
 
 if [ "$conflicted" = 1 ]; then
     auto_resolved=()
+    if ! resolved=$("$python" scripts/resolve_conflicts.py); then
+        echo "scripts/resolve_conflicts.py failed" >&2
+        exit 1
+    fi
     while IFS= read -r path; do
         [ -n "$path" ] && auto_resolved+=("$path")
-    done < <("$python" scripts/resolve_conflicts.py || true)
+    done <<< "$resolved"
     strings="shared/src/commonMain/composeResources/values/strings.xml"
     if git diff --name-only --diff-filter=U | grep -qxF "$strings"; then
         if "$python" scripts/resolve_strings.py "$strings"; then

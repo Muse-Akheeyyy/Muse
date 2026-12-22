@@ -1,6 +1,9 @@
 package io.github.museakheeyyy.muse.shared.state
 
 import com.metrolist.innertubex.models.YouTubeClient
+import io.github.museakheeyyy.muse.shared.api.SMALL_RESPONSE_LIMIT
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.isLibraryFeedbackProcessed
+import io.github.museakheeyyy.muse.shared.api.bodyLimited
 import io.github.museakheeyyy.muse.shared.auth.YouTubeSyncState
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.syncRemoteLibraryItems
@@ -20,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.JsonObject
 import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 
@@ -56,16 +60,21 @@ object SongLibraryState {
         }
         scope.launch {
             try {
+                requireCurrentSession()
+                val token =
+                    if (innerTube.hasSapCookieAuth(snapshot.session)) {
+                        GlobalYouTubeRepository.instance.getSongLibraryFeedbackToken(song.id, saved, snapshot.session)
+                    } else {
+                        null
+                    }
                 LibraryBookmarkMutations.withLock {
                     requireCurrentSession()
-                    val token = if (saved) song.libraryAddToken else song.libraryRemoveToken
-                    if (innerTube.hasSapCookieAuth(snapshot.session)) {
-                        val response =
-                            innerTube.feedback(
-                                YouTubeClient.WEB_REMIX,
-                                listOf(checkNotNull(token) { "Missing library feedback token" }),
-                            )
+                    if (token != null) {
+                        val response = innerTube.feedback(YouTubeClient.WEB_REMIX, listOf(token))
                         check(response.status.isSuccess()) { "Library feedback failed with HTTP ${response.status.value}" }
+                        check(response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT).isLibraryFeedbackProcessed()) {
+                            "YouTube did not process library feedback"
+                        }
                     }
                     requireCurrentSession()
                     val database = KoinPlatform.getKoin().get<MusicDatabase>()

@@ -5,7 +5,6 @@
 
 package io.github.museakheeyyy.muse.android.ui.screens
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -64,10 +62,11 @@ import io.github.museakheeyyy.muse.android.ui.component.SwipeGestureHandler
 import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissionGate
 import io.github.museakheeyyy.muse.android.ui.menu.AlbumMenu
 import io.github.museakheeyyy.muse.android.ui.menu.SongMenu
+import io.github.museakheeyyy.muse.android.ui.utils.downloadAllWithToast
+import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.android.viewmodels.AlbumViewModel
 import io.github.museakheeyyy.muse.shared.api.playlistPageForPlayback
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
-import io.github.museakheeyyy.muse.shared.db.entities.KIND_DOWNLOAD
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.album_load_error
 import io.github.museakheeyyy.muse.shared.generated.resources.album_no_songs
@@ -76,13 +75,13 @@ import io.github.museakheeyyy.muse.shared.generated.resources.error_occurred
 import io.github.museakheeyyy.muse.shared.generated.resources.error_unknown
 import io.github.museakheeyyy.muse.shared.generated.resources.more_actions
 import io.github.museakheeyyy.muse.shared.generated.resources.more_options
-import io.github.museakheeyyy.muse.shared.generated.resources.queued_songs
 import io.github.museakheeyyy.muse.shared.generated.resources.retry
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.playlistOccurrenceKey
 import io.github.museakheeyyy.muse.shared.model.withDownloadsPlayable
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
+import io.github.museakheeyyy.muse.shared.state.observeDownloadedSongIds
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionLoadingPlaceholder
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionSongsLoadingPlaceholder
@@ -104,7 +103,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -155,7 +153,7 @@ fun AlbumScreen(
 
     val downloadedSongIds by
         remember(database) {
-            database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { ids ->
+            database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
                 withContext(Dispatchers.Default) { ids.toSet() }
             }
         }.collectAsState(emptySet())
@@ -205,16 +203,7 @@ fun AlbumScreen(
 
     fun downloadSongs(targetSongs: List<SongItem>) {
         requireDownloadNotifications {
-            coroutineScope.launch {
-                val completed = downloadManager.downloadAll(targetSongs)
-                val total = targetSongs.distinctBy { it.id }.size
-                Toast
-                    .makeText(
-                        context,
-                        getPluralString(Res.plurals.queued_songs, total, completed, total),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-            }
+            coroutineScope.launch { downloadManager.downloadAllWithToast(context, targetSongs) }
         }
     }
 
@@ -288,7 +277,7 @@ fun AlbumScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = albumInfo?.title ?: "",
+                            text = (albumInfo ?: preview)?.title.orEmpty(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -499,15 +488,7 @@ fun AlbumScreen(
                 },
                 onAddToQueue = { withAllSongs { all -> playerConnection?.addDownloadedAlbumToQueue(all, downloadedSongIds) } },
                 onShare = {
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, ShareUrls.album(album.id))
-                            },
-                            null,
-                        ),
-                    )
+                    context.shareText(ShareUrls.album(album.id))
                 },
                 onGoToArtist = onArtistClick,
             )

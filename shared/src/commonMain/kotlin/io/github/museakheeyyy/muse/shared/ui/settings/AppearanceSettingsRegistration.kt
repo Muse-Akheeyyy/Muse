@@ -29,7 +29,6 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.SliderStyle
 import io.github.museakheeyyy.muse.shared.settings.ThemeMode
 import io.github.museakheeyyy.muse.shared.settings.ThemePaletteStyle
-import io.github.museakheeyyy.muse.shared.settings.YouTubeCanvasMode
 import io.github.museakheeyyy.muse.shared.settings.normalizeDefaultOpenTab
 import io.github.museakheeyyy.muse.shared.settings.updateDefaultOpenTab
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -111,12 +110,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.material_you_description),
                 checked = settings.materialYouEnabled,
             ) { settings.materialYouEnabled = it }
-            switch(
-                id = "uiEnhancements",
-                title = stringResource(Res.string.ui_enhancements),
-                description = stringResource(Res.string.ui_enhancements_description),
-                checked = settings.uiEnhancements,
-            ) { settings.uiEnhancements = it }
             if (!settings.materialYouEnabled) {
                 custom(
                     id = "themeColor",
@@ -668,11 +661,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                             },
                         )
                     }
-                val canvasModeChoices =
-                    listOf(
-                        SettingsChoice(YouTubeCanvasMode.SHORT_CLIPS.name, stringResource(Res.string.youtube_canvas_mode_short_clips)),
-                        SettingsChoice(YouTubeCanvasMode.FULL_VIDEO.name, stringResource(Res.string.youtube_canvas_mode_full_video)),
-                    )
                 choice(
                     id = "youtubeCanvasQuality",
                     title = stringResource(Res.string.youtube_canvas_quality),
@@ -681,14 +669,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     choices = canvasQualityChoices,
                     selectedChoiceId = settings.youtubeCanvasQuality.name,
                 ) { settings.youtubeCanvasQuality = MusicVideoQuality.valueOf(it) }
-                choice(
-                    id = "youtubeCanvasMode",
-                    title = stringResource(Res.string.youtube_canvas_mode),
-                    valueLabel = canvasModeChoices.first { it.id == settings.youtubeCanvasMode.name }.label,
-                    choices = canvasModeChoices,
-                    selectedChoiceId = settings.youtubeCanvasMode.name,
-                    description = stringResource(Res.string.settings_canvas_playback_summary),
-                ) { settings.youtubeCanvasMode = YouTubeCanvasMode.valueOf(it) }
             }
         }
     }

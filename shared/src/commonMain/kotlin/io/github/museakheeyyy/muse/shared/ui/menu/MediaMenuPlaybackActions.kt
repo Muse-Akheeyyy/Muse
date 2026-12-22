@@ -2,8 +2,10 @@ package io.github.museakheeyyy.muse.shared.ui.menu
 
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
+import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
+import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
 import io.github.museakheeyyy.muse.shared.ui.playback.PlaybackController
 import kotlinx.coroutines.CancellationException
 
@@ -13,16 +15,18 @@ class MediaMenuPlaybackActions(
     private val withSongs: ((List<SongItem>) -> Unit) -> Unit,
     private val resetArtistShuffle: Boolean = false,
 ) {
-    fun play() = withSongs { songs -> play(songs.filterNot { it.isUnavailable }, shuffle = false) }
+    private fun playableSongs(songs: List<SongItem>) = songs.filterNot { it.isUnavailable }.fromPlaylist((item as? PlaylistItem)?.id)
 
-    fun shuffle() = withSongs { songs -> play(songs.filterNot { it.isUnavailable }, shuffle = true) }
+    fun play() = withSongs { songs -> play(playableSongs(songs), shuffle = false) }
+
+    fun shuffle() = withSongs { songs -> play(playableSongs(songs), shuffle = true) }
 
     // Podcast episodes load newest first.
-    fun playOldestFirst() = withSongs { songs -> play(songs.filterNot { it.isUnavailable }.asReversed(), shuffle = false) }
+    fun playOldestFirst() = withSongs { songs -> play(playableSongs(songs).asReversed(), shuffle = false) }
 
-    fun playNext() = withSongs { songs -> songs.filterNot { it.isUnavailable }.takeIf { it.isNotEmpty() }?.let(playback::playNext) }
+    fun playNext() = withSongs { songs -> playableSongs(songs).takeIf { it.isNotEmpty() }?.let(playback::playNext) }
 
-    fun addToQueue() = withSongs { songs -> songs.filterNot { it.isUnavailable }.takeIf { it.isNotEmpty() }?.let(playback::addToQueue) }
+    fun addToQueue() = withSongs { songs -> playableSongs(songs).takeIf { it.isNotEmpty() }?.let(playback::addToQueue) }
 
     private fun play(
         songs: List<SongItem>,

@@ -7,7 +7,6 @@ import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.ui.components.ModalBottomSheet
 import io.github.museakheeyyy.muse.shared.ui.menu.SongDetailsContent
 import io.github.museakheeyyy.muse.shared.ui.playback.PlaybackUiState
-import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -17,7 +16,7 @@ internal fun MobileSongDetailsSheet(
     onDismiss: () -> Unit,
     song: SongItem? = state.currentSong,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, shape = ComponentShapes.BottomSheetShape) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         SongDetailsContent(
             song = song,
             database = database,

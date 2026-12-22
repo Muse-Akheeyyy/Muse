@@ -9,8 +9,8 @@ import io.github.museakheeyyy.muse.shared.api.YouTubeRepository
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.entities.AlbumArtistMap
 import io.github.museakheeyyy.muse.shared.db.entities.AlbumEntity
-import io.github.museakheeyyy.muse.shared.db.entities.ArtistEntity
 import io.github.museakheeyyy.muse.shared.db.storeAlbumArtists
+import io.github.museakheeyyy.muse.shared.db.storeArtist
 import io.github.museakheeyyy.muse.shared.db.withDatabaseTransaction
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
@@ -164,16 +164,7 @@ internal suspend fun MusicDatabase.toggleAlbumLiked(
                     dao.clearAlbumArtists(album.id)
                     album.artists.distinctBy { it.id?.takeIf(String::isNotBlank) ?: it.name }.forEachIndexed { index, artist ->
                         val artistId = artist.id?.takeIf { it.isNotBlank() } ?: "LA:${album.id}:$index"
-                        val stored = dao.getArtistById(artistId)
-                        dao.upsert(
-                            stored?.copy(name = artist.name, thumbnailUrl = artist.thumbnail ?: stored.thumbnailUrl)
-                                ?: ArtistEntity(
-                                    id = artistId,
-                                    name = artist.name,
-                                    thumbnailUrl = artist.thumbnail,
-                                    isLocal = artist.id.isNullOrBlank(),
-                                ),
-                        )
+                        dao.storeArtist(artistId, artist)
                         dao.upsert(AlbumArtistMap(album.id, artistId, index))
                     }
                 }

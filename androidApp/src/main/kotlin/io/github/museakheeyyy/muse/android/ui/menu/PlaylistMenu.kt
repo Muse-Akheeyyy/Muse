@@ -2,14 +2,20 @@ package io.github.museakheeyyy.muse.android.ui.menu
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
+import io.github.museakheeyyy.muse.shared.generated.resources.Res
+import io.github.museakheeyyy.muse.shared.generated.resources.stop_downloading
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.localizedBuiltinPlaylist
+import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaDownloadState
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuSheetContent
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
 import io.github.museakheeyyy.muse.shared.ui.menu.playlistMediaMenuModel
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @Composable
 fun PlaylistMenu(
@@ -35,6 +41,16 @@ fun PlaylistMenu(
 ) {
     val playlist = localizedBuiltinPlaylist(playlist)
     val download = rememberMediaDownloadAction(playlist, onDismiss, onDownload, loadSongs)
+    val downloadManager: SongDownloadManager = koinInject()
+    val stopDownload =
+        if (!download.isDownloaded && downloadManager.isTrackingPlaylist(playlist.id)) {
+            PlayerMenuAction(MetrolistIcons.Default.Close, stringResource(Res.string.stop_downloading)) {
+                downloadManager.stopTrackingPlaylist(playlist.id)
+                onDismiss()
+            }
+        } else {
+            null
+        }
     val pin = rememberSpeedDialToggle(playlist)
     val model =
         playlistMediaMenuModel(
@@ -52,12 +68,13 @@ fun PlaylistMenu(
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
             onTogglePin = pin.toggle,
+            pinMoves = pin.moves,
             onDownload = download.invoke,
             onHideFromLibrary = onHideFromLibrary,
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = onExport,
             onRename = onRename,
-            additionalActions = additionalActions,
+            additionalActions = listOfNotNull(stopDownload) + additionalActions,
             onDelete = onDelete,
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !download.isConfirming() }) {
