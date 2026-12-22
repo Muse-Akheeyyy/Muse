@@ -78,7 +78,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer_end_of
 import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer_end_of_song
 import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer_fade
 import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer_fade_description
-import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer_fade_out
 import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer_fade_out_enabled
 import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer_finish_song
 import io.github.museakheeyyy.muse.shared.generated.resources.sleep_timer_finish_song_description

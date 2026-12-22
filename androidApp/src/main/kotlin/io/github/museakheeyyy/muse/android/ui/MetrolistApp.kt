@@ -176,7 +176,6 @@ import io.github.museakheeyyy.muse.android.locale.AppLocale
 import io.github.museakheeyyy.muse.android.playback.AndroidPlaybackController
 import io.github.museakheeyyy.muse.android.playback.ListenTogetherPlaybackRequest
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
-import io.github.museakheeyyy.muse.android.playback.PlaybackSnackbarEvents
 import io.github.museakheeyyy.muse.android.playback.PlayerConnection
 import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
 import io.github.museakheeyyy.muse.android.playback.isRunnable
