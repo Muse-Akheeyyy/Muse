@@ -78,7 +78,6 @@ import io.github.museakheeyyy.muse.shared.settings.defaultOpenTabRoot
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.applyContentRegion
-import io.github.museakheeyyy.muse.shared.ui.LocalIsInPipMode
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.LocalDecorativeAnimationInterval
 import io.github.museakheeyyy.muse.shared.ui.components.LocalVisualWorkActive
