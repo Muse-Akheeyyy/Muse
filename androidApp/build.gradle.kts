@@ -297,7 +297,7 @@ android {
         applicationId = "io.github.museakheeyyy.muse"
         minSdk = 24
         targetSdk = 37
-        versionCode = 13
+        versionCode = 14
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

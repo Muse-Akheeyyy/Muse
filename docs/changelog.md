@@ -1,3 +1,33 @@
+---v1.0.13
+# 🎧 Muse 1.0.13
+Synced with upstream through 22 December, with a new sleep timer, refreshed player controls, better lyrics and sound search, and reliability fixes.
+
+## ✨ What's new
+- ⏱️ Redesigned Material 3 sleep timer dialog
+- 🎛️ Expressive morphing player and queue controls
+- ↔️ Swipe to skip to the previous track instead of restarting the current one
+- 🏠 Choose which sections appear on Home and reorder Speed Dial pins from item menus
+- 🕘 Sort albums and playlists by recently played, tracks by playback history and downloads by duration
+- 🔄 Crossfade switches to the incoming song when the fade starts
+- 📱 Refresh-rate selection in Android settings
+- 🎤 Lyrics AI translation uses one switch with recommended models, lyrics search checks every source in your saved order, and Limusic is available as a source
+- 🎙️ Sound search matches tracks more reliably, with YouTube lookup status and a Search in Muse fallback
+- 🚗 Android Auto search and queue support, with up to 10 pinned driving playlists
+- 📥 Share backups from the Android share sheet
+- 💾 Save podcasts and episodes while signed out, and mark episodes as played
+- 🎧 Cast and DLNA improvements, including Sonos discovery and playback history counting
+- 🎬 Video picture-in-picture has been removed
+
+## 🐛 Fixes
+- ▶️ Playback keeps retrying after network, stream and cache failures
+- 🕒 Songs play even when the device clock is wrong
+- 🎨 Loading placeholders stay visible and the shimmer is smooth
+- 🏠 Home keeps loaded content and retries when a reload fails
+- 🔎 Playlist search works, and playlists containing the current song appear first
+- 📚 Downloaded filter groups albums and playlists and hides duplicate tracks
+- 🎼 Import BitChord Replay backups and more database formats
+- 🎵 YouTube Music library sync is improved, and saved songs stay liked after sign-out
+
 ---v1.0.12
 # 🎧 Muse 1.0.12
 Synced with upstream through 10 December, with library filters, one scrobbling page and faster playback.
