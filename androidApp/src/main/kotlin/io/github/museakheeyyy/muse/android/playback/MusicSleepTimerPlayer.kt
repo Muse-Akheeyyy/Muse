@@ -1,13 +1,16 @@
 package io.github.museakheeyyy.muse.android.playback
 
+import io.github.museakheeyyy.muse.shared.playback.MusicQueueState
 import io.github.museakheeyyy.muse.shared.playback.SleepTimerPlayer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.transformLatest
 
 internal class MusicSleepTimerPlayer(
     private val player: AndroidPlaybackPlayer,
+    override val queueState: Flow<MusicQueueState>,
     private val pausePlayback: () -> Unit,
     private val hasRemotePlaybackRoute: () -> Boolean = { false },
     private val isFadeOutEnabled: () -> Boolean,

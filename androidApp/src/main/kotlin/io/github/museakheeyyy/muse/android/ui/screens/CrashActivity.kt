@@ -119,12 +119,14 @@ import io.github.museakheeyyy.muse.shared.generated.resources.crash_upload
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_upload_disclosure
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_upload_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_uploading
+import io.github.museakheeyyy.muse.shared.generated.resources.download_error_storage_full
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashLogsScreen
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashScreenshotHint
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashScreenshotHintText
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.ui.theme.morphSafe
 import io.github.museakheeyyy.muse.shared.ui.tv.tvHorizontalScrollFocus
 import io.github.museakheeyyy.muse.shared.ui.tv.tvVerticalScrollFocus
 import io.github.museakheeyyy.muse.shared.ui.utils.setText
@@ -141,6 +143,7 @@ import java.util.Locale
 
 class CrashActivity : ComponentActivity() {
     companion object {
+        const val ACTION_STORAGE_FULL = "io.github.museakheeyyy.muse.crash.STORAGE_FULL"
         const val ACTION_UPDATES = "io.github.museakheeyyy.muse.crash.UPDATES"
     }
 
@@ -198,6 +201,19 @@ class CrashActivity : ComponentActivity() {
                     LocalIsTv provides
                         (resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION),
                 ) {
+                    if (intent.action == ACTION_STORAGE_FULL) {
+                        AlertDialog(
+                            onDismissRequest = { finishAffinity() },
+                            text = { Text(stringResource(Res.string.download_error_storage_full)) },
+                            confirmButton = {
+                                TextButton(onClick = ::restartApp) { Text(stringResource(Res.string.crash_retry)) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { finishAffinity() }) { Text(stringResource(Res.string.crash_close)) }
+                            },
+                        )
+                        return@CompositionLocalProvider
+                    }
                     var showLogs by remember {
                         mutableStateOf(intent.action == CrashHandler.ACTION_LOGS && !incomingUpdateActionState.value)
                     }
@@ -265,15 +281,7 @@ class CrashActivity : ComponentActivity() {
                             crashLog = crashLog,
                             uploadState = crashViewModel.uploadState,
                             onClose = { finishAffinity() },
-                            onRestart = {
-                                startActivity(
-                                    Intent(
-                                        this,
-                                        MainActivity::class.java,
-                                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-                                )
-                                finishAffinity()
-                            },
+                            onRestart = ::restartApp,
                             onCopy = { scope.launch { clipboard.setText(crashLog) } },
                             onLogs = { showLogs = true },
                             onUpdate = { showUpdate = true },
@@ -313,6 +321,11 @@ class CrashActivity : ComponentActivity() {
             intent.removeExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR)
             intent.removeExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT)
         }
+    }
+
+    private fun restartApp() {
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        finishAffinity()
     }
 
     private fun shareCrashLog(crashLog: String) {
@@ -454,7 +467,7 @@ private fun CrashScreen(
                                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                                     labels.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                                }
+                                }.morphSafe()
                             Button(
                                 onClick = actions[index],
                                 modifier = Modifier.weight(1f).animateWidth(interactionSource, 12.dp),

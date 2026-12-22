@@ -63,7 +63,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -116,7 +115,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -184,9 +182,7 @@ import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
 import io.github.museakheeyyy.muse.android.playback.isRunnable
 import io.github.museakheeyyy.muse.android.playback.resolveIncomingPlaybackSong
 import io.github.museakheeyyy.muse.android.playback.voiceSearchRequest
-import io.github.museakheeyyy.muse.android.ui.component.BottomSheetMenu
 import io.github.museakheeyyy.muse.android.ui.component.FloatingTopAppBar
-import io.github.museakheeyyy.muse.android.ui.component.LocalMenuState
 import io.github.museakheeyyy.muse.android.ui.component.MenuState
 import io.github.museakheeyyy.muse.android.ui.component.TabTopBarHeight
 import io.github.museakheeyyy.muse.android.ui.component.TopBarIconButton
@@ -200,8 +196,6 @@ import io.github.museakheeyyy.muse.android.ui.components.calculateNavigationCont
 import io.github.museakheeyyy.muse.android.ui.components.shouldUseDesktopCaption
 import io.github.museakheeyyy.muse.android.ui.components.shouldUseDesktopMiniPlayer
 import io.github.museakheeyyy.muse.android.ui.player.AndroidPlayerPlatform
-import io.github.museakheeyyy.muse.android.ui.player.MusicVideoSurface
-import io.github.museakheeyyy.muse.android.ui.player.PictureInPictureHelper
 import io.github.museakheeyyy.muse.android.ui.screens.AboutArtistScreen
 import io.github.museakheeyyy.muse.android.ui.screens.AlbumScreen
 import io.github.museakheeyyy.muse.android.ui.screens.ArtistScreenHost
@@ -257,13 +251,11 @@ import io.github.museakheeyyy.muse.shared.constants.ModernMiniPlayerBottomSpacin
 import io.github.museakheeyyy.muse.shared.constants.WideNavigationRailCollapsedWidth
 import io.github.museakheeyyy.muse.shared.constants.modernMiniPlayerHeight
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
-import io.github.museakheeyyy.muse.shared.db.entities.KIND_DOWNLOAD
 import io.github.museakheeyyy.muse.shared.db.isHistoryPlaylistId
 import io.github.museakheeyyy.muse.shared.deviceconnect.DeviceConnectPairingHost
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.action_login
 import io.github.museakheeyyy.muse.shared.generated.resources.action_not_now
-import io.github.museakheeyyy.muse.shared.generated.resources.added_songs_to_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.continue_playback_message
@@ -303,8 +295,10 @@ import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.model.SearchFilter
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.playback.LocalPlayerSession
+import io.github.museakheeyyy.muse.shared.playback.PlaybackSnackbarEvents
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportProgressCard
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportStatusManager
+import io.github.museakheeyyy.muse.shared.remoteapi.RemoteApiHost
 import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleSessions
 import io.github.museakheeyyy.muse.shared.settings.MiniPlayerType
 import io.github.museakheeyyy.muse.shared.settings.ResumeOnOpenMode
@@ -315,7 +309,7 @@ import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.UploadNotificationState
 import io.github.museakheeyyy.muse.shared.state.applyContentRegion
-import io.github.museakheeyyy.muse.shared.ui.LocalIsInPipMode
+import io.github.museakheeyyy.muse.shared.state.observeDownloadedSongIds
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.TokenLoginScreen
 import io.github.museakheeyyy.muse.shared.ui.YouTubeSyncSnackbar
@@ -325,6 +319,8 @@ import io.github.museakheeyyy.muse.shared.ui.components.DISMISSED_ANCHOR
 import io.github.museakheeyyy.muse.shared.ui.components.DynamicNotificationPill
 import io.github.museakheeyyy.muse.shared.ui.components.EXPANDED_ANCHOR
 import io.github.museakheeyyy.muse.shared.ui.components.LocalDownloadedSongIds
+import io.github.museakheeyyy.muse.shared.ui.components.PlaylistSaveFeedback
+import io.github.museakheeyyy.muse.shared.ui.components.PlaylistSnackbarHost
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.UnavailableSongSnackbar
@@ -368,7 +364,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.withPointerInput
 import io.github.museakheeyyy.muse.shared.ui.playback.LocalPlaybackController
 import io.github.museakheeyyy.muse.shared.ui.player.LocalPlayerPlatform
 import io.github.museakheeyyy.muse.shared.ui.player.PlayerScreen
-import io.github.museakheeyyy.muse.shared.ui.player.shouldShowMusicVideoSurface
 import io.github.museakheeyyy.muse.shared.ui.screens.SupportPrompt
 import io.github.museakheeyyy.muse.shared.ui.screens.pageKey
 import io.github.museakheeyyy.muse.shared.ui.screens.toHomeSection
@@ -377,6 +372,7 @@ import io.github.museakheeyyy.muse.shared.ui.theme.resolveThemeSeedColor
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.LocalMouseScrollFactors
 import io.github.museakheeyyy.muse.shared.utils.BlockScreenshots
+import io.github.museakheeyyy.muse.shared.utils.WHITESPACE_REGEX
 import io.github.museakheeyyy.muse.shared.utils.extractListenTogetherRoomCode
 import io.github.museakheeyyy.muse.shared.utils.parseYouTubePodcastId
 import io.github.museakheeyyy.muse.shared.utils.parseYouTubeStartPositionMs
@@ -396,7 +392,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -448,12 +443,16 @@ fun MetrolistApp(
     }
 
     val systemJvmLocale = AppLocale.systemLocale(context)
-
-    GlobalYouTube.applyContentRegion(
-        contentCountry = Settings.shared.contentCountry,
-        contentLanguage = Settings.shared.contentLanguage,
-        systemLocale = systemJvmLocale,
-    )
+    val contentCountry = Settings.shared.contentCountry
+    val contentLanguage = Settings.shared.contentLanguage
+    // Not in composition: it writes settings that startup code also writes, which fails the snapshot apply.
+    LaunchedEffect(contentCountry, contentLanguage, systemJvmLocale) {
+        GlobalYouTube.applyContentRegion(
+            contentCountry = contentCountry,
+            contentLanguage = contentLanguage,
+            systemLocale = systemJvmLocale,
+        )
+    }
 
     val playbackViewModel: PlaybackViewModel = koinViewModel()
     val libraryViewModel: LibraryViewModel = koinViewModel()
@@ -586,6 +585,7 @@ fun MetrolistApp(
         }
         var pendingSearchQuery by remember { mutableStateOf<String?>(null) }
         var pendingRoomCode by rememberSaveable { mutableStateOf<String?>(null) }
+        var pendingCancelAllDownloads by rememberSaveable { mutableStateOf(false) }
         var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
 
@@ -746,9 +746,10 @@ fun MetrolistApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
+        RemoteApiHost(database, playbackController)
         val downloadedSongIds by
             remember(database) {
-                database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { ids ->
+                database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
                     withContext(Dispatchers.Default) { ids.toSet() }
                 }
             }.collectAsStateWithLifecycle(initialValue = emptySet())
@@ -760,17 +761,8 @@ fun MetrolistApp(
         listenTogetherManager?.let { manager ->
             ListenTogetherGlobalEvents(manager) { snackbarHostState.showSnackbar(it) }
         }
-        val addToPlaylist =
-            rememberSongsPlaylistAdder(database) { completion ->
-                snackbarHostState.showSnackbar(
-                    getPluralString(
-                        Res.plurals.added_songs_to_playlist,
-                        completion.count,
-                        completion.count,
-                        completion.playlistName,
-                    ),
-                )
-            }
+        PlaylistSaveFeedback(snackbarHostState)
+        val addToPlaylist = rememberSongsPlaylistAdder(database)
         val downloadRequests by downloadManager.requests.collectAsState()
 
         val currentSong by playerConnection.currentSong.collectAsState(initial = null)
@@ -883,8 +875,8 @@ fun MetrolistApp(
         // Reserve navigation space while system bars return from immersive playback.
         val navigationBarBottomPadding = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding()
         val density = LocalDensity.current
-        var navigationBarContentInset by remember(navigationSuiteType, useFloatingNavBar) { mutableStateOf(0.dp) }
-        var floatingNavBarHeight by remember(navigationSuiteType, useFloatingNavBar) { mutableStateOf(0.dp) }
+        var navigationBarContentInset by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
+        var floatingNavBarHeight by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
         val safeBottomPadding =
             maxOf(
                 navigationBarBottomPadding,
@@ -971,7 +963,6 @@ fun MetrolistApp(
                 0.dp
             }
         }
-        val menuState = remember { MenuState() }
         val menuAnchor = rememberCursorContextMenuState()
         val navigationMotion = rememberNavigationMotion()
         // Stretch overscroll re-renders the whole list into an offscreen layer every frame at the edges.
@@ -995,7 +986,6 @@ fun MetrolistApp(
             LocalPlayerPlatform provides playerPlatform,
             LocalListenTogetherManager provides listenTogetherManager,
             LocalIsTv provides isAndroidTv,
-            LocalMenuState provides menuState,
             LocalUseDesktopUi provides useDesktopUi,
             LocalContextMenuAnchor provides menuAnchor,
             LocalMouseScrollFactors provides rememberMouseScrollFactors(),
@@ -1118,7 +1108,8 @@ fun MetrolistApp(
                             },
                         ),
                 ) {
-                    val maxHeight = this.maxHeight
+                    // BoxWithConstraints can still report the previous density's height when the pixel size stays the same.
+                    val maxHeight = with(density) { constraints.maxHeight.toDp() }
 
                     val playerBottomSheetState =
                         rememberBottomSheetState(
@@ -1127,6 +1118,7 @@ fun MetrolistApp(
                             expandedBound = maxHeight,
                             initialAnchor = DISMISSED_ANCHOR,
                         )
+                    var lyricsSettingsOpenId by rememberSaveable { mutableLongStateOf(0L) }
                     ContentUndoHintsSnackbar(snackbarHostState) { page ->
                         coroutineScope.launch {
                             if (hasMedia) playerBottomSheetState.collapseSoft()
@@ -1158,18 +1150,17 @@ fun MetrolistApp(
                         }
                     }
 
-                    val isInPipMode = LocalIsInPipMode.current
                     val contentObscured by remember(playerBottomSheetState) {
                         derivedStateOf { playerBackgroundOpaque && playerBottomSheetState.isSettledExpanded }
                     }
                     val libraryNeeded =
                         currentRoute == Screen.Library || (currentRoute is Screen.Playlist && isHistoryPlaylistId(currentRoute.id))
-                    val libraryActive = libraryNeeded && !contentObscured && !isInPipMode
+                    val libraryActive = libraryNeeded && !contentObscured
                     LifecycleStartEffect(libraryViewModel, libraryActive) {
                         libraryViewModel.shared.setActive(libraryActive)
                         onStopOrDispose { libraryViewModel.shared.setActive(false) }
                     }
-                    val listenTogetherVisible = currentRoute == Screen.ListenTogether && !isPlayerExpandedOrExpanding && !isInPipMode
+                    val listenTogetherVisible = currentRoute == Screen.ListenTogether && !isPlayerExpandedOrExpanding
                     LifecycleResumeEffect(listenTogetherVisible) {
                         AndroidListenTogetherManager.setScreenVisible(listenTogetherVisible)
                         onPauseOrDispose { AndroidListenTogetherManager.setScreenVisible(false) }
@@ -1247,6 +1238,11 @@ fun MetrolistApp(
                             }
 
                             IncomingDestination.Downloads -> {
+                                navigator.navigate(Screen.Downloads)
+                            }
+
+                            IncomingDestination.CancelAllDownloads -> {
+                                pendingCancelAllDownloads = true
                                 navigator.navigate(Screen.Downloads)
                             }
 
@@ -1394,31 +1390,6 @@ fun MetrolistApp(
                         }
                     }
 
-                    val isPlayerConnected by playerConnection.isConnected.collectAsState()
-                    val videoPlayer = if (isPlayerConnected) playerConnection.videoPlayer else null
-                    val playbackResource by playerConnection.currentPlaybackResource.collectAsState()
-                    val isVideoModeActive by playerConnection.isVideoModeActive.collectAsState()
-                    val isVideoViewerVisible by playerConnection.isVideoViewerVisible.collectAsState()
-                    val activity = remember(context) { context.findActivity() }
-                    val videoSize = videoPlayer?.videoSize
-                    val hasVideo =
-                        shouldShowMusicVideoSurface(
-                            isVideoModeActive = isVideoModeActive,
-                            isVideoViewerVisible = isVideoViewerVisible,
-                            hasVideo = playbackResource?.hasVideo == true,
-                        )
-
-                    LaunchedEffect(isInPipMode, isPlaying, videoSize, hasVideo) {
-                        if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            PictureInPictureHelper.updatePictureInPictureParams(
-                                activity = activity,
-                                isPlaying = isPlaying,
-                                videoSize = videoSize,
-                                hasVideo = hasVideo,
-                            )
-                        }
-                    }
-
                     Box(Modifier.fillMaxSize()) {
                         val playerHandlesBack by remember(playerBottomSheetState) {
                             derivedStateOf { playerBottomSheetState.progress > 0.2f && !playerBottomSheetState.isDismissed }
@@ -1438,7 +1409,7 @@ fun MetrolistApp(
                                 }
                             }
                         CompositionLocalProvider(
-                            LocalContentObscured provides (isInPipMode || contentObscured),
+                            LocalContentObscured provides contentObscured,
                             LocalFloatingNavBar provides useFloatingNavBar,
                             LocalPlayerExpanded provides isPlayerExpanded,
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
@@ -1481,7 +1452,7 @@ fun MetrolistApp(
                                                     CompositingStrategy.Auto
                                                 }
                                             alpha =
-                                                if (isInPipMode || contentObscured) {
+                                                if (contentObscured) {
                                                     0f
                                                 } else {
                                                     1f
@@ -1752,11 +1723,17 @@ fun MetrolistApp(
                                                                 { pendingSearchQuery },
                                                                 { pendingSearchQuery = null },
                                                                 { pendingRoomCode },
+                                                                { pendingCancelAllDownloads },
+                                                                { pendingCancelAllDownloads = false },
                                                                 floatingActionsBottomInset,
                                                                 homeScrollToTopEvents,
                                                                 libraryScrollToTopEvents,
                                                                 libraryViewModel,
                                                                 onSearchResultsVisible = { searchResultsVisible = it },
+                                                                onSearchInApp = { query ->
+                                                                    pendingSearchQuery = query
+                                                                    navigator.navigateToRoot(Screen.Search)
+                                                                },
                                                             )
                                                         }
                                                     CompositionLocalProvider(LocalHostDefaultProvider provides routeHostDefaults) {
@@ -1983,12 +1960,24 @@ fun MetrolistApp(
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
                             PlayerScreen(
                                 isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
+                                showCollapseButton = usesDirectionalNavigation,
                                 supportsLandscapeLyricsExpansion = !usesDirectionalNavigation,
+                                supportsLandscapeOverlayControls = !usesDirectionalNavigation,
                                 viewModel = playerViewModel,
                                 bottomSheetState = playerBottomSheetState,
                                 requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
                                 onPlayPauseFocusRequested = { focusPlayPauseOnPlayerExpand = false },
                                 onLyricsVisibleChange = { lyricsVisible = it },
+                                onOpenLyricsSettings = {
+                                    playerBottomSheetState.collapseSoft()
+                                    lyricsSettingsOpenId += 1
+                                    navigator.navigate(
+                                        Screen.SettingsPage(
+                                            page = SettingsPageId.LYRICS,
+                                            launchId = lyricsSettingsOpenId,
+                                        ),
+                                    )
+                                },
                                 onClose = {
                                     playerBottomSheetState.collapseSoft()
                                     if (usesDirectionalNavigation) {
@@ -2018,7 +2007,7 @@ fun MetrolistApp(
                         }
                     }
 
-                    SnackbarHost(
+                    PlaylistSnackbarHost(
                         hostState = snackbarHostState,
                         modifier =
                             Modifier
@@ -2086,40 +2075,6 @@ fun MetrolistApp(
                                 }
                             },
                         )
-                    }
-
-                    BottomSheetMenu(state = menuState)
-
-                    if (isInPipMode) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .zIndex(999f)
-                                    .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
-                                    .background(Color.Black),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (hasVideo && videoPlayer != null) {
-                                MusicVideoSurface(
-                                    player = videoPlayer,
-                                    artworkUrl = currentSong?.thumbnail,
-                                    modifier = Modifier.fillMaxSize(),
-                                    fillContainer = true,
-                                    useSurfaceView = true,
-                                    showControls = false,
-                                    isPip = true,
-                                    cornerRadius = 0.dp,
-                                )
-                            } else {
-                                AsyncImage(
-                                    url = currentSong?.thumbnail,
-                                    contentDescription = currentSong?.title,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
-                        }
                     }
                 }
             }
@@ -2336,6 +2291,8 @@ sealed class IncomingDestination {
 
     object Downloads : IncomingDestination()
 
+    object CancelAllDownloads : IncomingDestination()
+
     data class PlaylistImport(
         val resultMessage: String?,
     ) : IncomingDestination()
@@ -2416,7 +2373,7 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
                     getCharSequenceExtra(Intent.EXTRA_TEXT)
                         ?.toString()
                         ?.trim()
-                        ?.split(Regex("\\s+"))
+                        ?.split(WHITESPACE_REGEX)
                         .orEmpty()
                 } else {
                     emptyList()
@@ -2444,6 +2401,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_DOWNLOADS -> {
             IncomingDestination.Downloads
+        }
+
+        MainActivity.ACTION_DOWNLOADS_CANCEL_ALL -> {
+            IncomingDestination.CancelAllDownloads
         }
 
         MainActivity.ACTION_LISTEN_TOGETHER -> {
@@ -2585,11 +2546,14 @@ fun getEntryProvider(
     pendingSearchQuery: () -> String?,
     onSearchQueryConsumed: () -> Unit,
     pendingRoomCode: () -> String?,
+    pendingCancelAllDownloads: () -> Boolean,
+    onCancelAllDownloadsPromptShown: () -> Unit,
     floatingActionsBottomInset: State<Dp>,
     homeScrollToTopEvents: SharedFlow<Long>,
     libraryScrollToTopEvents: SharedFlow<Long>,
     libraryViewModel: LibraryViewModel,
     onSearchResultsVisible: (Boolean) -> Unit = {},
+    onSearchInApp: (String) -> Unit = {},
 ): (NavKey) -> NavEntry<NavKey> =
     entryProvider<NavKey> {
         entry<Screen.Home>(metadata = navTabMetadata) {
@@ -2690,6 +2654,7 @@ fun getEntryProvider(
             RecognitionScreen(
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToHistory = { navigator.navigate(Screen.RecognitionHistory) },
+                onSearchInApp = onSearchInApp,
             )
         }
         entry<Screen.RecognitionHistory>(metadata = navTabMetadata) {
@@ -2985,7 +2950,11 @@ fun getEntryProvider(
         }
 
         entry<Screen.Downloads>(metadata = navTabMetadata) {
-            DownloadsScreen(onNavigateBack = { navigator.goBack() })
+            DownloadsScreen(
+                onNavigateBack = { navigator.goBack() },
+                requestCancelAllConfirmation = pendingCancelAllDownloads(),
+                onCancelAllConfirmationShown = onCancelAllDownloadsPromptShown,
+            )
         }
 
         entry<Screen.Storage>(metadata = navTabMetadata) {

@@ -9,6 +9,7 @@ import io.github.museakheeyyy.muse.shared.playback.PlaybackFailureClassifier
 import io.github.museakheeyyy.muse.shared.playback.PlaybackRecoveryAction
 import io.github.museakheeyyy.muse.shared.playback.PlaybackRecoveryBudget
 import io.github.museakheeyyy.muse.shared.playback.PlaybackRecoveryPolicy
+import io.github.museakheeyyy.muse.shared.playback.playbackAudioQuality
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import io.github.museakheeyyy.muse.shared.youtube.playback.StreamResolver

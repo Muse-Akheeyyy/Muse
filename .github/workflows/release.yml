@@ -1,135 +1,255 @@
 name: Release
 
 on:
-  workflow_dispatch:
   push:
     tags:
       - "v*.*.*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: stable-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  android:
-    name: Android release
+  prepare:
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    name: Validate stable release
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          submodules: recursive
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Resolve version
+      - name: Resolve release version
         id: version
         shell: bash
         run: |
           set -euo pipefail
-          version="$(sed -nE 's/^appVersion=//p' gradle.properties | head -n1)"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo "Invalid appVersion: '$version'" >&2
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || {
+            echo "Stable release tags must use vMAJOR.MINOR.PATCH" >&2
             exit 1
           }
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            tag="${GITHUB_REF_NAME#v}"
-            test "$tag" = "$version" || {
-              echo "Tag $GITHUB_REF_NAME does not match appVersion $version" >&2
-              exit 1
-            }
-          fi
+
+          declared_version=""
+          while IFS='=' read -r key value; do
+            if [[ "$key" == "appVersion" ]]; then declared_version="$value"; break; fi
+          done < gradle.properties
+          test "$version" = "$declared_version" || {
+            echo "Release tag version $version does not match gradle.properties version $declared_version" >&2
+            exit 1
+          }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Prepare CI Gradle
-        uses: ./.github/actions/prepare-ci-gradle
-        with:
-          cache-scope: android-release
-          persist-configuration-cache: 'false'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-        with:
-          packages: platform-tools
-
-      - name: Install SDK packages
-        shell: bash
-        run: |
-          set -euo pipefail
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "ndk;30.0.16248370" "cmake;4.1.2"
-
-      - name: Prepare Android signing
-        id: signing
-        uses: ./.github/actions/prepare-android-signing
-        env:
-          KEYSTORE_PATH: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-
-      - name: Require signing
-        if: steps.signing.outputs.signing_available != 'true'
-        shell: bash
-        run: |
-          echo "Android release signing secrets are required" >&2
-          exit 1
-
-      - name: Build release APK
-        shell: bash
-        env:
-          KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          ./gradlew :androidApp:assembleRelease \
-            --no-configuration-cache --no-daemon \
-            --max-workers="$(nproc)" \
-            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
-            -x :androidApp:lintVitalRelease
-
-      - name: Collect Muse.apk
+      - name: Validate release notes
         shell: bash
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          python3 scripts/collect_android_apks.py \
-            androidApp/build/outputs/apk/release dist "$APP_VERSION" release
+          bash .github/scripts/parse_changelog.sh "$APP_VERSION" docs/changelog.md > "$RUNNER_TEMP/release-notes.md"
+          version_code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+)[[:space:]]*$/\1/p' androidApp/build.gradle.kts)"
+          [[ "$version_code" =~ ^[0-9]+$ ]] || {
+            echo "Could not read Android versionCode from androidApp/build.gradle.kts" >&2
+            exit 1
+          }
+          fastlane_notes="fastlane/metadata/android/en-US/changelogs/$version_code.txt"
+          test -s "$fastlane_notes" || {
+            echo "Missing or empty fastlane changelog: $fastlane_notes" >&2
+            exit 1
+          }
 
-      - name: Verify APK signature
+      - name: Require prior verification
+        # Maintainers can skip the gate for an urgent release by setting this repository variable.
+        if: vars.SKIP_RELEASE_VERIFICATION != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release_verification.py
+
+  android:
+    name: Android
+    needs: prepare
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      run-verification: false
+      variant: release
+      upload-artifact: true
+      artifact-name: release-android
+      require-signing: true
+    secrets:
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+      LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+      LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+
+  android-foss:
+    name: Android (FOSS)
+    needs: prepare
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      run-verification: false
+      variant: foss
+      upload-artifact: true
+      artifact-name: release-android-foss
+      require-signing: true
+    # No Sentry, Lyprio or Last.fm secrets: FOSS uses reproducible values from lastfm.properties.
+    secrets:
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+  publish:
+    name: Publish stable release
+    needs:
+      - prepare
+      - android
+      - android-foss
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out changelog
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/parse_changelog.sh
+            docs/changelog.md
+          sparse-checkout-cone-mode: false
+
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Validate and checksum release assets
         shell: bash
         run: |
           set -euo pipefail
-          apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner | sort | tail -n1)"
-          test -x "$apksigner" || { echo "apksigner was not found" >&2; exit 1; }
-          "$apksigner" verify --verbose --print-certs dist/Muse.apk
+          expected=(
+            "release-assets/Muse.apk"
+            "release-assets/Muse-foss.apk"
+          )
+          for file in "${expected[@]}"; do
+            test -f "$file" || { echo "Missing release asset: $file" >&2; exit 1; }
+          done
+          actual=(release-assets/*)
+          test "${#actual[@]}" -eq "${#expected[@]}" || {
+            echo "Expected ${#expected[@]} release assets, found ${#actual[@]}" >&2
+            exit 1
+          }
+          (
+            cd release-assets
+            sha256sum -- * > SHA256SUMS
+          )
 
-      - name: Upload APK artifact
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: Muse.apk
-          path: dist/Muse.apk
-          if-no-files-found: error
-          retention-days: 30
-          overwrite: true
-
-      - name: Publish release
-        if: github.ref_type == 'tag'
+      - name: Create or update draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           set -euo pipefail
-          bash .github/scripts/parse_changelog.sh "$VERSION" docs/changelog.md > "$RUNNER_TEMP/release-notes.md"
-          gh release create "$GITHUB_REF_NAME" dist/Muse.apk \
-            --title "$VERSION" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" \
-            --verify-tag
+          bash .github/scripts/parse_changelog.sh "$APP_VERSION" docs/changelog.md > "$RUNNER_TEMP/release-notes.md"
+          files=(release-assets/*)
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            is_draft="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"
+            if [[ "$is_draft" != "true" ]]; then
+              mapfile -t published_assets < <(
+                gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+              )
+              for file in "${files[@]}"; do
+                name="${file##*/}"
+                found=false
+                for asset in "${published_assets[@]}"; do
+                  if [[ "$asset" == "$name" ]]; then found=true; break; fi
+                done
+                [[ "$found" == "true" ]] || {
+                  echo "Published release is missing $name; refusing to mutate a live release" >&2
+                  exit 1
+                }
+              done
+              echo "Stable release is already published with every expected asset."
+              exit 0
+            fi
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "$APP_VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$APP_VERSION" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --verify-tag \
+              --draft
+          fi
+          gh release upload "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+          mapfile -t published_assets < <(
+            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
+          )
+          for file in "${files[@]}"; do
+            name="${file##*/}"
+            found=false
+            for asset in "${published_assets[@]}"; do
+              if [[ "$asset" == "$name" ]]; then
+                found=true
+                break
+              fi
+            done
+            [[ "$found" == "true" ]] || { echo "Published release is missing $name" >&2; exit 1; }
+          done
+
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
+
+  cleanup-artifacts:
+    name: Clean up intermediate artifacts
+    if: always() && needs.publish.result == 'success'
+    needs:
+      - prepare
+      - android
+      - android-foss
+      - publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Delete artifacts from this run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("release-")) | .id' > artifact-ids.txt
+          while IFS= read -r artifact_id; do
+            [[ -z "$artifact_id" ]] || gh api --method DELETE \
+              "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}"
+          done < artifact-ids.txt

@@ -16,40 +16,25 @@ import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -70,31 +55,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.valentinilk.shimmer.shimmer
 import io.github.museakheeyyy.muse.android.LocalMiniPlayerBottomInset
 import io.github.museakheeyyy.muse.android.LocalPlaylistAdder
 import io.github.museakheeyyy.muse.android.playback.AudioCacheManager
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
-import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
 import io.github.museakheeyyy.muse.android.ui.component.SwipeGestureHandler
 import io.github.museakheeyyy.muse.android.ui.components.CollectionCoverEditor
-import io.github.museakheeyyy.muse.android.ui.components.SongMetadataRow
 import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissionGate
 import io.github.museakheeyyy.muse.android.ui.menu.CollectionExportDialog
 import io.github.museakheeyyy.muse.android.ui.menu.PlaylistMenu
 import io.github.museakheeyyy.muse.android.ui.menu.SongMenu
+import io.github.museakheeyyy.muse.android.utils.displayName
 import io.github.museakheeyyy.muse.android.utils.launchSafely
 import io.github.museakheeyyy.muse.android.viewmodels.AutoPlaylistPresentationInput
 import io.github.museakheeyyy.muse.android.viewmodels.prepareAutoPlaylistSongs
@@ -111,7 +88,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.cached_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
-import io.github.museakheeyyy.muse.shared.generated.resources.delete
 import io.github.museakheeyyy.muse.shared.generated.resources.edit_playlist_cover
 import io.github.museakheeyyy.muse.shared.generated.resources.episodes_for_later
 import io.github.museakheeyyy.muse.shared.generated.resources.error_unknown
@@ -166,9 +142,9 @@ import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
+import io.github.museakheeyyy.muse.shared.state.observeDownloadedSongIds
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionFilterBar
-import io.github.museakheeyyy.muse.shared.ui.components.CollectionFilterBarText
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistOrderControls
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
@@ -176,7 +152,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
 import io.github.museakheeyyy.muse.shared.ui.components.TopPlaylistOrderControls
-import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.libraryCover
 import io.github.museakheeyyy.muse.shared.ui.components.rememberDownloadPlaylistFilter
@@ -189,7 +164,6 @@ import io.github.museakheeyyy.muse.shared.ui.screens.collectionFilterBarText
 import io.github.museakheeyyy.muse.shared.ui.screens.playlistContentText
 import io.github.museakheeyyy.muse.shared.ui.screens.playlistOrderControlsText
 import io.github.museakheeyyy.muse.shared.ui.selection.rememberSelectionState
-import io.github.museakheeyyy.muse.shared.ui.settings.StorageConfirmationDialog
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import kotlinx.coroutines.CancellationException
@@ -349,8 +323,7 @@ fun AutoPlaylistScreen(
         database,
     ) {
         database
-            .dao()
-            .cachedAudioIdsByKind(KIND_DOWNLOAD)
+            .observeDownloadedSongIds()
             .map { it.toSet() }
             .distinctUntilChanged()
     }.collectAsState(initial = emptySet())
@@ -416,7 +389,11 @@ fun AutoPlaylistScreen(
         }
     }
 
-    val listeningTimes by rememberUpdatedState(SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME))
+    val activeSort = playlistSort.takeIf { isLikedCollection || isUploadedCollection || isPodcastCollection }
+    val playbackSort by rememberUpdatedState(activeSort)
+    val playbackValues by rememberUpdatedState(SongMetadataState.playbackValues(activeSort))
+
+    fun playbackReady() = playbackValues != null && (playbackSort == null || playbackSort == playlistSort)
 
     val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
     val isRefreshingLikes by SongLikeState.isRefreshing.collectAsState()
@@ -439,7 +416,7 @@ fun AutoPlaylistScreen(
             cachedCustomOrder = if (currentType == "cached") savedCachedOrder else emptyList(),
         ).withSongSorting(
             locked = Settings.shared.playlistEditLock,
-            listeningTimes = { listeningTimes },
+            playbackValues = playbackValues.orEmpty(),
         )
 
     var preparedSongs by remember(currentType) { mutableStateOf<List<SongItem>>(emptyList()) }
@@ -449,9 +426,10 @@ fun AutoPlaylistScreen(
     }
     var preparedDownloadFilter by remember(currentType) { mutableStateOf(downloadFilterState) }
     LaunchedEffect(currentType) {
-        snapshotFlow { presentationInput() }.collectLatest { input ->
+        snapshotFlow { if (playbackReady()) presentationInput() else null }.collectLatest { input ->
+            if (input == null) return@collectLatest
             val prepared = prepareAutoPlaylistSongs(input)
-            if (presentationInput() == input) {
+            if (playbackReady() && presentationInput() == input) {
                 preparedSongs = prepared
                 preparedSongsInput = input
                 preparedResult = input to prepared
@@ -484,6 +462,45 @@ fun AutoPlaylistScreen(
         } else {
             preparedSongs
         }
+
+    fun withPlaybackSongs(
+        input: AutoPlaylistPresentationInput,
+        action: (List<SongItem>) -> Unit,
+    ) {
+        val requestGeneration = ++playbackRequestGeneration
+        val ready = playbackReady()
+        if (ready && preparedSongsInput == input) {
+            action(preparedSongs)
+            return
+        }
+        val generation = playerConnection?.reserveExplicitPlaybackGeneration() ?: return
+        scope.launch {
+            val values = if (ready) input.playbackValues else SongMetadataState.playbackValuesSnapshot(input.playlistSort)
+            val queue = prepareAutoPlaylistSongs(input.copy(playbackValues = values))
+            if (playbackRequestGeneration == requestGeneration && playerConnection.explicitPlaybackGeneration == generation) {
+                action(queue)
+            }
+        }
+    }
+
+    fun playDisplayed(shuffle: Boolean) {
+        val title = autoPlaylistTitle(currentType)
+
+        fun play(queue: List<SongItem>) {
+            if (queue.isEmpty()) return
+            if (shuffle) {
+                playerConnection?.shuffleQueue(queue, title, finite = true)
+            } else {
+                playerConnection?.playQueue(queue, 0, title, finite = true)
+            }
+        }
+        if (activeSort != null) {
+            withPlaybackSongs(presentationInput(), ::play)
+        } else {
+            playbackRequestGeneration++
+            play(displayedSongs)
+        }
+    }
 
     suspend fun orderedCachedSongs(): List<SongItem> {
         val committed = commitPendingCachedOrder()
@@ -776,20 +793,28 @@ fun AutoPlaylistScreen(
                         }
                         val action =
                             when (currentType) {
-                                "liked" -> ({ showCollectionMenu = true })
+                                "liked" -> {
+                                    ({ showCollectionMenu = true })
+                                }
 
-                                "downloaded", "cached" -> ({ showClearConfirmation = true })
+                                "downloaded", "cached" -> {
+                                    ({ showClearConfirmation = true })
+                                }
 
-                                "uploaded" -> (
-                                    {
-                                        uploadLauncher.launchSafely(
-                                            context,
-                                            arrayOf("audio/*", "application/ogg", "application/octet-stream"),
-                                        )
-                                    }
-                                )
+                                "uploaded" -> {
+                                    (
+                                        {
+                                            uploadLauncher.launchSafely(
+                                                context,
+                                                arrayOf("audio/*", "application/ogg", "application/octet-stream"),
+                                            )
+                                        }
+                                    )
+                                }
 
-                                else -> null
+                                else -> {
+                                    null
+                                }
                             }
                         if (currentType != "liked") {
                             IconButton(
@@ -886,28 +911,12 @@ fun AutoPlaylistScreen(
                     artworkSongs = songs,
                     downloadedSongIds = downloadedSongIds,
                     text = playlistContentText(useTrackCount = currentType in setOf("podcasts", "SE")),
-                    onPlayAll = {
-                        playbackRequestGeneration++
-                        if (displayedSongs.isNotEmpty()) {
-                            playerConnection?.playQueue(
-                                displayedSongs,
-                                0,
-                                autoPlaylistTitle(currentType),
-                                finite = true,
-                            )
-                        }
-                    },
-                    onShuffle = {
-                        playbackRequestGeneration++
-                        if (displayedSongs.isNotEmpty()) {
-                            playerConnection?.shuffleQueue(displayedSongs, autoPlaylistTitle(currentType), finite = true)
-                        }
-                    },
+                    onPlayAll = { playDisplayed(shuffle = false) },
+                    onShuffle = { playDisplayed(shuffle = true) },
                     onTrackClick = { _, index ->
                         if (selection.active) {
                             selection.toggle(displayedSongs[index].id)
                         } else {
-                            val requestGeneration = ++playbackRequestGeneration
                             val committed = if (currentType == "cached") commitPendingCachedOrder() else null
                             val song = displayedSongs[index]
                             val input =
@@ -915,9 +924,7 @@ fun AutoPlaylistScreen(
                                     .let { if (committed != null) it.copy(cachedCustomOrder = committed) else it }
                                     .copy(query = "")
                             val title = autoPlaylistTitle(currentType)
-                            scope.launch {
-                                val queue = prepareAutoPlaylistSongs(input)
-                                if (playbackRequestGeneration != requestGeneration) return@launch
+                            withPlaybackSongs(input) { queue ->
                                 val target = queue.indexOfPlaylistOccurrence(song)
                                 if (target >= 0) playerConnection?.playQueue(queue, target, title, finite = true)
                             }
@@ -949,7 +956,7 @@ fun AutoPlaylistScreen(
                         ),
                     currentSongId = currentSong?.id,
                     currentQueueItemId = currentSong?.originalQueueItemId,
-                    currentSongOccurrenceKey = currentSong?.playlistOccurrenceIdentity(),
+                    currentSongOccurrenceKey = if (isLikedCollection) null else currentSong?.playlistOccurrenceIdentity(),
                     isPlaying = isPlaying,
                     onArtistClick = onArtistClick,
                     reorderMode = reorderMode,
@@ -1124,6 +1131,7 @@ fun AutoPlaylistScreen(
                                     canReorder = isLikedCollection,
                                     onSortChange = {
                                         playlistSort = it
+                                        playlistSortDirection = it.directionOnSelection(playlistSortDirection)
                                         Settings.shared.setPlaylistSongSorting(
                                             "special:$currentType",
                                             SavedPlaylistSongSorting(it, playlistSortDirection),
@@ -1201,12 +1209,21 @@ fun AutoPlaylistScreen(
             isPlayback: Boolean = false,
             action: (List<SongItem>) -> Unit,
         ) {
+            if (isPlayback && activeSort != null) {
+                withPlaybackSongs(presentationInput().copy(query = ""), action)
+                return
+            }
             if (isPlayback) playbackRequestGeneration++
             if (currentType == "cached") {
                 val requestGeneration = playbackRequestGeneration
+                val generation = if (isPlayback) playerConnection?.reserveExplicitPlaybackGeneration() ?: return else null
                 scope.launch {
                     val queue = orderedCachedSongs()
-                    if (isPlayback && playbackRequestGeneration != requestGeneration) return@launch
+                    if (isPlayback &&
+                        (playbackRequestGeneration != requestGeneration || playerConnection?.explicitPlaybackGeneration != generation)
+                    ) {
+                        return@launch
+                    }
                     if (queue.isNotEmpty()) action(queue)
                 }
             } else {
@@ -1329,11 +1346,6 @@ fun AutoPlaylistScreen(
         )
     }
 }
-
-private fun Context.displayName(uri: Uri): String? =
-    contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) cursor.getString(0) else null
-    }
 
 private fun Context.contentLength(uri: Uri): Long? =
     contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->

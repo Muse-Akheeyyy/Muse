@@ -20,10 +20,8 @@ import androidx.lifecycle.lifecycleScope
 import io.github.museakheeyyy.muse.android.playback.AudioCacheManager
 import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
 import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissionGate
-import io.github.museakheeyyy.muse.shared.api.playlistSongs
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.entities.KIND_DOWNLOAD
-import io.github.museakheeyyy.muse.shared.db.loadAndCachePlaylist
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.home_load_item_failed
@@ -36,7 +34,8 @@ import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
-import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
+import io.github.museakheeyyy.muse.shared.state.observeDownloadedSongIds
+import io.github.museakheeyyy.muse.shared.storage.loadPlaylistForDownload
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
@@ -85,7 +84,7 @@ internal fun rememberMediaDownloadAction(
                 if (item.id.startsWith("auto:") && item.id != "auto:uploaded") {
                     combine(
                         flow { emit(loadSongs().mapTo(mutableSetOf()) { it.id }) },
-                        database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD),
+                        database.observeDownloadedSongIds(),
                     ) { ids, downloaded ->
                         areAllSongsDownloaded(ids, downloaded.toSet())
                     }
@@ -108,8 +107,8 @@ internal fun rememberMediaDownloadAction(
     var pendingRemovalIds by remember(item.id) { mutableStateOf<Set<String>?>(null) }
 
     fun remove(ids: Set<String>) {
-        if (item is PlaylistItem) downloadManager.stopTrackingPlaylist(item.id)
         scope.launch {
+            if (item is PlaylistItem) downloadManager.stopTrackingPlaylist(item.id).join()
             val removed =
                 removeMediaDownloads(ids) { id ->
                     if (item is SongItem) downloadManager.removeDownload(item) else audioCacheManager.removeDownload(id)
@@ -174,11 +173,11 @@ internal fun rememberMediaDownloadAction(
                             try {
                                 val songs =
                                     if (item is PlaylistItem && !item.isLocal && !item.id.startsWith("auto:")) {
-                                        database.loadAndCachePlaylist(GlobalYouTubeRepository.instance, item.id).playlistSongs()
+                                        database.loadPlaylistForDownload(item.id)
                                     } else {
                                         loadSongs()
                                     }
-                                val count = downloadManager.downloadAll(songs)
+                                val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
                                 Toast
                                     .makeText(
                                         context,

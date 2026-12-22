@@ -31,15 +31,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.close
 import io.github.museakheeyyy.muse.shared.generated.resources.import_action_start
 import io.github.museakheeyyy.muse.shared.generated.resources.menu_paste
 import io.github.museakheeyyy.muse.shared.generated.resources.or
 import io.github.museakheeyyy.muse.shared.ui.components.ModalBottomSheet
+import io.github.museakheeyyy.muse.shared.ui.components.SheetCloseButton
+import io.github.museakheeyyy.muse.shared.ui.components.SheetHeader
+import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,10 +59,9 @@ internal fun ProviderChoiceDialog(
     val context = LocalContext.current
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
 
-    ModalBottomSheet(
+    AdaptiveModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        containerColor = MaterialTheme.colorScheme.surface,
+        sheetState = rememberModalSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
         Column(
             modifier =
@@ -71,18 +72,10 @@ internal fun ProviderChoiceDialog(
                     .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(titleRes),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.close)) }
-            }
-            Text(
-                text = stringResource(descriptionRes),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            SheetHeader(
+                title = stringResource(titleRes),
+                supportingText = stringResource(descriptionRes),
+                actions = { SheetCloseButton(onClick = onDismiss) },
             )
             Button(
                 onClick = {

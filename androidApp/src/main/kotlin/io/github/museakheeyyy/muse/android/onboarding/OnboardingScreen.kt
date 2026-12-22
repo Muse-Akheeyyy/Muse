@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import io.github.museakheeyyy.muse.android.extensions.findActivity
 import io.github.museakheeyyy.muse.android.locale.AppLocale
 import io.github.museakheeyyy.muse.android.locale.rememberAppLanguageChoices
+import io.github.museakheeyyy.muse.android.utils.isAndroidCrashReportingAvailable
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.brand_discord
@@ -64,7 +65,6 @@ import io.github.museakheeyyy.muse.shared.ui.onboarding.OnboardingPreferences
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsHostChoice
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedSettingsHost
-import io.github.museakheeyyy.muse.shared.utils.isCrashReportingAvailable
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -87,7 +87,7 @@ internal fun OnboardingScreen(
                 add(OnboardingPage.WELCOME)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION_COMPLETE)
-                if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
+                if (isAndroidCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.NOTIFICATIONS)
                 add(OnboardingPage.LANGUAGE_LYRICS)
                 add(OnboardingPage.PLAYBACK)
@@ -140,7 +140,7 @@ internal fun OnboardingScreen(
                     libraryStartedFresh = true
                     error = null
                     currentPageName =
-                        if (isCrashReportingAvailable()) OnboardingPage.CRASH_REPORTS.name else OnboardingPage.NOTIFICATIONS.name
+                        if (isAndroidCrashReportingAvailable()) OnboardingPage.CRASH_REPORTS.name else OnboardingPage.NOTIFICATIONS.name
                 } else {
                     nextPage()
                 }

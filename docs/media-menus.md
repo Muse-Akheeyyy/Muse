@@ -10,6 +10,8 @@ Android queue ordering uses `QueueMediaMenuModel.kt` and `QueueMenuSheetContent.
 
 The lyrics menu is shared. Android supplies web search, a new AI translation action and copy feedback, and keeps its adaptive TV sheet host. Menu rows share haptics, TV focus and popup anchoring.
 
+Lyrics settings and the manual source picker list the same lyrics providers in the same saved order on Android, iOS and desktop, including YouTube Captions, YouTube Music and SimpMusic. `Settings.lyricsFetchProviders` returns the enabled providers in that order for every automatic lookup, and the picker also searches disabled ones. User edits always come first. SimpMusic lyrics follow the video's timing, so automatic lookup uses them only for music videos.
+
 ## Capabilities
 
 Unavailable episodes remain visible for management and sharing. Disable playback, queue insertion and new downloads while keeping removal of existing downloads.
@@ -25,6 +27,8 @@ Song, queue and player menus share the confirmed Delete upload action for signed
 The shared mobile playlist menu offers local hiding for remote and stored playlists. Hiding keeps the playlist on YouTube Music and uses the hidden-library restore setting. Built-in collections and history playlists have their own menus.
 
 Built-in collections use the Speed Dial pin action and playlist rows: Liked songs, Downloaded, My top 100, Cached, Uploaded, New episodes, Episodes for later, History, and the weekly and monthly history playlists. Shortcut IDs resolve to their Library destinations. Tiles resolve titles from resources and use collection covers or icons, including for empty collections and signed-out users. Account playlist aliases share pin state with the corresponding shortcut.
+
+Menus for a pinned item also offer Move earlier and Move later in Speed dial. Each moves the pin one place through the stored Speed Dial order, and the action is hidden for the first or last pin. Desktop reads the pin order from Home state, so it hides both actions while a Home chip is selected.
 
 ## Presentation
 
@@ -50,6 +54,8 @@ Album and playlist pages show a connected playback ButtonGroup below the header 
 
 Playlist pages show one cover. Shared mobile playlists use the same sort, direction, reorder and search controls as Android. Editable mobile playlists use Android's shared Add song content, including duplicate confirmation, inside the mobile sheet host. Item song menus expose Details for the selected song, even when it is not playing.
 
+Android exposes Swipe song gesture in playlists in Appearance settings. When enabled, swiping toward the start edge removes an editable playlist track by its local mapping or YouTube playlist item identifier. Read-only playlists keep queue gestures, and selection and reorder mode disable playlist row swipes. Failed removals keep the track visible and show an error.
+
 Album and playlist pages have no playback FABs. Editable playlists have an Add song FAB. It collapses its label on forward scrolling and hides near the list end or during search. It uses the host's player and navigation padding.
 
 Back, More and cover editing sit in the top bar. Like and Remove from library are also in the top-bar menu. Search sits at the right end of the sort row, aligned with the artwork and title card. Download, download progress, removal, editing and other collection actions are in the menus.
@@ -58,7 +64,7 @@ Saving a cover change on an editable YouTube Music playlist asks whether to appl
 
 Collection margins are 16 dp in single-column layouts and 24 dp at the outer edges of the wide layout. Background loading stays top-centered without shifting the header or tracks.
 
-The Add to playlist chooser defaults to Library order, following the Playlists filter's sort and direction, including manual order and play time. Manual follows the saved library positions without reversing them. A saved picker sort overrides the default until the user chooses Library order.
+The Add to playlist chooser searches playlist titles. It lists selectable playlists before read-only playlists. Within each group, playlists that contain all selected songs come first. Ties follow the picker sort. Library order, the default, follows the Playlists filter's sort and direction, including play time. Manual order never reverses saved positions. A saved picker sort overrides the default until the user chooses Library order.
 
 While signed out, the chooser also lists saved YouTube playlists after the selectable ones, greyed out and never selectable, so it can show which of them already contain the song. Their membership loads separately and never delays the dialog; a failed lookup shows no highlight.
 
@@ -72,13 +78,14 @@ Queue keeps its rounded header container, shape and dimensions. During selection
 
 `SongDetailsContent.kt` supplies shared detail content; Android and shared mobile hosts provide their sheet containers. Keep format, source and audio details tied to the active playback instance rather than stale UI metadata.
 
-## Verification
+## Lyric sharing
 
+Lyric sharing offers a 9:16 story image styled with the active theme colors and a 1:1 square image that keeps its saved background mode and colors. Both include artwork and track metadata; the story footer adds a YouTube Music link only for remote tracks. The dialog also offers plain-text sharing. Verify both formats, mobile share sheets, local songs and five selected lines.
+
+## Verification
 
 Run affected [platform checks](checks.md#platform-checks). Check each changed host with available and unavailable items, guests, local audio and duplicate queue entries. Compare song, album, artist, playlist, queue and player menus with and without a playing track, including missing album/artist IDs, like/dislike, download progress, alternate sharing and playlist picker dismissal. Test touch, mouse, TV focus, keyboard and screen-reader actions, dismissal, failed loading and native callbacks on the target platform.
 
 Explicit-song headers must keep the badge visible after short, long and missing artist names, linked artists, large text and RTL.
 
 For collection headers and selection, check Liked Music, an empty playlist, a remote playlist, an editable playlist, an album, Downloads, Cache, History and Queue at phone, medium and two-pane widths, with long translations, large fonts, RTL and animations disabled.
-
-Lyric sharing offers a 9:16 story image styled with the active theme colors and a 1:1 square image that keeps its saved background mode and colors. Both include artwork and track metadata; the story footer adds a YouTube Music link only for remote tracks. The dialog also offers plain-text sharing. Verify both formats, mobile share sheets, local songs and five selected lines.

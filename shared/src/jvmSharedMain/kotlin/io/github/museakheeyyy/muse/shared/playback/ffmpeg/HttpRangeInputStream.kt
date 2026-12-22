@@ -46,8 +46,8 @@ private const val DEFAULT_CHUNK_SIZE = 4_194_304
 private const val DEFAULT_STARTUP_REQUEST_TIMEOUT_MS = 15_000L
 private const val DEFAULT_REQUEST_TIMEOUT_MS = 20_000L
 private const val DEFAULT_ESTIMATED_MEDIA_SIZE = 100_000_000L
-private const val MAX_CONCURRENT_CHUNK_REQUESTS = 3
-private const val MAX_CACHED_CHUNKS = 4
+private const val MAX_CONCURRENT_CHUNK_REQUESTS = 2
+private const val MAX_CACHED_CHUNKS = 2
 private const val MAX_URL_RENEWALS = 2
 private const val MAX_TRANSIENT_RETRIES = 4
 private const val TRANSIENT_RETRY_BASE_DELAY_MS = 200L
@@ -390,7 +390,7 @@ class HttpRangeInputStream(
         prefetchJob?.cancel()
         val prefetchStarts = mutableListOf<Long>()
         var nextStart = currentStart + currentChunkLen
-        for (i in 0 until 3) {
+        for (i in 0 until MAX_CACHED_CHUNKS) {
             if (mediaSize > 0L && nextStart >= mediaSize) break
             val isCached = synchronized(chunkCache) { chunkCache.containsKey(nextStart) }
             if (!isCached) {
@@ -663,18 +663,18 @@ class HttpRangeInputStream(
             true
         }
     }
-
-    private suspend fun Call.executeCancellable(readResponse: (Response) -> ByteArray): ByteArray =
-        suspendCancellableCoroutine { continuation ->
-            continuation.invokeOnCancellation { cancel() }
-            try {
-                val bytes = execute().use(readResponse)
-                if (continuation.isActive) continuation.resume(bytes)
-            } catch (error: Throwable) {
-                if (continuation.isActive) continuation.resumeWithException(error)
-            }
-        }
 }
+
+internal suspend fun <T> Call.executeCancellable(readResponse: (Response) -> T): T =
+    suspendCancellableCoroutine { continuation ->
+        continuation.invokeOnCancellation { cancel() }
+        try {
+            val result = execute().use(readResponse)
+            if (continuation.isActive) continuation.resume(result)
+        } catch (error: Throwable) {
+            if (continuation.isActive) continuation.resumeWithException(error)
+        }
+    }
 
 internal fun checkBounds(
     buffer: ByteArray,

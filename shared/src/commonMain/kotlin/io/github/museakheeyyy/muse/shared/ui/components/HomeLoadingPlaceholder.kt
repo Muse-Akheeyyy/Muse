@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.museakheeyyy.muse.shared.constants.GridThumbnailHeight
 import io.github.museakheeyyy.muse.shared.constants.GridTileSpacing
-import io.github.museakheeyyy.muse.shared.constants.ThumbnailCornerRadius
 import io.github.museakheeyyy.muse.shared.constants.currentGridThumbnailHeight
 import io.github.museakheeyyy.muse.shared.constants.speedDialLayout
 import io.github.museakheeyyy.muse.shared.constants.thumbnailHeight
@@ -47,7 +46,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.prefersHorizontalShelves
 import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
-import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import org.jetbrains.compose.resources.stringResource
 
 private val ChipWidths = listOf(72.dp, 96.dp, 64.dp, 88.dp, 76.dp, 104.dp, 68.dp)
@@ -71,7 +69,7 @@ fun HomeLoadingPlaceholder(
         val isLandscape = horizontalShelves ?: prefersHorizontalShelves(maxWidth, maxHeight)
         val horizontalPadding = if (isWide) 24.dp else 16.dp
         val tile = currentGridThumbnailHeight()
-        val tileShape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
+        val tileShape = RoundedCornerShape(12.dp)
         val availableWidth = maxWidth.coerceAtMost(ContentMaxWidth) - horizontalPadding * 2
         val speedDial = speedDialLayout(availableWidth, Settings.shared.gridItemSize)
         val landscapeTile = (if (isWide) 170.dp else 136.dp) * (Settings.shared.gridItemSize.thumbnailHeight / GridThumbnailHeight)

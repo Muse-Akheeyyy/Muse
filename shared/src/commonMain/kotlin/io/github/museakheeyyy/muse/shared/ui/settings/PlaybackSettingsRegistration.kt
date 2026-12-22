@@ -75,6 +75,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 enabled = settings.castEnabled,
             ) { settings.castVolumeStep = it.roundToInt() }
         }
+
         group("audio", stringResource(Res.string.general)) {
             choice(
                 id = "audioQuality",
@@ -123,6 +124,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.keep_paused_on_song_change_description),
                 checked = settings.keepPausedOnSongChange,
             ) { settings.keepPausedOnSongChange = it }
+            switch(
+                id = "playAlongsideOtherApps",
+                title = stringResource(Res.string.play_alongside_other_apps),
+                description = stringResource(Res.string.play_alongside_other_apps_description),
+                checked = settings.playAlongsideOtherApps,
+            ) { settings.playAlongsideOtherApps = it }
             switch(
                 id = "autoSkipOnError",
                 title = stringResource(Res.string.auto_skip_next_on_error),
@@ -305,6 +312,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) { enabled ->
                 host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_SAVED_COLLECTIONS, enabled)
             }
+            switch(
+                id = "autoDownloadPlaylistAdditions",
+                title = stringResource(Res.string.auto_download_playlist_additions),
+                description = stringResource(Res.string.auto_download_playlist_additions_desc),
+                checked = settings.autoDownloadPlaylistAdditions,
+            ) { enabled ->
+                host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS, enabled)
+            }
         }
         group("device", stringResource(Res.string.appearance_misc)) {
             switch(
@@ -315,6 +330,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) {
                 settings.stopMusicOnTaskClear = it
             }
+            switch(
+                id = "podcastSeekOnSkip",
+                title = stringResource(Res.string.podcast_seek_on_skip),
+                description = stringResource(Res.string.podcast_seek_on_skip_desc),
+                checked = settings.podcastSeekOnSkip,
+            ) { settings.podcastSeekOnSkip = it }
             switch(
                 id = "replaceSystemPreviousWithLike",
                 title = stringResource(Res.string.replace_system_previous_with_like),

@@ -2,16 +2,19 @@ package io.github.museakheeyyy.muse.shared.tidalimport
 
 import io.github.museakheeyyy.muse.shared.network.bodyAsTextLimited
 import io.github.museakheeyyy.muse.shared.network.createHttpClient
+import io.github.museakheeyyy.muse.shared.playlistimport.IMPORT_USER_AGENT
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportErrorKey
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportException
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportedPlaylistData
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportManager
+import io.github.museakheeyyy.muse.shared.playlistimport.cookieValue
+import io.github.museakheeyyy.muse.shared.playlistimport.importJson
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -24,11 +27,6 @@ class TidalImportManager internal constructor(
 
     private val clientDelegate = lazy(createClient)
     private val httpClient: HttpClient by clientDelegate
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
 
     private var sessionId: String? = null
     private var userId: String? = null
@@ -54,19 +52,7 @@ class TidalImportManager internal constructor(
         var offset = 0
         val limit = 50
         while (playlists.size < 500) {
-            val response =
-                withTimeout(15_000.milliseconds) {
-                    httpClient.get("https://api.tidal.com/v1/users/$uid/playlists?offset=$offset&limit=$limit") {
-                        header("User-Agent", UA)
-                        header("x-tidal-session-id", sid)
-                    }
-                }
-            val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.Generic)
-            if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.Generic)
-
-            val root = json.parseToJsonElement(body).jsonObject
-            if (root.containsKey("errorCode")) throw ImportException(ImportErrorKey.Generic)
-            val items = root["items"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
+            val items = fetchPage("users/$uid/playlists", offset, limit, sid)
             if (items.isEmpty()) break
             for (item in items) {
                 val obj = item.jsonObject
@@ -117,19 +103,7 @@ class TidalImportManager internal constructor(
         val limit = 50
 
         while (true) {
-            val response =
-                withTimeout(15_000.milliseconds) {
-                    httpClient.get("https://api.tidal.com/v1/$path?offset=$offset&limit=$limit") {
-                        header("User-Agent", UA)
-                        header("x-tidal-session-id", sid)
-                    }
-                }
-            val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.Generic)
-            if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.Generic)
-
-            val root = json.parseToJsonElement(body).jsonObject
-            if (root.containsKey("errorCode")) throw ImportException(ImportErrorKey.Generic)
-            val items = root["items"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
+            val items = fetchPage(path, offset, limit, sid)
             if (items.isEmpty()) break
             if (tracks.size == PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
             for (item in items) {
@@ -153,6 +127,27 @@ class TidalImportManager internal constructor(
         return ImportedPlaylistData(title = playlistName, tracks = tracks, source = "Tidal")
     }
 
+    private suspend fun fetchPage(
+        path: String,
+        offset: Int,
+        limit: Int,
+        sessionId: String,
+    ): JsonArray {
+        val response =
+            withTimeout(15_000.milliseconds) {
+                httpClient.get("https://api.tidal.com/v1/$path?offset=$offset&limit=$limit") {
+                    header("User-Agent", IMPORT_USER_AGENT)
+                    header("x-tidal-session-id", sessionId)
+                }
+            }
+        val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.Generic)
+        if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.Generic)
+
+        val root = importJson.parseToJsonElement(body).jsonObject
+        if (root.containsKey("errorCode")) throw ImportException(ImportErrorKey.Generic)
+        return root["items"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
+    }
+
     override fun close() {
         closed = true
         sessionId = null
@@ -171,26 +166,12 @@ class TidalImportManager internal constructor(
     )
 
     companion object {
-        private const val UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         private const val MAX_JSON_RESPONSE_BYTES = 4 * 1024 * 1024
         private const val FAVORITES_ID = "favorites"
 
         fun extractSessionCredentials(cookieHeader: String?): Pair<String, String>? {
-            if (cookieHeader.isNullOrBlank()) return null
-            val sidMatch = Regex("""(?:^|;\s*)sid=([^;]+)""").find(cookieHeader)
-            val sid =
-                sidMatch
-                    ?.groupValues
-                    ?.get(1)
-                    ?.trim()
-                    ?.takeIf { it.isNotEmpty() } ?: return null
-            val userIdMatch = Regex("""(?:^|;\s*)userId=([^;]+)""").find(cookieHeader)
-            val uid =
-                userIdMatch
-                    ?.groupValues
-                    ?.get(1)
-                    ?.trim()
-                    ?.takeIf { it.isNotEmpty() } ?: return null
+            val sid = cookieValue(cookieHeader, "sid") ?: return null
+            val uid = cookieValue(cookieHeader, "userId") ?: return null
             return sid to uid
         }
     }

@@ -8,6 +8,7 @@ import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.entities.CachedAudioEntity
 import io.github.museakheeyyy.muse.shared.db.entities.KIND_CACHE
 import io.github.museakheeyyy.muse.shared.db.entities.KIND_DOWNLOAD
+import io.github.museakheeyyy.muse.shared.playback.CACHED_AUDIO_PROFILE_ID
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse

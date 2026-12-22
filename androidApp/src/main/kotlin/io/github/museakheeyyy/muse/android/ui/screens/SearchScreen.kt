@@ -21,13 +21,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -41,7 +39,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -58,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -68,8 +64,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.innertubex.utils.YouTubeUrlParser
@@ -78,37 +72,33 @@ import io.github.museakheeyyy.muse.android.LocalPlayerExpanded
 import io.github.museakheeyyy.muse.android.LocalPlaylistAdder
 import io.github.museakheeyyy.muse.android.extensions.findActivity
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
-import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
+import io.github.museakheeyyy.muse.android.playback.resolveIncomingPlaybackSong
 import io.github.museakheeyyy.muse.android.ui.component.SwipeGestureHandler
 import io.github.museakheeyyy.muse.android.ui.menu.AlbumMenu
 import io.github.museakheeyyy.muse.android.ui.menu.ArtistMenu
+import io.github.museakheeyyy.muse.android.ui.menu.PlaylistMenu
 import io.github.museakheeyyy.muse.android.ui.menu.PodcastMenu
 import io.github.museakheeyyy.muse.android.ui.menu.SongMenu
-import io.github.museakheeyyy.muse.android.ui.menu.rememberSpeedDialToggle
 import io.github.museakheeyyy.muse.android.ui.utils.playSong
+import io.github.museakheeyyy.muse.android.ui.utils.withAlbumSongs
 import io.github.museakheeyyy.muse.android.utils.copyToClipboard
-import io.github.museakheeyyy.muse.android.utils.startActivitySafely
+import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.android.viewmodels.SearchViewModel
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.album_link
 import io.github.museakheeyyy.muse.shared.generated.resources.artist_link
-import io.github.museakheeyyy.muse.shared.generated.resources.pin_to_speed_dial
-import io.github.museakheeyyy.muse.shared.generated.resources.play_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.playlist_link
 import io.github.museakheeyyy.muse.shared.generated.resources.recognize_music
-import io.github.museakheeyyy.muse.shared.generated.resources.remove_from_speed_dial
 import io.github.museakheeyyy.muse.shared.generated.resources.search_history_removal_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.share
 import io.github.museakheeyyy.muse.shared.generated.resources.share_podcast
 import io.github.museakheeyyy.muse.shared.generated.resources.share_song
-import io.github.museakheeyyy.muse.shared.generated.resources.shuffle_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.unable_to_load_podcast
 import io.github.museakheeyyy.muse.shared.generated.resources.voice_search_prompt
 import io.github.museakheeyyy.muse.shared.generated.resources.voice_search_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_music
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
-import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.model.EpisodeItem
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
@@ -120,8 +110,6 @@ import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
-import io.github.museakheeyyy.muse.shared.ui.components.Material3MenuGroup
-import io.github.museakheeyyy.muse.shared.ui.components.Material3MenuItemData
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -158,6 +146,7 @@ fun SearchScreen(
     val albumLinkText = stringResource(Res.string.album_link)
     val artistLinkText = stringResource(Res.string.artist_link)
     val playlistLinkText = stringResource(Res.string.playlist_link)
+    val youtubeMusicLabel = stringResource(Res.string.youtube_music)
 
     val searchUiState by searchViewModel.shared.uiState.collectAsState()
     val query = searchUiState.query
@@ -296,18 +285,12 @@ fun SearchScreen(
 
             is YouTubeUrlParser.ParsedUrl.Video -> {
                 scope.launch {
-                    val info =
-                        runCatching {
-                            GlobalYouTubeRepository.instance.getSongPlayerInformation(parsed.id)
-                        }.getOrNull()
                     val song =
-                        SongItem(
-                            id = parsed.id,
-                            title = info?.title ?: parsed.id,
-                            thumbnail = info?.thumbnail,
-                            artists = listOf(ArtistTiny(id = null, name = info?.artist ?: getString(Res.string.youtube_music))),
-                            album = null,
-                            duration = info?.durationSeconds,
+                        resolveIncomingPlaybackSong(
+                            videoId = parsed.id,
+                            fallbackArtist = youtubeMusicLabel,
+                            loadMetadata = GlobalYouTubeRepository.instance::getSongMetadata,
+                            loadPlayerInformation = GlobalYouTubeRepository.instance::getSongPlayerInformation,
                         )
                     playerConnection?.playSong(song, "", startPositionMs = parseYouTubeStartPositionMs(text))
                 }
@@ -495,6 +478,10 @@ fun SearchScreen(
                                 else -> {}
                             }
                         },
+                        onPlaylistPlay = { playlist ->
+                            dismissKeyboardAndFocus()
+                            playerConnection?.playPlaylist(playlist.id, playlist.title)
+                        },
                         onAlbumPlay = { album ->
                             dismissKeyboardAndFocus()
                             playerConnection?.playAlbum(album.id, album.title)
@@ -605,14 +592,7 @@ fun SearchScreen(
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             onShare = {
-                val shareIntent =
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, ShareUrls.song(song.id))
-                    }
-                val chooser = Intent.createChooser(shareIntent, shareSongText)
-                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivitySafely(chooser)
+                context.shareText(ShareUrls.song(song.id), shareSongText)
             },
             onGoToAlbum = song.album?.id?.let { albumId -> { navigator.navigate(Screen.Album(albumId)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
@@ -629,14 +609,7 @@ fun SearchScreen(
             },
             onAddToQueue = {
                 showAlbumMenu = null
-                scope.launch {
-                    playerConnection?.addToQueue(
-                        GlobalYouTubeRepository.instance
-                            .getAlbum(album.id)
-                            ?.songs
-                            .orEmpty(),
-                    )
-                }
+                scope.withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs) }
             },
             onShare = {
                 showAlbumMenu = null
@@ -646,10 +619,10 @@ fun SearchScreen(
     }
 
     showArtistMenu?.let { artist ->
-        ArtistContextMenu(
+        ArtistMenu(
             artist = artist,
             onDismiss = { showArtistMenu = null },
-            onShuffleArtist = {
+            onShuffle = {
                 showArtistMenu = null
                 scope.launch {
                     GlobalYouTubeRepository.instance.getArtistSongs(artist.id).takeIf { it.isNotEmpty() }?.let {
@@ -674,28 +647,20 @@ fun SearchScreen(
             onPlayNext = { withPodcastSongs(podcast) { playerConnection?.addToQueue(it, playNext = true) } },
             onAddToQueue = { withPodcastSongs(podcast) { playerConnection?.addToQueue(it) } },
             onShare = {
-                context.startActivitySafely(
-                    Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, ShareUrls.podcast(podcast.id))
-                        },
-                        sharePodcastText,
-                    ),
-                )
+                context.shareText(ShareUrls.podcast(podcast.id), sharePodcastText)
             },
         )
     }
 
     showPlaylistMenu?.let { playlist ->
-        PlaylistContextMenu(
+        PlaylistMenu(
             playlist = playlist,
             onDismiss = { showPlaylistMenu = null },
-            onPlayPlaylist = {
+            onPlay = {
                 showPlaylistMenu = null
                 playerConnection?.playPlaylist(playlist.id, playlist.title)
             },
-            onShufflePlaylist = {
+            onShuffle = {
                 showPlaylistMenu = null
                 playerConnection?.playPlaylist(playlist.id, playlist.title, shuffle = true)
             },
@@ -707,92 +672,5 @@ fun SearchScreen(
                 )
             },
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ArtistContextMenu(
-    artist: ArtistItem,
-    onDismiss: () -> Unit,
-    onShuffleArtist: () -> Unit,
-    onShare: () -> Unit,
-) {
-    ArtistMenu(
-        artist = artist,
-        onDismiss = onDismiss,
-        onShuffle = onShuffleArtist,
-        onShare = onShare,
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PlaylistContextMenu(
-    playlist: PlaylistItem,
-    onDismiss: () -> Unit,
-    onPlayPlaylist: () -> Unit,
-    onShufflePlaylist: () -> Unit,
-    onShare: () -> Unit,
-) {
-    val speedDialToggle = rememberSpeedDialToggle(playlist)
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = playlist.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Material3MenuGroup(
-                items =
-                    listOf(
-                        Material3MenuItemData(
-                            icon = { Icon(MetrolistIcons.Filled.PlayArrow, contentDescription = null) },
-                            title = { Text(stringResource(Res.string.play_playlist)) },
-                            onClick = onPlayPlaylist,
-                        ),
-                        Material3MenuItemData(
-                            icon = { Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null) },
-                            title = { Text(stringResource(Res.string.shuffle_playlist)) },
-                            onClick = onShufflePlaylist,
-                        ),
-                        Material3MenuItemData(
-                            icon = { Icon(MetrolistIcons.Outlined.Share, contentDescription = null) },
-                            title = { Text(stringResource(Res.string.share)) },
-                            onClick = onShare,
-                        ),
-                        Material3MenuItemData(
-                            icon = {
-                                Icon(
-                                    if (speedDialToggle.isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Filled.PushPin,
-                                    contentDescription = null,
-                                )
-                            },
-                            title = {
-                                Text(
-                                    stringResource(
-                                        if (speedDialToggle.isPinned) {
-                                            Res.string.remove_from_speed_dial
-                                        } else {
-                                            Res.string.pin_to_speed_dial
-                                        },
-                                    ),
-                                )
-                            },
-                            onClick = {
-                                speedDialToggle.toggle()
-                                onDismiss()
-                            },
-                        ),
-                    ),
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
     }
 }

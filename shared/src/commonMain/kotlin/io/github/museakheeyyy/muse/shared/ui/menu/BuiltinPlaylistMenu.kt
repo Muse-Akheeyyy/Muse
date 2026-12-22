@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -25,9 +24,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.more_options
 import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
-import io.github.museakheeyyy.muse.shared.ui.components.ModalBottomSheet
+import io.github.museakheeyyy.muse.shared.ui.components.DropdownMenuPopup
 import io.github.museakheeyyy.muse.shared.ui.components.localizedBuiltinPlaylist
-import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
@@ -87,8 +85,7 @@ fun BuiltinPlaylistMenu(
             onDismiss = onDismiss,
             isPinned = pin.isPinned,
             onTogglePin = pin.toggle,
+            pinMoves = pin.moves,
         )
-    ModalBottomSheet(sheetState = rememberModalSheetState(), onDismissRequest = onDismiss) {
-        MediaMenuSheetContent(model)
-    }
+    MediaMenuSheet(model = model, onDismiss = onDismiss)
 }

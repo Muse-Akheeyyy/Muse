@@ -95,6 +95,7 @@ import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
 import io.github.museakheeyyy.muse.shared.settings.MiniPlayerType
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
@@ -407,7 +408,7 @@ fun MiniPlayer(
                         )
 
                         Text(
-                            text = song.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: "",
+                            text = song.artists.displayNames(),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
                             lineHeight = 14.sp,
@@ -460,7 +461,7 @@ fun MiniPlayer(
                             modifier = marqueeModifier,
                         )
                         Text(
-                            text = song.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: "",
+                            text = song.artists.displayNames(),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
                             maxLines = 1,

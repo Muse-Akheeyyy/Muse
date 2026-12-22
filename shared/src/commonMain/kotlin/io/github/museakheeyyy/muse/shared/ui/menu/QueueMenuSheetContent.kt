@@ -48,7 +48,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.unlike
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
-import io.github.museakheeyyy.muse.shared.ui.theme.uiEnhanced
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -120,7 +119,7 @@ private fun QueueMenuHeader(
                 modifier =
                     Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(uiEnhanced(4.dp, 8.dp))),
+                        .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop,
             )
         }

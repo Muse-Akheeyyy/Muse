@@ -73,6 +73,7 @@ import io.github.museakheeyyy.muse.shared.discord.setDiscordSettingsVisible
 import io.github.museakheeyyy.muse.shared.generated.resources.*
 import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherManager
 import io.github.museakheeyyy.muse.shared.model.SongItem
+import io.github.museakheeyyy.muse.shared.remoteapi.remoteApiSupported
 import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleProvider
 import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleSessions
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -106,6 +107,10 @@ data class SharedIntegrationsHost(
     val onOpenListenTogether: (() -> Unit)? = null,
     val onOpenUrl: (String) -> Unit = {},
     val onCopyText: (String, String) -> Unit = { _, _ -> },
+    /** Copies a secret. Hosts that can mark clipboard content as sensitive do so; others copy it as normal text. */
+    val onCopySensitiveText: (String, String) -> Unit = onCopyText,
+    /** Asks for the permission other devices need to reach this one, then reports whether it was granted. Null when none is needed. */
+    val onRequestLocalNetworkAccess: (((Boolean) -> Unit) -> Unit)? = null,
     val onShareText: ((String) -> Unit)? = null,
     val onMessage: (String) -> Unit = {},
     val carLightsSettings: List<SettingsGroupRegistration>? = null,
@@ -351,7 +356,12 @@ private fun buildIntegrationsRegistry(
                 notifyDiscordChanged()
             }
         }
-        group("discordAccount", stringResource(Res.string.account), enabled = settings.enableDiscordIntegration) {
+        group(
+            "discordAccount",
+            stringResource(Res.string.account),
+            enabled = settings.enableDiscordIntegration,
+            footer = if (discordSettingsEnabled) stringResource(Res.string.discord_activity_sharing_hint) else null,
+        ) {
             if (discordError != null) {
                 custom("discordError", stringResource(Res.string.error_title)) {
                     DiscordErrorPanel(discordError, host, enabled = settings.enableDiscordIntegration)
@@ -771,6 +781,9 @@ private fun buildIntegrationsRegistry(
     }
 
     host.deviceConnect?.let { builder.deviceConnectPage(it) }
+    if (remoteApiSupported) {
+        builder.remoteApiPage(host.onCopyText, host.onCopySensitiveText, host.onRequestLocalNetworkAccess, host.onMessage)
+    }
     if (host.listenTogetherManager != null || host.onOpenListenTogether != null) {
         builder.customPage(
             SettingsPageId.LISTEN_TOGETHER,
@@ -821,6 +834,7 @@ private fun buildIntegrationsRegistry(
             SettingsPageId.DISCORD,
             SettingsPageId.SCROBBLING,
             SettingsPageId.DEVICE_CONNECT.takeIf { host.deviceConnect != null },
+            SettingsPageId.REMOTE_API.takeIf { remoteApiSupported },
             SettingsPageId.LISTEN_TOGETHER.takeIf { host.listenTogetherManager != null || host.onOpenListenTogether != null },
             SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsSettings != null },
         ).toTypedArray(),

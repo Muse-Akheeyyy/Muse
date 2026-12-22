@@ -16,6 +16,7 @@ Files with any other kind of conflict are left untouched for the caller.
 Prints the resolved paths, one per line; anything dropped goes to stderr.
 """
 
+import os
 import subprocess
 import sys
 
@@ -168,7 +169,17 @@ def resolve(path):
 
 
 def main():
-    resolved = [path for path in unmerged_files() if resolve(path)]
+    resolved = []
+    for path in unmerged_files():
+        # A rename/delete conflict can be recorded under a path the file no
+        # longer lives at, so there is nothing to read there. Drop its index
+        # entry instead of crashing the resolver or leaving it conflicted.
+        if not os.path.exists(path):
+            subprocess.run(["git", "rm", "-q", "-f", "--ignore-unmatch", "--", path], check=False)
+            print(f"{path}: dropped missing path", file=sys.stderr)
+            continue
+        if resolve(path):
+            resolved.append(path)
     if resolved:
         subprocess.run(["git", "add", "--"] + resolved, check=True)
         print("\n".join(resolved))

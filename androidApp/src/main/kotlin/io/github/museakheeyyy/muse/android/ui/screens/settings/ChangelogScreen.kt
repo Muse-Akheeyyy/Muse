@@ -6,16 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.model.State
 import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
@@ -23,6 +20,7 @@ import io.github.museakheeyyy.muse.android.update.GitHubRelease
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.close
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_release_notes_title
+import io.github.museakheeyyy.muse.shared.ui.components.SheetHeader
 import io.github.museakheeyyy.muse.shared.ui.update.GitHubMarkdown
 import io.github.museakheeyyy.muse.shared.ui.update.rememberReleaseNotesState
 import org.jetbrains.compose.resources.stringResource
@@ -36,22 +34,14 @@ fun ReleaseNotesSheet(
     val markdownState = rememberReleaseNotesState(release.body.orEmpty())
     if (markdownState is State.Loading) return
 
-    AdaptiveModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-    ) {
+    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Text(
-                    stringResource(Res.string.updates_release_notes_title, release.version),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                )
+                SheetHeader(stringResource(Res.string.updates_release_notes_title, release.version))
             }
             item { GitHubMarkdown(markdownState) }
             item {

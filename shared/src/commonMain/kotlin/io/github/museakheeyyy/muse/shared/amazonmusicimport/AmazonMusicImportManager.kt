@@ -3,17 +3,18 @@ package io.github.museakheeyyy.muse.shared.amazonmusicimport
 import io.github.museakheeyyy.muse.shared.network.bodyAsTextLimited
 import io.github.museakheeyyy.muse.shared.network.createHttpClient
 import io.github.museakheeyyy.muse.shared.playlistimport.AmazonMusicPlaylistImporter
+import io.github.museakheeyyy.muse.shared.playlistimport.IMPORT_USER_AGENT
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportErrorKey
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportException
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportedPlaylistData
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportManager
+import io.github.museakheeyyy.muse.shared.playlistimport.importJson
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -27,11 +28,6 @@ class AmazonMusicImportManager internal constructor(
 
     private val clientDelegate = lazy(createClient)
     private val httpClient: HttpClient by clientDelegate
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
 
     private data class Session(
         val cookies: String,
@@ -62,14 +58,14 @@ class AmazonMusicImportManager internal constructor(
                 httpClient.get(
                     "https://$marketplaceHost/api/library/playlists?adjustedTracks=true&maxResults=500&sortColumn=default&sortDirection=ASC",
                 ) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                     header("Cookie", cookies)
                     header("Accept", "application/json")
                 }
             }
         val body = response.importBody()
 
-        val root = json.parseToJsonElement(body).jsonObject
+        val root = importJson.parseToJsonElement(body).jsonObject
         val playlistsArray = root["playlists"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
         for (item in playlistsArray) {
             val obj = item.jsonObject
@@ -120,14 +116,14 @@ class AmazonMusicImportManager internal constructor(
         val response =
             withTimeout(15_000.milliseconds) {
                 httpClient.get("https://$marketplaceHost/api/library/$path") {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                     header("Cookie", cookies)
                     header("Accept", "application/json")
                 }
             }
         val body = response.importBody()
 
-        val root = json.parseToJsonElement(body).jsonObject
+        val root = importJson.parseToJsonElement(body).jsonObject
         val tracksArray = root["tracks"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
         for (item in tracksArray) {
             val obj = item.jsonObject
@@ -172,7 +168,6 @@ class AmazonMusicImportManager internal constructor(
     )
 
     companion object {
-        private const val UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         private const val MAX_JSON_RESPONSE_BYTES = 4 * 1024 * 1024
         private const val LIKED_SONGS_ID = "liked"
 

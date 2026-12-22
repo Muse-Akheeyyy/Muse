@@ -99,6 +99,7 @@ import io.github.museakheeyyy.muse.shared.playback.LocalPlayerSession
 import io.github.museakheeyyy.muse.shared.settings.MusicVideoQuality
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.settings.targetHeight
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
@@ -143,6 +144,7 @@ import kotlin.math.roundToInt
 @Composable
 fun PlayerMenu(
     playerViewModel: PlayerViewModel,
+    hasSleepTimerButton: Boolean,
     volume: Float,
     onVolumeChange: (Float) -> Unit,
     playbackSpeed: Float,
@@ -162,7 +164,12 @@ fun PlayerMenu(
     val uiState by playerViewModel.uiState.collectAsState()
     val currentSong = uiState.currentSong
     val songTitle = currentSong?.title ?: stringResource(Res.string.unknown)
-    val artistName = currentSong?.artists?.joinToString(", ") { it.displayName } ?: stringResource(Res.string.unknown_artist)
+    val artistName =
+        currentSong
+            ?.artists
+            .orEmpty()
+            .displayNames()
+            .ifBlank { stringResource(Res.string.unknown_artist) }
     val thumbnail = currentSong?.displayThumbnail
     val firstArtistId = currentSong?.artists?.firstOrNull()?.id
     val blockedArtistText = pluralStringResource(Res.plurals.blocked_artists_count, 1, 1)
@@ -206,6 +213,7 @@ fun PlayerMenu(
                 },
                 onStart = playerSession::startSleepTimer,
                 onStopAfterCurrentSong = playerSession::stopAfterCurrentSong,
+                onStopAtEndOfPlaylist = playerSession::stopAtEndOfPlaylist,
                 onCancelTimer = playerSession::cancelSleepTimer,
             )
         }
@@ -590,7 +598,7 @@ fun PlayerMenu(
                                                 }
                                             }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
-                                            playerSession?.takeUnless { isGuest }?.let {
+                                            playerSession?.takeUnless { isGuest || hasSleepTimerButton }?.let {
                                                 PlayerMenuAction(
                                                     icon = MetrolistIcons.Outlined.Bedtime,
                                                     title = stringResource(Res.string.sleep_timer),

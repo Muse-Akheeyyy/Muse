@@ -1,17 +1,9 @@
 package io.github.museakheeyyy.muse.shared.ui.menu
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.add_to_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
@@ -25,12 +17,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.select_all
 import io.github.museakheeyyy.muse.shared.generated.resources.shuffle
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
-import io.github.museakheeyyy.muse.shared.ui.components.ModalBottomSheet
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
-import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
-import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
-import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -119,25 +107,6 @@ fun songSelectionMenuModel(
 }
 
 private fun SongItem.previewThumbnailUrlOrNull(): String? = thumbnail?.takeIf { it.isNotBlank() }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SongSelectionMenuSheet(
-    model: MediaMenuModel,
-    onDismiss: () -> Unit,
-) {
-    ModalBottomSheet(
-        sheetState = rememberModalSheetState(SheetValue.Hidden),
-        onDismissRequest = onDismiss,
-        shape = ComponentShapes.BottomSheetShape,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().verticalScrollWithDrag(rememberScrollState()).padding(bottom = 16.dp),
-        ) {
-            MediaMenuSheetContent(model)
-        }
-    }
-}
 
 /**
  * Separate menu for the history screen: history entries are not [SongItem]s and only support

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -53,6 +52,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.lyrics_romanize_ti
 import io.github.museakheeyyy.muse.shared.generated.resources.lyrics_show_translations
 import io.github.museakheeyyy.muse.shared.generated.resources.no_provider_results_found
 import io.github.museakheeyyy.muse.shared.generated.resources.offset_ms
+import io.github.museakheeyyy.muse.shared.generated.resources.open_lyrics_settings
 import io.github.museakheeyyy.muse.shared.generated.resources.refetch
 import io.github.museakheeyyy.muse.shared.generated.resources.save
 import io.github.museakheeyyy.muse.shared.generated.resources.sources
@@ -62,6 +62,7 @@ import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveSwitch
 import io.github.museakheeyyy.muse.shared.ui.components.Material3MenuGroup
 import io.github.museakheeyyy.muse.shared.ui.components.Material3MenuItemData
@@ -92,6 +93,7 @@ fun LyricsMenu(
     onWebSearch: ((String) -> Boolean)? = null,
     onNewAiTranslation: (() -> Unit)? = null,
     onCopied: (() -> Unit)? = null,
+    onOpenLyricsSettings: () -> Unit = {},
 ) {
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
@@ -167,11 +169,7 @@ fun LyricsMenu(
         )
     }
 
-    LocalPlayerPlatform.current.ModalSheet(
-        onDismissRequest = onDismiss,
-        sheetMaxWidth = BottomSheetDefaults.SheetMaxWidth,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-    ) {
+    LocalPlayerPlatform.current.ModalSheet(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier
@@ -182,7 +180,7 @@ fun LyricsMenu(
         ) {
             ExpressiveMediaMenuHeader(
                 title = song.title,
-                subtitle = song.artists.joinToString { it.displayName },
+                subtitle = song.artists.displayNames(),
                 thumbnail = song.previewThumbnailUrl,
                 thumbnailAspectRatio = song.previewAspectRatio,
             )
@@ -380,6 +378,19 @@ fun LyricsMenu(
                                         snackbarHostState.showSnackbar(copiedMessage)
                                     }
                                 }
+                            },
+                        ),
+                        Material3MenuItemData(
+                            title = { Text(stringResource(Res.string.open_lyrics_settings)) },
+                            icon = {
+                                Icon(
+                                    imageVector = MetrolistIcons.Outlined.Settings,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                onDismiss()
+                                onOpenLyricsSettings()
                             },
                         ),
                     ),

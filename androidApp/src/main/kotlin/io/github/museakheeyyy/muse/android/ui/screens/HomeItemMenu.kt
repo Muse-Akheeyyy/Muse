@@ -5,7 +5,6 @@
 
 package io.github.museakheeyyy.muse.android.ui.screens
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +23,7 @@ import io.github.museakheeyyy.muse.android.ui.menu.PodcastMenu
 import io.github.museakheeyyy.muse.android.ui.menu.SongDetailsSheet
 import io.github.museakheeyyy.muse.android.ui.menu.SongMenu
 import io.github.museakheeyyy.muse.android.ui.utils.playSong
-import io.github.museakheeyyy.muse.android.utils.startActivitySafely
+import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.shared.api.musicvideo.MusicVideoResolver
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.refreshHistoryPlaylist
@@ -48,6 +47,7 @@ import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.refetchSongMetadata
 import io.github.museakheeyyy.muse.shared.model.toSongItem
+import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
@@ -56,8 +56,10 @@ import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
 import io.github.museakheeyyy.muse.shared.utils.evictArtworkCache
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -86,22 +88,6 @@ internal fun HomeItemMenu(
     val scope = rememberCoroutineScope()
     var detailsSong by remember { mutableStateOf<SongItem?>(null) }
     var exportItem by remember { mutableStateOf<YTItem?>(null) }
-
-    fun share(
-        url: String,
-        chooserTitle: String,
-    ) {
-        val intent =
-            Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, url)
-            }
-        context.startActivitySafely(
-            Intent.createChooser(intent, chooserTitle).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
-        )
-    }
 
     fun withCollectionSongs(
         item: YTItem,
@@ -142,7 +128,7 @@ internal fun HomeItemMenu(
         playNext: Boolean,
     ) {
         withCollectionSongs(item) { songs ->
-            playerConnection?.addToQueue(songs, playNext)
+            playerConnection?.addToQueue(songs.fromPlaylist((item as? PlaylistItem)?.id), playNext)
         }
     }
 
@@ -160,7 +146,7 @@ internal fun HomeItemMenu(
                     onAddToQueue = { playerConnection?.addToQueue(song) },
                     onLike = { SongLikeState.toggleLike(song) },
                     onShare = {
-                        share(
+                        context.shareText(
                             ShareUrls.song(song.id),
                             shareSongText,
                         )
@@ -177,8 +163,10 @@ internal fun HomeItemMenu(
                         scope.launch {
                             val refreshed = refetchSongMetadata(database, musicVideoResolver, song)
                             if (refreshed != null) {
-                                imageLoader.evictArtworkCache(song.thumbnail)
-                                imageLoader.evictArtworkCache(refreshed.thumbnail)
+                                withContext(Dispatchers.IO) {
+                                    imageLoader.evictArtworkCache(song.thumbnail)
+                                    imageLoader.evictArtworkCache(refreshed.thumbnail)
+                                }
                                 onSongMetadataUpdated(refreshed)
                             }
                             Toast
@@ -204,7 +192,7 @@ internal fun HomeItemMenu(
                             playerConnection?.playPlaylist(item.id, item.title, shuffle = true)
                         },
                         onShare = {
-                            share(
+                            context.shareText(
                                 ShareUrls.playlist(item.id),
                                 sharePlaylistText,
                             )
@@ -225,7 +213,7 @@ internal fun HomeItemMenu(
                         playerConnection?.playAlbum(item.id, item.title, shuffle = true)
                     },
                     onShare = {
-                        share(
+                        context.shareText(
                             ShareUrls.album(item.id),
                             shareAlbumText,
                         )
@@ -247,7 +235,7 @@ internal fun HomeItemMenu(
                         }
                     },
                     onShare = {
-                        share(
+                        context.shareText(
                             ShareUrls.artist(item.id),
                             shareArtistText,
                         )
@@ -266,7 +254,7 @@ internal fun HomeItemMenu(
                         }
                     },
                     onShare = {
-                        share(
+                        context.shareText(
                             ShareUrls.podcast(item.id),
                             sharePodcastText,
                         )

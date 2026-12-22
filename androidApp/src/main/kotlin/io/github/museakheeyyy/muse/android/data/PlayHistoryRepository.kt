@@ -8,12 +8,13 @@ import io.github.museakheeyyy.muse.shared.db.RemoteHistoryDate
 import io.github.museakheeyyy.muse.shared.db.daos.DatabaseDao
 import io.github.museakheeyyy.muse.shared.db.deleteHistoryEntries
 import io.github.museakheeyyy.muse.shared.db.entities.Event
-import io.github.museakheeyyy.muse.shared.db.entities.RelatedSongMap
 import io.github.museakheeyyy.muse.shared.db.historyArtistStatistics
 import io.github.museakheeyyy.muse.shared.db.historySongStatistics
 import io.github.museakheeyyy.muse.shared.db.historyStatisticsSnapshot
+import io.github.museakheeyyy.muse.shared.db.localUtcOffsetMinutes
 import io.github.museakheeyyy.muse.shared.db.parseHistoryDate
 import io.github.museakheeyyy.muse.shared.db.recentVisibleHistory
+import io.github.museakheeyyy.muse.shared.db.recordRelatedSongs
 import io.github.museakheeyyy.muse.shared.db.refreshYouTubeHistory
 import io.github.museakheeyyy.muse.shared.db.statisticsSongs
 import io.github.museakheeyyy.muse.shared.db.syncYouTubeHistory
@@ -25,8 +26,6 @@ import io.github.museakheeyyy.muse.shared.db.withDatabaseTransaction
 import io.github.museakheeyyy.muse.shared.model.HistorySortMode
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.SortDirection
-import io.github.museakheeyyy.muse.shared.model.isNonMusicalVideo
-import io.github.museakheeyyy.muse.shared.model.isPodcast
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
@@ -42,7 +41,6 @@ import java.util.Locale
 import kotlin.time.Instant
 
 private const val HISTORY_LOG_TAG = "PlayHistory"
-private const val RELATED_SONGS_LIMIT = 20
 
 data class HistoryEntry(
     val id: Long,
@@ -170,15 +168,19 @@ class PlayHistoryRepository(
         playTimeMs: Long,
     ) = withContext(Dispatchers.IO) {
         if (song.id.isBlank()) return@withContext
+        val playedAt = System.currentTimeMillis()
+        val utcOffsetMinutes = localUtcOffsetMinutes(playedAt)
         database.withDatabaseTransaction {
             dao.upsertHistorySong(song)
             dao.incrementTotalPlayTime(song.id, playTimeMs)
             dao.insert(
                 Event(
                     songId = song.id,
-                    timestamp = Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(TimeZone.UTC),
+                    timestamp = Instant.fromEpochMilliseconds(playedAt).toLocalDateTime(TimeZone.UTC),
                     playTime = playTimeMs,
                     source = "LOCAL",
+                    utcOffsetMinutes = utcOffsetMinutes,
+                    playlistId = song.queuePlaylistId,
                 ),
             )
         }
@@ -194,28 +196,9 @@ class PlayHistoryRepository(
         }
     }
 
-    /** Stores the songs YouTube relates to [songId] for history-based Quick picks. */
     private suspend fun recordRelatedSongs(songId: String) {
-        // Local files have no YouTube watch id, so their relations cannot be fetched.
-        if (songId.startsWith("local_")) return
         try {
-            if (dao.hasRelatedSongs(songId)) return
-            val related =
-                GlobalYouTubeRepository.instance
-                    .startRadio(songId)
-                    .filter { it.id.isNotBlank() && it.id != songId && !it.isNonMusicalVideo && !it.isPodcast }
-                    .distinctBy { it.id }
-                    .take(RELATED_SONGS_LIMIT)
-            if (related.isEmpty()) return
-            database.withDatabaseTransaction {
-                // Recheck inside the transaction: overlapping qualified plays of the
-                // same seed could both pass the check above before either write.
-                if (dao.hasRelatedSongs(songId)) return@withDatabaseTransaction
-                related.forEach { relatedSong ->
-                    dao.upsertHistorySong(relatedSong)
-                    dao.insert(RelatedSongMap(songId = songId, relatedSongId = relatedSong.id))
-                }
-            }
+            database.recordRelatedSongs(songId) { GlobalYouTubeRepository.instance.startRadio(it) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

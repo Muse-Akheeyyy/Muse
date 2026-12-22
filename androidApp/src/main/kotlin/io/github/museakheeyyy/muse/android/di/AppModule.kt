@@ -25,7 +25,7 @@ import io.github.museakheeyyy.muse.shared.api.musicvideo.MusicVideoResolver
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.daos.DatabaseDao
 import io.github.museakheeyyy.muse.shared.db.entities.toSongItem
-import io.github.museakheeyyy.muse.shared.db.getDatabaseBuilder
+import io.github.museakheeyyy.muse.shared.db.getAndroidDatabaseBuilder
 import io.github.museakheeyyy.muse.shared.youtube.benchmark.PlaybackBenchmarkEnvironment
 import io.github.museakheeyyy.muse.shared.youtube.benchmark.PlaybackBenchmarkRunner
 import io.github.museakheeyyy.muse.shared.youtube.logging.MetrolistInnerTubeLogger
@@ -39,14 +39,14 @@ import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
-val appModule =
+fun appModule(beforeDatabaseOpen: () -> Unit) =
     module {
         single<CoroutineScope> {
             CoroutineScope(SupervisorJob() + Dispatchers.Default)
         }
 
         single<MusicDatabase> {
-            getDatabaseBuilder(androidContext()).build()
+            getAndroidDatabaseBuilder(androidContext(), beforeDatabaseOpen).build()
         }
 
         single<DatabaseDao> {

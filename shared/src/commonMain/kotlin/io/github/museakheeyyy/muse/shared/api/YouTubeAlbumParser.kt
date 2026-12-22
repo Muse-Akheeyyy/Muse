@@ -3,6 +3,7 @@ package io.github.museakheeyyy.muse.shared.api
 import com.metrolist.innertubex.models.response.BrowseResponse
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.browseId
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.descriptionRunsToTextWithUrls
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.isMetadataSeparator
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseItem
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.tabSectionList
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
@@ -166,6 +167,7 @@ internal object YouTubeAlbumParser {
         }
 
         for ((id, name) in parsedArtists) {
+            if (name.trim().isMetadataSeparator()) continue
             var thumb: String? = null
             if (header != null) {
                 val runs =
@@ -227,7 +229,7 @@ internal object YouTubeAlbumParser {
                 ?.get("url")
                 ?.jsonPrimitive
                 ?.contentOrNull
-                ?.replace(Regex("=w\\d+-h\\d+.*$"), "=s0")
+                ?.withThumbnailSize("s0")
 
         val description =
             header

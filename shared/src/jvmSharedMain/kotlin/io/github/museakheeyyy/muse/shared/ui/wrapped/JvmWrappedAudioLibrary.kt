@@ -3,7 +3,7 @@ package io.github.museakheeyyy.muse.shared.ui.wrapped
 import com.metrolist.innertubex.extraction.AudioQuality
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.playback.downloadSabrAudio
-import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.playback.playbackAudioQuality
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.storage.downloadAudioWithRanges
@@ -27,7 +27,7 @@ internal open class JvmWrappedAudioLibrary(
         withContext(Dispatchers.IO) {
             check(!closed)
             val resolver = checkNotNull(GlobalYouTubeRepository.streamResolver)
-            val quality = runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+            val quality = playbackAudioQuality()
             val hints = song.toContentHints(wantVideo = false).withStreamCapabilities(allowHls = false, allowSabr = true)
             val resource = resolver.resolve(song.id, hints, quality, song)
             currentCoroutineContext().ensureActive()

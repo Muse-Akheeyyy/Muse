@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaDownloadState
-import io.github.museakheeyyy.muse.shared.ui.menu.SongSelectionMenuSheet
+import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuSheet
 import io.github.museakheeyyy.muse.shared.ui.menu.songSelectionMenuModel
 import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
 import io.github.museakheeyyy.muse.shared.ui.selection.SelectionTopBar
@@ -47,7 +47,7 @@ fun SongSelectionControls(
     )
     if (menuOpen && selectedSongs.isNotEmpty()) {
         val dismiss = { menuOpen = false }
-        SongSelectionMenuSheet(
+        MediaMenuSheet(
             model =
                 songSelectionMenuModel(
                     songs = selectedSongs,

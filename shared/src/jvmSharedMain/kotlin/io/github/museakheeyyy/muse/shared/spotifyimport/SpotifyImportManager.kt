@@ -3,6 +3,7 @@ package io.github.museakheeyyy.muse.shared.spotifyimport
 import io.github.museakheeyyy.muse.shared.network.hasHttpTransportFailureInCauseChain
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportErrorKey
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportException
+import io.github.museakheeyyy.muse.shared.playlistimport.ImportedPlaylistData
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportManager
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
@@ -339,3 +340,16 @@ object SpotifyImportOperationGate {
         active.set(false)
     }
 }
+
+/** Adapts an account playlist from another service to the preview and import steps the Spotify import uses. */
+fun ImportedPlaylistData.toLoadedPlaylist(
+    uri: String,
+    name: String,
+    image: String?,
+) = SpotifyImportManager.LoadedPlaylist(
+    uri = uri,
+    name = name,
+    image = image,
+    tracks = tracks.map { SpotifyImportManager.ImportTrack(it.title, it.artist, it.album, it.durationSeconds) },
+    reachedTrackLimit = false,
+)

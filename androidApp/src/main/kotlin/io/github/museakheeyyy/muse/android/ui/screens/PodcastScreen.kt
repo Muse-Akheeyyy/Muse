@@ -1,6 +1,5 @@
 package io.github.museakheeyyy.muse.android.ui.screens
 
-import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,8 +23,10 @@ import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
 import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissionGate
 import io.github.museakheeyyy.muse.android.ui.menu.PodcastMenu
+import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
+import io.github.museakheeyyy.muse.shared.generated.resources.error_occurred
 import io.github.museakheeyyy.muse.shared.generated.resources.removed_from_library
 import io.github.museakheeyyy.muse.shared.generated.resources.saved_to_library
 import io.github.museakheeyyy.muse.shared.generated.resources.unable_to_load_podcast
@@ -33,6 +34,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.unable_to_update_p
 import io.github.museakheeyyy.muse.shared.model.EpisodeItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.toSongItem
+import io.github.museakheeyyy.muse.shared.model.withPlayedUpdate
+import io.github.museakheeyyy.muse.shared.model.withSavedUpdate
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.PodcastLibrary
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
@@ -85,6 +88,15 @@ fun PodcastScreen(
             Logger.w("PodcastScreen", "Saved episode membership loading failed", failure)
         }
     }
+    LaunchedEffect(pager, database) {
+        try {
+            PodcastLibrary.signedOutPodcastSaved(database, podcastId).collect(pager::updateSavedPodcast)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            Logger.w("PodcastScreen", "Saved podcast state loading failed", failure)
+        }
+    }
 
     fun withAllEpisodes(action: (List<SongItem>) -> Unit) {
         scope.launch {
@@ -132,9 +144,7 @@ fun PodcastScreen(
                                     getString(if (saved) Res.string.saved_to_library else Res.string.removed_from_library),
                                 )
                             }.onFailure {
-                                snackbarHostState.showSnackbar(
-                                    it.message ?: getString(Res.string.unable_to_update_podcast),
-                                )
+                                snackbarHostState.showSnackbar(getString(Res.string.unable_to_update_podcast))
                             }
                         isSaving = false
                     }
@@ -148,9 +158,32 @@ fun PodcastScreen(
                 scope.launch {
                     PodcastLibrary.setEpisodeSaved(database, episode, !episode.saved).onSuccess { updated ->
                         pager.updatePage { latest ->
-                            latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it })
+                            latest.copy(
+                                episodes =
+                                    latest.episodes.map { current ->
+                                        if (current.id == updated.id) current.withSavedUpdate(updated) else current
+                                    },
+                            )
                         }
                     }
+                }
+            },
+            onToggleEpisodePlayed = { episode, played ->
+                scope.launch {
+                    PodcastLibrary
+                        .setEpisodePlayed(database, episode, played)
+                        .onSuccess { updated ->
+                            pager.updatePage { latest ->
+                                latest.copy(
+                                    episodes =
+                                        latest.episodes.map { current ->
+                                            if (current.id == updated.id) current.withPlayedUpdate(updated) else current
+                                        },
+                                )
+                            }
+                        }.onFailure {
+                            snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+                        }
                 }
             },
             onPlayNext = { playerConnection?.addToQueue(it.toSongItem(currentPage?.podcast?.title), playNext = true) },
@@ -161,15 +194,7 @@ fun PodcastScreen(
                 }
             },
             onShare = { episode ->
-                context.startActivity(
-                    Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, ShareUrls.youtubeMusicSong(episode.id))
-                        },
-                        null,
-                    ),
-                )
+                context.shareText(ShareUrls.youtubeMusicSong(episode.id))
             },
             contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current),
         )
@@ -194,15 +219,7 @@ fun PodcastScreen(
                 onPlayNext = { withAllEpisodes { playerConnection?.addToQueue(it, playNext = true) } },
                 onAddToQueue = { withAllEpisodes { playerConnection?.addToQueue(it) } },
                 onShare = {
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, ShareUrls.podcast(currentPage.podcast.id))
-                            },
-                            null,
-                        ),
-                    )
+                    context.shareText(ShareUrls.podcast(currentPage.podcast.id))
                 },
             )
         }

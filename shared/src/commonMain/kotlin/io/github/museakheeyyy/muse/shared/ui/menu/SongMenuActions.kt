@@ -9,6 +9,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.block_artist
 import io.github.museakheeyyy.muse.shared.generated.resources.dislike_song
 import io.github.museakheeyyy.muse.shared.generated.resources.dislike_this_song_on_youtube_music
 import io.github.museakheeyyy.muse.shared.generated.resources.equalizer
+import io.github.museakheeyyy.muse.shared.generated.resources.listen_together
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_speed
 import io.github.museakheeyyy.muse.shared.generated.resources.remove_dislike
 import io.github.museakheeyyy.muse.shared.generated.resources.share
@@ -17,6 +18,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.suggest_to_host
 import io.github.museakheeyyy.muse.shared.generated.resources.tempo_and_pitch
 import io.github.museakheeyyy.muse.shared.generated.resources.view_album
 import io.github.museakheeyyy.muse.shared.generated.resources.view_podcast
+import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -101,6 +103,15 @@ fun suggestToHostMenuAction(
     onSuggest: () -> Unit,
 ): PlayerMenuAction =
     action(MetrolistIcons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.suggest_to_host), onDismiss, onSuggest)
+
+@Composable
+fun listenTogetherMenuAction(
+    onDismiss: () -> Unit,
+    onNavigate: (() -> Unit)?,
+): PlayerMenuAction? =
+    onNavigate?.takeIf { Settings.shared.listenTogetherEnabled }?.let {
+        action(MetrolistIcons.Outlined.Group, stringResource(Res.string.listen_together), onDismiss, it)
+    }
 
 @Composable
 fun equalizerMenuAction(

@@ -1,7 +1,6 @@
 package io.github.museakheeyyy.muse.android.ui.screens
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,7 +17,7 @@ import androidx.core.content.ContextCompat
 import io.github.museakheeyyy.muse.android.LocalMiniPlayerBottomInset
 import io.github.museakheeyyy.muse.android.ui.LocalImmersiveContent
 import io.github.museakheeyyy.muse.android.utils.ArtistPhotoSaver
-import io.github.museakheeyyy.muse.android.utils.startActivitySafely
+import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.android.viewmodels.AboutArtistViewModel
 import io.github.museakheeyyy.muse.android.viewmodels.ArtistViewModel
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
@@ -76,15 +75,7 @@ private fun rememberArtistPhotoActions(artistName: String): ArtistPhotoActions {
     return remember(context, immersiveContent, artistName, permissionLauncher) {
         ArtistPhotoActions(
             share = { link ->
-                context.startActivitySafely(
-                    Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, link)
-                        },
-                        null,
-                    ),
-                )
+                context.shareText(link)
             },
             save = { photo ->
                 val granted =

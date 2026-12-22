@@ -14,10 +14,12 @@ import io.github.museakheeyyy.muse.shared.db.HistoryCatalogNames
 import io.github.museakheeyyy.muse.shared.db.HistoryOrderRow
 import io.github.museakheeyyy.muse.shared.db.HistoryPlay
 import io.github.museakheeyyy.muse.shared.db.HistorySnapshotCredit
+import io.github.museakheeyyy.muse.shared.db.HistorySnapshotNames
 import io.github.museakheeyyy.muse.shared.db.HistorySongCount
 import io.github.museakheeyyy.muse.shared.db.HistoryStatGroup
 import io.github.museakheeyyy.muse.shared.db.HistorySyncRow
 import io.github.museakheeyyy.muse.shared.db.HistoryTotals
+import io.github.museakheeyyy.muse.shared.db.LastPlay
 import io.github.museakheeyyy.muse.shared.db.entities.Event
 import io.github.museakheeyyy.muse.shared.db.entities.EventWithSong
 import io.github.museakheeyyy.muse.shared.db.entities.HistoryProvenance
@@ -41,6 +43,9 @@ interface HistoryDao {
 
     @RawQuery
     suspend fun historySyncRows(query: RoomRawQuery): List<HistorySyncRow>
+
+    @RawQuery
+    suspend fun lastPlays(query: RoomRawQuery): List<LastPlay>
 
     @RawQuery
     suspend fun historySongCounts(query: RoomRawQuery): List<HistorySongCount>
@@ -71,6 +76,17 @@ interface HistoryDao {
         sinceMs: Long,
         untilMs: Long,
     ): List<HistorySnapshotCredit>
+
+    @Query(
+        """
+        SELECT DISTINCT h.title, h.artists, h.artistNamesJson
+        FROM history_stat_exclusion b
+        JOIN event e ON e.songId = b.value
+        JOIN history_snapshot h ON h.eventId = e.id
+        WHERE b.kind = 'song'
+        """,
+    )
+    suspend fun excludedHistorySnapshotNames(): List<HistorySnapshotNames>
 
     @Query(
         "SELECT m.songId, a.id, a.name, a.thumbnailUrl FROM song_artist_map m JOIN artist a ON a.id = m.artistId WHERE m.artistId IN (:ids) AND EXISTS (SELECT 1 FROM event e WHERE e.songId = m.songId AND e.timestamp BETWEEN :sinceMs AND :untilMs)",

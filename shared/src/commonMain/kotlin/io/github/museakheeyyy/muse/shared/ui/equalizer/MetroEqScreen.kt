@@ -32,7 +32,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -158,6 +157,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.wizard_multiple_va
 import io.github.museakheeyyy.muse.shared.generated.resources.wizard_no_models
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
+import io.github.museakheeyyy.muse.shared.ui.components.DropdownMenu
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveFilterChip
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveSwitch
 import io.github.museakheeyyy.muse.shared.ui.components.LocalVisualWorkActive
@@ -253,9 +253,11 @@ private fun ProfilesPage(
             ),
         )
     }
-    DisposableEffect(visible) {
-        if (visible) AudioSpectrumMeter.addConsumer()
-        onDispose { if (visible) AudioSpectrumMeter.removeConsumer() }
+    if (visible) {
+        DisposableEffect(Unit) {
+            AudioSpectrumMeter.addConsumer()
+            onDispose { AudioSpectrumMeter.removeConsumer() }
+        }
     }
     LaunchedEffect(visible, isPlaying) {
         if (!visible) {
@@ -304,7 +306,11 @@ private fun ProfilesPage(
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
+            top = 16.dp,
+            bottom =
+                16.dp + LocalSettingsPageBottomPadding.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Surface(
@@ -1163,7 +1169,7 @@ private fun AutoEqPage(
         }
     }
 
-    Column(Modifier.padding(vertical = 24.dp)) {
+    Column(Modifier.padding(top = 24.dp, bottom = 24.dp + LocalSettingsPageBottomPadding.current)) {
         val shownModel = model
         DialogHeader(
             title = shownModel?.name ?: stringResource(Res.string.eq_wizard),

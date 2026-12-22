@@ -2,7 +2,15 @@
 
 Checked-in media is synthesized with FFmpeg, not downloaded music, footage or artwork. The tones are dedicated to the public domain under CC0-1.0. FFmpeg and its encoders retain their own licenses; their executables are not distributed. Tests assert media properties rather than exact encoded bytes, which can vary by encoder version.
 
-## Opus parser fixture
+## Cast authentication
+
+`CastProtocolTest` contains a binary DeviceAuth challenge reduced from OpenScreen's `cast_channel.proto`, using nonce bytes `00` through `0f`. A constructed DeviceAuth response combines those public certificate fixtures with a nonce to check that detached signatures cannot authenticate a TLS channel; it is not a recorded successful exchange.
+
+The CRL corpus retains unchanged `DeviceCertTest` records 6, 16, 20, 23 and 19 from upstream `testsuite1.pb`. They cover a valid empty CRL, revoked leaf SPKI, revoked intermediate serial, a range spanning unsigned 64-bit values, and a range with the wrong issuer. The test CA and CRL CA are used only by the fixture checks. Production authentication always supplies the pinned production roots.
+
+All inputs come from [OpenScreen at 1da31f4a548b128d88695a8fe30e2db31eddcaf2](https://chromium.googlesource.com/openscreen/+/1da31f4a548b128d88695a8fe30e2db31eddcaf2/test/data/cast/common/certificate/). To regenerate, decode the named PEM blocks, retain the five serialized records in the stated order, and Base64-encode their unchanged bytes. The reduced CRL suite is 17,102 bytes with SHA-256 `e747f2589276f6c2b544e998c27594151b8759ce0a8469703e5f67f07eeff9c7`. The [bundled notice](../shared/src/commonMain/composeResources/files/licenses/openscreen/NOTICE.md) lists exact source paths, roots and the BSD license.
+
+## Audio decode fixtures
 
 `shared/src/commonTest/resources/ffmpeg/opus-251.webm` is a two-second 440 Hz stereo tone. `generateOpusTestFixture` embeds it in generated common test code as `OpusTestFixture.kt`, so `WebmOpusTest` can demux the real container and remux it to MP4 without network or audio hardware. The source fixture and its CC0 provenance stay here.
 
@@ -38,7 +46,7 @@ The file names identify the request pairs. They cover en/US, de/DE, fr/FR, es/ES
 
 ## Glyphmind dictionary downloads
 
-`shared/src/jvmSharedTest/resources/glyphmind/` contains the unmodified packs pinned by glyphmind 0.2.0:
+`shared/src/jvmSharedTest/resources/glyphmind/` contains the unmodified packs pinned by glyphmind 0.3.0:
 
 | Fixture | Release | Bytes | SHA-256 |
 | --- | --- | ---: | --- |

@@ -101,13 +101,12 @@ import io.github.museakheeyyy.muse.shared.generated.resources.sort_by_name
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.model.matchesNormalizedSongQuery
-import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.EpisodePlayedIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.ExpandableSearchBar
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveFilterChip
-import io.github.museakheeyyy.muse.shared.ui.components.SongThumbnailPlayingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.libraryCover
 import io.github.museakheeyyy.muse.shared.ui.components.menuAnchorSemantics
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -729,11 +728,6 @@ private fun PodcastLibraryEpisodeRow(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
-                SongThumbnailPlayingIndicator(
-                    isActive = isActive && !Settings.shared.uiEnhancements,
-                    isPlaying = isPlaying,
-                    shape = gridCellShape(),
-                )
             }
             Column(Modifier.weight(1f)) {
                 Text(
@@ -743,7 +737,7 @@ private fun PodcastLibraryEpisodeRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val author = song.orderedArtists.joinToString { it.displayName }.ifBlank { song.song.albumName.orEmpty() }
+                val author = song.orderedArtists.displayNames().ifBlank { song.song.albumName.orEmpty() }
                 Text(
                     listOfNotNull(
                         author.takeIf { it.isNotBlank() },

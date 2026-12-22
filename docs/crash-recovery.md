@@ -28,7 +28,9 @@ Background uncaught failures may be unable to open an activity immediately. The 
 
 Startup repairs legacy enum names even when the settings migration marker is current. Valid ordinals stay unchanged. Unreadable names use the preference's declared default.
 
-Settings writers publish complete snapshots through synced temporary files and atomic replacement where supported. Preserve pending writes on failure.
+Settings writers publish complete snapshots through synced temporary files and atomic replacement where supported. Preserve pending writes on failure. `Properties.store(OutputStream)` and `load(InputStream)` handle Windows paths and Unicode; do not repair them with raw-text substitutions.
+
+If preserving or reading an original fails, keep it and block replacement for that process. Skip migrations that would overwrite an unpreserved file. Encrypted backups retain encrypted bytes. POSIX files use owner-only permissions; Windows retains profile access controls.
 
 Recovery logs file names and exception types, never keys, values, decrypted data or exception messages. Backups can contain credentials and must stay private.
 

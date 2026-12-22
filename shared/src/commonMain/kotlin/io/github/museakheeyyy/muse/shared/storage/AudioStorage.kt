@@ -8,6 +8,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
+private val unsafeFileIdRegex = Regex("[^A-Za-z0-9._-]")
+
 internal const val IOS_QUARANTINED_DOWNLOAD_LOCATION = "IOS_APPLICATION_SUPPORT_QUARANTINED"
 
 internal fun isQuarantinedDownload(entry: CachedAudioEntity): Boolean =

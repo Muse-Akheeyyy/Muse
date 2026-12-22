@@ -52,6 +52,8 @@ import io.github.museakheeyyy.muse.android.playback.PlayerConnection
 import io.github.museakheeyyy.muse.android.spotifyimport.SpotifyLoginScreen
 import io.github.museakheeyyy.muse.android.spotifyimport.androidSpotifyImportManager
 import io.github.museakheeyyy.muse.android.ui.component.rememberMetroEqProfilePicker
+import io.github.museakheeyyy.muse.android.ui.components.AppIconSelectorDialog
+import io.github.museakheeyyy.muse.android.ui.components.getRegionFilteredAppIcons
 import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissionGate
 import io.github.museakheeyyy.muse.android.ui.player.CanvasCache
 import io.github.museakheeyyy.muse.android.ui.screens.settings.AndroidAboutScreen
@@ -69,6 +71,8 @@ import io.github.museakheeyyy.muse.android.utils.AppIcon
 import io.github.museakheeyyy.muse.android.utils.IconUtils
 import io.github.museakheeyyy.muse.android.utils.QuickFontManager
 import io.github.museakheeyyy.muse.android.utils.SentryManager
+import io.github.museakheeyyy.muse.android.utils.calculateDirectorySize
+import io.github.museakheeyyy.muse.android.utils.isAndroidCrashReportingAvailable
 import io.github.museakheeyyy.muse.android.utils.launchSafely
 import io.github.museakheeyyy.muse.android.utils.startActivitySafely
 import io.github.museakheeyyy.muse.android.viewmodels.HomeViewModel
@@ -120,7 +124,6 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import java.io.File
 import java.util.Locale
 import io.github.museakheeyyy.muse.shared.settings.Settings as SharedPreferences
 
@@ -152,6 +155,9 @@ fun SettingsScreen(
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val appUpdateState by AppUpdateManager.state.collectAsState()
     val configuration = LocalConfiguration.current
+    var availableAppIcons by remember(context, configuration) {
+        mutableStateOf(getRegionFilteredAppIcons(context))
+    }
     val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
     val contentLanguageChoices = rememberAppLanguageChoices()
@@ -177,8 +183,25 @@ fun SettingsScreen(
         remember(contentLanguageChoices, deviceLanguageLabel) {
             listOf(SettingsChoice("device", deviceLanguageLabel)) + contentLanguageChoices.drop(1)
         }
+
+    fun applyAppIcon(icon: AppIcon) {
+        SharedPreferences.shared.appIcon = icon.name
+        IconUtils.setIcon(context, icon)
+    }
+    var showAppIconDialog by remember { mutableStateOf(false) }
+    if (showAppIconDialog) {
+        AppIconSelectorDialog(
+            availableIcons = availableAppIcons,
+            currentIcon = AppIcon.fromPreference(SharedPreferences.shared.appIcon),
+            onDismiss = { showAppIconDialog = false },
+            onApply = { icon ->
+                applyAppIcon(icon)
+                showAppIconDialog = false
+            },
+        )
+    }
     val appIconChoices =
-        AppIcon.entries.map { icon ->
+        availableAppIcons.map { icon ->
             SettingsChoice(
                 id = icon.name,
                 label = stringResource(icon.labelRes),
@@ -324,10 +347,13 @@ fun SettingsScreen(
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, configuration) {
         val observer =
             LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) updateStorageStats()
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    updateStorageStats()
+                    availableAppIcons = getRegionFilteredAppIcons(context)
+                }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -423,6 +449,7 @@ fun SettingsScreen(
                     availablePages = availablePages,
                     initialPage = initialPage,
                     externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
+                    crashReportingAvailable = isAndroidCrashReportingAvailable(),
                     onPageChanged = { page ->
                         if (page != currentPage) {
                             currentPage?.let(pageViewModels::clearKey)
@@ -448,6 +475,10 @@ fun SettingsScreen(
                             SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
                             SettingsHostChoice.APP_ICON to appIconChoices,
                         ),
+                    onAppIconClick = {
+                        availableAppIcons = getRegionFilteredAppIcons(context)
+                        showAppIconDialog = true
+                    },
                     onHostChoiceSelected = { choice, selected ->
                         when (choice) {
                             SettingsHostChoice.CONTENT_LANGUAGE -> {
@@ -576,6 +607,14 @@ fun SettingsScreen(
                                 }
                             }
 
+                            SettingsChangeEffect.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS -> {
+                                if (value == true) {
+                                    requireDownloadNotifications { SharedPreferences.shared.autoDownloadPlaylistAdditions = true }
+                                } else {
+                                    SharedPreferences.shared.autoDownloadPlaylistAdditions = false
+                                }
+                            }
+
                             SettingsChangeEffect.CONTENT,
                             SettingsChangeEffect.RESTART,
                             SettingsChangeEffect.PLAYBACK_SPEED,
@@ -587,13 +626,6 @@ fun SettingsScreen(
                 ),
             modifier = Modifier.fillMaxSize(),
         )
-    }
-}
-
-private fun File.calculateDirectorySize(): Long {
-    if (!exists()) return 0L
-    return listFiles().orEmpty().sumOf { file ->
-        if (file.isDirectory) file.calculateDirectorySize() else file.length()
     }
 }
 

@@ -2,13 +2,13 @@
 
 ## Set up a checkout
 
-Use Eclipse Temurin 25.0.5.1+2 or a newer Java 25 update, including for the IDE's Gradle JVM. The build requires the `ADOPTIUM` vendor. Java and Kotlin bytecode target 21. For a custom JDK location, set Gradle's `org.gradle.java.installations.paths`.
+Use Eclipse Temurin 25.0.5.1+2 or a newer Java 25 update, including for the IDE's Gradle JVM. Android-only builds also accept other JDK 25 vendors, including Debian OpenJDK. Java and Kotlin bytecode target 21. For a custom JDK location, set Gradle's `org.gradle.java.installations.paths`.
 
 Gradle rejects Java 25 builds older than 25.0.5.1 because of [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/). Upgrade an installed older JDK before building. The daemon provisioning in `gradle/gradle-daemon-jvm.properties` downloads the patched release; CI checks for the latest Java 25 update instead of accepting an older runner cache entry.
 
 JVM tests enable native access for JNA, SQLite and Conscrypt. They allow the Unsafe memory access that protobuf and DataStore use on Java 25.
 
-`gradle.properties` caps the Gradle daemon at 4 GB of heap and 1 GB of metaspace, runs Kotlin in that daemon, limits builds to 4 parallel workers and stops idle daemons after 30 minutes. Android lint also runs inside the daemon, so a full Android check with more workers or less heap can fail with `GC overhead limit exceeded` even when the machine has free memory. Override these values in `~/.gradle/gradle.properties` instead of editing the shared file. If combined checks exhaust the heap, increase `org.gradle.jvmargs` for that invocation and use `--no-parallel`.
+`gradle.properties` caps the Gradle daemon at 4 GB of heap, 1 GB of metaspace and 512 MB of reserved JIT code cache, runs Kotlin in that daemon, limits builds to 4 parallel workers and stops idle daemons after 30 minutes. Android lint also runs inside the daemon, so a full Android check with more workers or less heap can fail with `GC overhead limit exceeded` even when the machine has free memory. Override these values in `~/.gradle/gradle.properties` instead of editing the shared file. If combined checks exhaust the heap, increase `org.gradle.jvmargs` for that invocation and use `--no-parallel`.
 
 Kotlin and the Compose compiler share the catalog's `kotlin` version. Common-source edits may compile non-incrementally, and fresh CI checkouts always do. If a local build misbehaves after changing an expect/actual pair, clean `:shared`. Read [build-performance.md](build-performance.md) before changing compiler or heap settings. A no-op build does not measure performance after a source edit.
 
@@ -33,8 +33,8 @@ These commands are for human developers. Agents must not run them; see
 ### Android
 
 ```bash
-./gradlew :androidApp:assembleDebug
-adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+./gradlew :androidApp:assembleStandardDebug
+adb install -r androidApp/build/outputs/apk/standard/debug/androidApp-standard-debug.apk
 ```
 
 Use a connected device or booted emulator running Android 7 or later. Releases use one universal APK; ABI splits are unsupported.
@@ -61,15 +61,10 @@ For example, Android's `ui/screens/HomeScreen.kt` uses the Android `HomeViewMode
 
 - Follow the surrounding implementation. For a preference, define its key in `PreferenceKeys.kt`, expose it through `Settings` and read it through `Settings.shared`.
 - Add UI text to the shared catalog and follow [strings.md](strings.md). Derive content locale from settings or the system, never a hardcoded language fallback.
-- Update tests for changed backend behavior. Shared tests live under `shared/src/commonTest/`, `shared/src/jvmSharedTest/` and `shared/src/androidHostTest/`; Android app tests are under `androidApp/src/test/`. Do not add UI tests.
+- Add or change tests only where [AGENTS.md](../AGENTS.md#tests) allows them. Shared tests live under `shared/src/commonTest/`, `shared/src/jvmSharedTest/` and `shared/src/androidHostTest/`; Android app tests are under `androidApp/src/test/`.
 - Run the [checks](checks.md). Format changed Kotlin with `ktlint --format` or the module's `ktlintFormat` task, then review the result.
 - Use Conventional Commits and `<type>/<short-kebab-case-description>` branch names. Do not bump `appVersion` in a feature or fix; it triggers releases.
-
-## PR disclosure
-
-Every PR body must include a visible `AI usage:` line naming all AI models used to author or modify its code or documentation, including later agent edits. Include model versions when known. An editor or agent name alone, such as Cursor or Codex, does not identify the model. Do not guess an identity that the tool does not expose. If no AI authored any changes, write `AI usage: No AI was used.`
-
-The [PR disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) comments when the declaration is missing or unfilled and updates its existing comment when a declaration is provided. Do not approve or merge until the required disclosure is present and complete. The automated check verifies the declaration's presence, not whether the author named the models truthfully.
+- Every PR body needs an `AI usage:` line; see [AGENTS.md](../AGENTS.md#prs-and-commits). The [disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) only comments when the line is missing.
 
 ## Icons
 
@@ -351,7 +346,7 @@ Manual search opens a title and artist dialog, then a provider picker. On Androi
 
 The shared full-screen editor opens the active lyrics as MLX v2 JSON behind a timestamped text field: `[mm:ss.cc] text`, or three fractional digits for millisecond sources. Word-synced lines use inline tags such as `[00:08.20] <00:08.20>word <00:08.51>tags`. `\n`, `\r`, `\\`, `\<` and `\>` are escapes. Timing buttons shift selected lines by half a second.
 
-Voxen Advanced and Pro lyrics keep their word timing and singer tags, including background vocals and custom numbered singers. Pasting these two-line formats converts them to the editor's inline tags. Opening or closing the editor without a text or timing change does not rewrite saved lyrics.
+Voxen Advanced and Pro lyrics keep their word timing and singer tags, including background vocals and custom numbered singers. Pasting these two-line formats converts them to the editor's inline tags. Opening or closing the editor without a text or timing change does not rewrite saved lyrics. MLX preserves primary and inline background word groups inside background-marked rows. Sharing retains distinct foreground and background vocals even when they sing the same phrase.
 
 Unchanged JSON lines keep every field, including provider extensions. Editing a line timestamp shifts its word and syllable intervals together. Editing a word tag changes that word's start and keeps its end when still valid. New words end at the next word or the line end, otherwise after half a second. Removing all tags removes foreground word timing and timed romanization. Text edits clear stale foreground translations and romanization; background vocals stay intact. The editor uses source timing even when the player retimed lyrics for a video.
 
@@ -395,7 +390,7 @@ Kilo (`https://ai-gateway.kilo.ai/api/v1/chat/completions`) is a keyless OpenAI-
 
 ## Persistence
 
-The database uses [Room 3](https://developer.android.com/jetpack/androidx/releases/room3) with the Android system SQLite driver. Schema 62 and the historical Room 2 exports keep their identities, and migration tests build fixtures from those exports. Do not replace old exports. Keep migrations compatible with existing installs. Schema 59 uses numeric boolean defaults for Android SQLite before 3.23.
+The database uses [Room 3](https://developer.android.com/jetpack/androidx/releases/room3) with the Android system SQLite driver. Shared callbacks and migrations belong in `configureMusicDatabase`. Schema 62 and the historical Room 2 exports keep their identities, and migration tests build fixtures from those exports. Do not replace old exports. `scripts/check_released_schemas.py` rejects a change to any schema that a stable release shipped; add a new version and a migration instead. Keep migrations compatible with existing installs. Schema 59 uses numeric boolean defaults for Android SQLite before 3.23.
 
 Schema 67 stores complete remote playlist headers, including creator names, channel links, avatars, views and runtime. Older snapshots fetch once to fill the missing header before reuse. Android finishes this refresh without scrolling when all songs were already stored, and keeps the old snapshot if a page fails. Cached Android playlists use every stored song when computing total runtime.
 
@@ -409,9 +404,38 @@ Podcast playback reads the local episode checkpoint before starting audio, falli
 
 Backup restore must roll back to the exact prior settings, and exports must reject destinations pointing at the live database or its SQLite sidecars. Restores stage `song.db-wal` beside the backup database and checkpoint it before validation. The database and each sidecar are limited to 512 MiB, with 600 MiB across archive entries. Exports suggest `metrolist-backup-YYYYMMDD-HHMMSS.zip` in local time.
 
+Restore validates the staged database against a fresh Room schema before writing anything. `prepareRestoredDatabase` runs the version checks, conversion and migration shared by Android onboarding and manual restore. Current backup validation still rejects foreign key violations.
+
 Android backup snapshots use Room's writer connection: `VACUUM INTO` on API 30+, otherwise a copy of the main file and WAL under an exclusive transaction, checkpointed into the staged copy. Each export stages its snapshot and archive in its own private cache directory, including while the destination provider is opening the output. After a failed Android legacy migration, onboarding can create an empty library while keeping the original database under the private `files/legacy-library-recovery/` directory.
 
-Legacy database conversion removes dangling children covered by cascading foreign keys after the data migrations, then checks all foreign keys. Dangling history provenance keeps its row with a null event reference. Format and lyrics rows without local songs remain intact. Android onboarding and manual restore use this shared conversion. Current backup validation still rejects foreign key violations.
+Legacy database conversion removes dangling children covered by cascading foreign keys after the data migrations, then checks all foreign keys. Dangling history provenance keeps its row with a null event reference. Format and lyrics rows without local songs remain intact. Android onboarding and manual restore use this shared conversion.
+
+Restore skips settings that this version does not have, so removing a setting cannot break older backups. Add a removed key to `convertedPortableSettingTypes` only when `importSettings` converts it to a replacement.
+
+Automatic backups are opt-in and keep the ten newest local archives. Android uses WorkManager. Backup creation and retention cleanup are serialized. Failed retention cleanup retries without creating another archive.
+
+### Import from another app
+
+In **Backup & import**, choose **Import from another app** to merge a raw SQLite database, a ZIP backup or a BitChord JSON export. The importer keeps existing library entries and ignores app settings and local audio files. It identifies databases by their tables and columns. A fork can use the same reader even if it renames the database or backup file.
+
+The table lists Room schema versions that match the import queries. Backup packaging can vary by app release.
+
+| Reader | Database schemas |
+| --- | --- |
+| InnerTune | InnerTune 12, OuterTune 23, ArchiveTune 33, VIVI Music 34, AirBeats 20, AsterTune 23, AuraMusic 34, blazify 40, concerto 12, Echo Music 52, InterTune 27, k-tune 68, Mariana 38, Meld 69, MetroFuse 66, metrolist-lite 38, MetroVerse 40, Mintify 4, musicard 39, Muzza 25, sekai-tune 37, Simple Tube 19, soundsphere 41, StarSound 50, Velune 28, YumaPlayer 39 |
+| InnerTune forks | ArchiveTune by 4nx3b 38, BeatWave 37, Convx 40, Exhale 40, InnerTune by Malopieds 14, LunarTune 33, Lyra Music 27, Mochy Music 34, Natune 39, NomaTune 29, ObscureTune 68, OpenTune by Erorr40 29, SMusic 19 |
+| ViMusic | ViMusic 23, RiMusic 27, ViTune 30, music-you 23, Cubic Music 27, N-Zik 48, SoundPod 35, TwiMusic 30, ViMusic by 4 The People Media 23, ViMusic Rebirth 33, ViMusic Refresh 33, VMusic 34, WEST 24 |
+| Kreate | Kreate 36 and Kreate 3 schemas 1 to 6 |
+| SimpMusic | SimpMusic 1, 5, 10, 14, 19, 22, 26 and 33 |
+| Prism | Prism 13 |
+
+SoundPod 35 matches the ViMusic reader as a raw database. Its JSON export uses a separate format that Muse cannot read.
+
+Kreate 3 shares a catalog across profiles. Muse imports likes, playlists, history and bookmarks for the most recently active profile. Activate the profile you want before exporting.
+
+BitChord Replay JSON version 1 records monthly totals and the last time each track played that month. Muse keeps the total listening time on each song and imports only those recorded timestamps. Individual play durations and earlier timestamps are unavailable. The JSON file limit is 32 MiB.
+
+Auris, BitChard, ChordPlay, Dial, Laya, ReChord, Sonara, TuneTable and Zenith also export version 1 Replay data. Muse reads BitChard favorites and playlists and Sonara playlists. For Auden version 2 it reads only the Replay section. MusicBeatSP encrypts listening history and requires a different reader.
 
 ## Integrations
 
@@ -473,12 +497,12 @@ Music layouts order Previous, Play/Pause, Next and Like. Play/Pause shows a loca
 
 `MusicService` runs one 10-second progress sampler while a track with a known duration plays, the screen is on and unlocked, and a music or expanded playlist widget has a progress layout. Screen return, seeks and resizes refresh immediately. Progress requires a full publication for the current song first. Music widgets republish full cached RemoteViews because Android does not merge child actions in size wrappers; playlist widgets use partial updates. Neither reloads artwork for progress.
 
+## Diagnostics and privacy
+
+Builds whose version contains `+` build metadata, including nightlies, never initialize Sentry and keep the saved consent for later stable builds. Shared event scrubbing and playback error capture live in `jvmSharedMain`; Android debug builds use no-op adapters. Route new diagnostics through `redactDiagnosticText` and `redactDiagnosticUrl`, and never log cookies, tokens, account names or response bodies.
+
 ## Troubleshooting
 
 - For protobuf errors, initialize `metroproto` and run `./gradlew :shared:testAndroidHostTest` to regenerate and test the codecs.
 - If the configuration cache is stale, rerun the failing command with `--no-configuration-cache`.
 - Never commit heap dumps, traces, account tokens or local configuration. They can contain private data.
-
-Automatic backups are opt-in and keep the ten newest local archives. Android uses WorkManager. Backup creation and retention cleanup are serialized. Failed retention cleanup retries without creating another archive.
-
-MLX preserves primary and inline background word groups inside background-marked rows. Sharing retains distinct foreground and background vocals even when they sing the same phrase.

@@ -32,9 +32,9 @@ import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
 import io.github.museakheeyyy.muse.shared.cast.CastState
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.components.ConnectedDevicesContent
+import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.settings.DeviceConnectSettingsHost
 import kotlinx.coroutines.launch
-import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +77,7 @@ fun PlayerDeviceConnectSheet(
     AdaptiveModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState =
-            rememberBottomSheetState(
+            rememberModalSheetState(
                 initialValue = SheetValue.Hidden,
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
@@ -135,6 +135,7 @@ fun rememberDeviceConnectSettingsHost(): DeviceConnectSettingsHost {
         },
         onRequestPermission = { requiredPermission?.let(launcher::launch) },
         onUpdateName = manager::updateDeviceName,
+        onUpdateServerPort = manager::updateServerPort,
         onRescan = manager::rescan,
         onConnectDirect = manager::connectDirect,
         onPair = manager::pair,

@@ -27,6 +27,8 @@ import org.w3c.dom.Node
 import java.util.Locale
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.stream.XMLInputFactory
+import javax.xml.stream.XMLStreamConstants
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
@@ -50,7 +52,7 @@ abstract class GenerateAndroidStringsTask : DefaultTask() {
         val xmlReference = Regex("""@(string|plurals)/(\w+)""")
         val required = sortedSetOf<String>()
         sources.files.sortedBy { it.path }.forEach { source ->
-            val pattern = if (source.extension == "xml") xmlReference else kotlinReference
+            val pattern = if (source.extension == "kt") kotlinReference else xmlReference
             pattern.findAll(source.readText()).forEach { match ->
                 required += "${match.groupValues[1]}/${match.groupValues[2]}"
             }
@@ -187,17 +189,39 @@ plugins {
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
-        vendor.set(JvmVendorSpec.ADOPTIUM)
     }
+}
+
+composeCompiler {
+    includeTraceMarkers.set(false)
 }
 
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = providers.gradleProperty("appVersion").get()
-val bundledLanguageParser =
-    DocumentBuilderFactory
-        .newInstance()
-        .apply { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-        .newDocumentBuilder()
+// Match isCrashReportingAvailable. Nightlies never initialize Sentry.
+val includeCrashReporting = '+' !in appVersion
+val bundledLanguageXmlFactory =
+    XMLInputFactory.newInstance().apply {
+        setProperty(XMLInputFactory.SUPPORT_DTD, false)
+        setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false)
+    }
+
+fun catalogHasEntries(catalog: File): Boolean =
+    catalog.inputStream().buffered().use { stream ->
+        val reader = bundledLanguageXmlFactory.createXMLStreamReader(stream)
+        try {
+            while (reader.hasNext()) {
+                if (reader.next() == XMLStreamConstants.START_ELEMENT) {
+                    val name = reader.localName
+                    if (name == "string" || name == "plurals") return true
+                }
+            }
+            false
+        } finally {
+            reader.close()
+        }
+    }
+
 val bundledLanguageTags =
     rootProject
         .file("shared/src/commonMain/composeResources")
@@ -207,8 +231,7 @@ val bundledLanguageTags =
         .filter { it.isDirectory && it.name.startsWith("values-") && it.name != "values-xml" }
         .filter { directory ->
             val catalog = File(directory, "strings.xml").takeIf(File::isFile) ?: return@filter false
-            val root = bundledLanguageParser.parse(catalog).documentElement
-            root.getElementsByTagName("string").length > 0 || root.getElementsByTagName("plurals").length > 0
+            catalogHasEntries(catalog)
         }.map { directory ->
             val qualifier = directory.name.removePrefix("values-")
             val languageTag =
@@ -225,6 +248,8 @@ val bundledLanguageTags =
         .also { require(it.isNotEmpty()) { "No bundled language resources were found" } }
 
 sentry {
+    // The plugin starts telemetry for the whole build when it configures standardRelease.
+    telemetry.set(gradle.startParameter.taskNames.none { it.contains("foss", ignoreCase = true) })
     includeProguardMapping.set(true)
     includeSourceContext.set(sentryAuthToken.isPresent)
     autoUploadSourceContext.set(sentryAuthToken.isPresent)
@@ -240,7 +265,10 @@ sentry {
     autoInstallation {
         enabled.set(false)
     }
-    ignoredBuildTypes.set(setOf("debug", "benchmark", "izzy"))
+    ignoredBuildTypes.set(setOf("debug", "benchmark"))
+    // The foss flavor ships without Sentry, so it is ignored by flavor rather than by build type.
+    ignoredFlavors.set(setOf("foss"))
+    if (!includeCrashReporting) ignoredBuildTypes.add("release")
     tracingInstrumentation.enabled.set(false)
     org.set("metrolistgroup")
     projectName.set("metrolist-kmp")
@@ -260,6 +288,11 @@ android {
         }
     }
 
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     defaultConfig {
         applicationId = "io.github.museakheeyyy.muse"
         minSdk = 24
@@ -273,6 +306,20 @@ android {
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+    }
+
+    // Distribution channels: every build type combines with one store flavor, so the foss APK keeps
+    // its own Gradle variant (assembleFossRelease) and its own build/outputs/apk/foss/release directory.
+    flavorDimensions += "store"
+    productFlavors {
+        create("standard") {
+            dimension = "store"
+        }
+        // The free build ships without Sentry, the in-app updater or install permissions.
+        create("foss") {
+            dimension = "store"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+        }
     }
 
     val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
@@ -302,7 +349,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "Muse"
+            manifestPlaceholders["appLabel"] = "@string/app_name"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -317,15 +364,9 @@ android {
             isProfileable = true
             matchingFallbacks += "release"
         }
-        // IzzyOnDroid ships updates itself and must not carry Sentry or Lyprio credentials.
-        create("izzy") {
-            initWith(getByName("release"))
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
-            matchingFallbacks += "release"
-        }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "Muse Debug"
+            manifestPlaceholders["appLabel"] = "@string/app_name_debug"
         }
     }
 
@@ -349,12 +390,8 @@ android {
                 .dir("generated/assets/copyAndroidMainComposeResourcesToAndroidAssets")
                 .get()
                 .asFile.absolutePath
-        getByName("benchmark") {
-            kotlin.directories += "src/release/kotlin"
-            manifest.srcFile("src/benchmark/AndroidManifest.xml")
-        }
-        // The debug source set holds the no-op Sentry reporters.
-        getByName("izzy").kotlin.directories += "src/debug/kotlin"
+        // The debug source set holds the no-op Sentry reporters; the foss flavor ships without crash reporting.
+        getByName("foss").kotlin.directories += "src/debug/kotlin"
     }
 
     packaging {
@@ -399,6 +436,7 @@ val generateAndroidStrings =
     tasks.register<GenerateAndroidStringsTask>("generateAndroidStrings") {
         catalogDirectory.set(rootProject.layout.projectDirectory.dir("shared/src/commonMain/composeResources"))
         sources.from(
+            project.buildFile,
             fileTree("src") {
                 include("**/*.kt", "**/*.xml")
                 exclude("test/**", "androidTest/**")
@@ -412,25 +450,42 @@ val generateAndroidStrings =
         outputDirectory.set(layout.buildDirectory.dir("generated/androidStrings/res"))
     }
 
+val composeStringsResource =
+    "assets/composeResources/io.github.museakheeyyy.muse.shared.generated.resources/values/strings.commonMain.cvr"
+
 androidComponents {
+    beforeVariants { variantBuilder ->
+        // The foss flavor is distributed as one release APK. Its debug and benchmark variants stay
+        // disabled so a build tree only ever holds that one FOSS APK; with them enabled, assembleDebug
+        // and assemble would drop extra FOSS APKs next to it.
+        if (variantBuilder.flavorName == "foss" && variantBuilder.buildType != "release") {
+            variantBuilder.enable = false
+        }
+    }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
-    }
-}
-
-val composeStringsResource =
-    "assets/composeResources/io.github.museakheeyyy.muse.shared.generated.resources/values/strings.commonMain.cvr"
-
-listOf("debug", "release", "benchmark", "izzy").forEach { variant ->
-    val verification =
-        tasks.register<VerifyComposeResourcesTask>("verify${variant.replaceFirstChar(Char::uppercaseChar)}ComposeResources") {
-            apkDirectory.set(layout.buildDirectory.dir("outputs/apk/$variant"))
-            resourcePath.set(composeStringsResource)
+        // Debug builds and the foss flavor keep the no-op reporters from src/debug/kotlin, so only the
+        // shipping store builds take the crash-reporting implementations.
+        if (variant.flavorName == "standard" && variant.buildType != "debug") {
+            val kotlinSources =
+                checkNotNull(variant.sources.kotlin) { "Kotlin sources are not registered for ${variant.name}" }
+            kotlinSources.addStaticSourceDirectory(if (includeCrashReporting) "src/sentry/kotlin" else "src/debug/kotlin")
         }
-    tasks.configureEach {
-        if (name == "assemble${variant.replaceFirstChar(Char::uppercaseChar)}") finalizedBy(verification)
+        val variantName = variant.name.replaceFirstChar(Char::uppercaseChar)
+        val verification =
+            tasks.register<VerifyComposeResourcesTask>("verify${variantName}ComposeResources") {
+                apkDirectory.set(
+                    layout.buildDirectory.dir(
+                        "outputs/apk/" + listOfNotNull(variant.flavorName, variant.buildType).joinToString("/"),
+                    ),
+                )
+                resourcePath.set(composeStringsResource)
+            }
+        tasks.configureEach {
+            if (name == "assemble$variantName") finalizedBy(verification)
+        }
     }
 }
 
@@ -439,10 +494,21 @@ configurations["benchmarkImplementation"].extendsFrom(configurations["releaseImp
 
 configurations
     .matching {
-        it.name in setOf("debugRuntimeClasspath", "releaseRuntimeClasspath", "benchmarkRuntimeClasspath", "izzyRuntimeClasspath")
+        it.name in
+            setOf(
+                "standardDebugRuntimeClasspath",
+                "standardReleaseRuntimeClasspath",
+                "standardBenchmarkRuntimeClasspath",
+                "fossReleaseRuntimeClasspath",
+            )
     }.configureEach {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
     }
+
+// AGP creates a dependency configuration for a flavor and a build type together only when the build
+// initializes it, so the crash-reporting SDK is declared per variant instead of per build type.
+val standardReleaseImplementation = configurations.create("standardReleaseImplementation")
+val standardBenchmarkImplementation = configurations.create("standardBenchmarkImplementation")
 
 dependencies {
     implementation(project(":shared"))
@@ -492,7 +558,10 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.splashscreen)
 
-    releaseImplementation(libs.sentry.android.ndk)
+    if (includeCrashReporting) {
+        standardReleaseImplementation(libs.sentry.android.ndk)
+        standardBenchmarkImplementation(libs.sentry.android.ndk)
+    }
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.junit4)
