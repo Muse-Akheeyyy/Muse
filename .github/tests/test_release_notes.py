@@ -134,7 +134,6 @@ class StableReleaseNotesTest(unittest.TestCase):
                 self.fixture(root)
                 (root / 'release-assets').mkdir()
                 (root / 'release-assets/Muse.apk').write_bytes(b'apk')
-                (root / 'release-assets/Muse-foss.apk').write_bytes(b'apk')
                 gh = root / 'gh'
                 gh.write_text(textwrap.dedent('''\
                     #!/bin/bash
@@ -144,9 +143,6 @@ class StableReleaseNotesTest(unittest.TestCase):
                         if [[ "$STATE" == draft ]]; then echo true; else echo false; fi
                       elif [[ " $* " == *' --json assets '* ]]; then
                         if [[ "$STATE" != published-missing-asset ]]; then
-                          echo Muse.apk
-                          echo Muse-foss.apk
-                        else
                           echo Muse.apk
                         fi
                       else

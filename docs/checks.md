@@ -53,7 +53,7 @@ Build tasks run their integrity checks automatically. When one fails, read its d
 
 Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. On main, CI omits debug APK assembly because the release workflow builds the published APK from the tag. Tests still compile their dependencies.
 
-[release.yml](../.github/workflows/release.yml) validates the release notes and fastlane changelog, requires prior verification, builds the signed standard APK and reproducible FOSS APK, checks the uploaded assets and publishes the draft release. [build-android.yml](../.github/workflows/build-android.yml) builds an APK on demand for device testing. Dispatch it with variant `debug`, `release` or `foss` and install the uploaded artifact with `adb install -r`.
+[release.yml](../.github/workflows/release.yml) validates the release notes and fastlane changelog, requires prior verification, builds the signed standard APK, checks the uploaded assets and publishes the draft release. [build-android.yml](../.github/workflows/build-android.yml) builds an APK on demand for device testing. Dispatch it with variant `debug`, `release` or `foss` and install the uploaded artifact with `adb install -r`.
 
 A PR touching global build inputs runs two jobs: the selection job and the Android job.
 
