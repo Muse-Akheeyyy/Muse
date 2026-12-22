@@ -17,6 +17,8 @@ the suffix-free `appVersion`.
    `appVersion`). Muse 1.0.1 ships `appVersion=1.0.1` with `versionCode = 2`.
 2. Add a `---vX.Y.Z` entry to [changelog](changelog.md). `.github/scripts/parse_changelog.sh`
    extracts it up to the next marker and rejects missing or empty entries and TODO markers.
+   Also add the versionCode's release notes at
+   `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
 3. Commit and push `main`, then push an annotated tag:
    `git tag -a vX.Y.Z -m "Muse X.Y.Z"; git push origin vX.Y.Z`.
 4. The workflow resolves the version, stages the signing keystore, runs
