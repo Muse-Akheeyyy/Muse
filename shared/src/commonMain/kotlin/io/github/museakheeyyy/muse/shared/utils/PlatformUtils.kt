@@ -8,6 +8,9 @@ expect fun getDeviceDisplayMaxVideoHeight(): Int
 
 expect val isPullToRefreshSupported: Boolean
 
+/** Whether lyrics motion steps on the 16 ms position grid instead of every vsync. */
+expect val pacesLyricsFrames: Boolean
+
 expect fun openUrl(url: String)
 
 expect fun tryOpenUrl(
