@@ -3,7 +3,6 @@ package io.github.museakheeyyy.muse.shared.settings
 import android.content.Context
 import android.os.Looper
 import android.util.AtomicFile
-import com.russhwolf.settings.Settings
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistCacheKey
 import io.github.museakheeyyy.muse.shared.constants.PersistentPlaybackStateKey
 import java.io.File
