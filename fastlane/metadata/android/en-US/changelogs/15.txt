@@ -1,0 +1,9 @@
+Synced with upstream through 22 December.
+- Redesigned sleep timer and morphing player controls
+- Swipe to skip to the previous track
+- Pick Home sections and reorder Speed Dial pins
+- Sort by recently played, play history and duration
+- One-switch AI lyrics translation and Limusic
+- Better sound search with lookup status and fallback
+- Android Auto search, queue and pinned playlists
+- Share backups and save podcasts while signed out
