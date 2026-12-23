@@ -198,7 +198,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -313,7 +313,7 @@ fun WrappedScreen(
     exportLabel: String,
     onHomeCardRetired: (message: String) -> Unit = {},
 ) {
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
     val range =
         remember(today) {
             val end = if (today.dayOfYear == 1) today.minus(1, DateTimeUnit.DAY) else today
@@ -718,7 +718,7 @@ private fun WrappedReport(
     val retiredMessage = stringResource(Res.string.wrapped_home_card_dismissed, range.start.year.toString())
     LaunchedEffect(settledChapter, chapters.lastIndex) {
         // Reaching the last chapter finishes Wrapped, so its December Home card has done its job.
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
         if (pager.settledPage == chapters.lastIndex && wrappedHomeCardPending(today)) {
             Settings.shared.wrappedCardDismissedYear = today.year
             onHomeCardRetired(retiredMessage)
@@ -1391,7 +1391,7 @@ private fun WrappedStreak(
         listOf(
             pluralStringResource(Res.plurals.statistics_plays, session.playCount, session.playCount),
             formatter.date(
-                Instant.fromEpochMilliseconds(session.startMs).toLocalDateTime(TimeZone.currentSystemDefault()).date,
+                Instant.fromEpochMilliseconds(session.startMs).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date,
             ),
         ),
         palette,

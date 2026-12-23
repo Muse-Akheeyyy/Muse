@@ -10,7 +10,6 @@ import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.youtube.playback.AndroidContextProvider
 import java.nio.charset.StandardCharsets
 import java.security.KeyStore
-import java.util.UUID
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -87,18 +86,6 @@ actual object DiscordTokenStore {
     actual fun getRefreshToken(): String? = Settings.shared.discordRefreshToken.takeIf(String::isNotEmpty)
 
     actual fun getExpiresAt(): Long = Settings.shared.discordExpiresAt
-
-    actual fun getDeviceVendorId(): String? =
-        synchronized(this) {
-            Settings.shared.discordDeviceVendorId.ifEmpty {
-                UUID.randomUUID().toString().also { Settings.shared.discordDeviceVendorId = it }
-            }
-        }
-
-    actual fun getClientUuid(): String? =
-        synchronized(this) {
-            Settings.shared.discordClientUuid.ifEmpty { UUID.randomUUID().toString().also { Settings.shared.discordClientUuid = it } }
-        }
 
     actual fun clear() {
         check(legacyPreferences(AndroidContextProvider.applicationContext).edit().clear().commit()) {
