@@ -1,3 +1,17 @@
+---v1.0.16
+# 🎧 Muse 1.0.16
+Synced with upstream through 23 December, with a steadier queue screen, a working automatic-backup switch, refreshed Discord status and updated translations.
+
+## ✨ What's new
+- 🔄 Queue header and bottom toolbar stay visible while scrolling
+- 💾 Automatic backup switch in Settings works correctly
+- 🎚️ Lyrics timing slider follows your theme colors
+- 🌍 Translations refreshed across many languages
+
+## 🐛 Fixes
+- 🎨 Player status bar icons match the expanded queue sheet
+- 💬 Discord listening status updated and login tokens better protected
+
 ---v1.0.15
 # 🎧 Muse 1.0.15
 Synced with upstream through 22 December, with a new sleep timer, refreshed player controls, better lyrics and sound search, and reliability fixes.

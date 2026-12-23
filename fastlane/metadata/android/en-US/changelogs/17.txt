@@ -1,0 +1,6 @@
+Synced with upstream through 23 December.
+- Queue header and toolbar stay visible while scrolling
+- Automatic backup switch fixed in Settings
+- Lyrics timing slider follows your theme
+- Discord listening status updated and secured
+- Translations refreshed
