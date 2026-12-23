@@ -44,7 +44,6 @@ fun DragScrollableColumn(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     userScrollEnabled: Boolean = true,
     cacheWindow: LazyLayoutCacheWindow = LazyListDefaults.cacheWindow(state),
-    onUserScroll: ((Float) -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()

@@ -410,6 +410,8 @@ Android backup snapshots use Room's writer connection: `VACUUM INTO` on API 30+,
 
 Legacy database conversion removes dangling children covered by cascading foreign keys after the data migrations, then checks all foreign keys. Dangling history provenance keeps its row with a null event reference. Format and lyrics rows without local songs remain intact. Android onboarding and manual restore use this shared conversion.
 
+iOS keeps every key in `secureSettingsKeys` in one Keychain item, so a restore or an account switch is saved completely or not at all. The item is readable after the first unlock that follows a restart. Until then secrets read as absent and `credentialsPending` is true, so do not treat a missing cookie as a sign-out.
+
 Settings that describe one device, such as the update install method and automatic installs, belong in `nonPortableKeys`. They stay out of exports, and a restore ignores them.
 
 Restore skips settings that this version does not have, so removing a setting cannot break older backups. Add a removed key to `convertedPortableSettingTypes` only when `importSettings` converts it to a replacement.

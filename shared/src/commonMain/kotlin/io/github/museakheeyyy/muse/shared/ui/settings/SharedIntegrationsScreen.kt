@@ -231,7 +231,7 @@ fun SharedIntegrationsScreen(
             refreshablePages = setOf(SettingsPageId.DISCORD),
             onPageRefresh = { pageId ->
                 if (pageId == SettingsPageId.DISCORD) {
-                    refreshDiscordPresence(host, discordPresenceStrings)
+                    scope.launch { refreshDiscordPresence(host, discordPresenceStrings) }
                 }
             },
         )
@@ -315,6 +315,7 @@ private fun buildIntegrationsRegistry(
             SettingsChoice("5", stringResource(Res.string.discord_activity_competing)),
         )
     val presenceStrings = rememberDiscordPresenceStrings()
+    val scope = rememberCoroutineScope()
     var discordEditMode by remember { mutableStateOf(false) }
     var discordEditTarget by remember { mutableStateOf<DiscordEditTarget?>(null) }
     var confirmDiscordLogout by remember { mutableStateOf(false) }
@@ -429,7 +430,7 @@ private fun buildIntegrationsRegistry(
                 description = stringResource(Res.string.discord_refresh_rpc_description),
                 enabled = discordLoggedIn && settings.enableDiscordIntegration && host.playback != null,
             ) {
-                refreshDiscordPresence(host, presenceStrings)
+                scope.launch { refreshDiscordPresence(host, presenceStrings) }
             }
         }
         group("discordAdvanced", stringResource(Res.string.advanced), enabled = discordSettingsEnabled) {
@@ -953,7 +954,7 @@ private fun rememberDiscordPresenceStrings(): DiscordPresenceStrings =
         refreshError = stringResource(Res.string.discord_refresh_error),
     )
 
-private fun refreshDiscordPresence(
+private suspend fun refreshDiscordPresence(
     host: SharedIntegrationsHost,
     strings: DiscordPresenceStrings,
 ): DiscordRpcManager.RefreshResult {
@@ -1024,6 +1025,7 @@ private fun discordErrorMessage(type: String): String =
         when (type) {
             "discord_error_denied" -> Res.string.discord_error_denied
             "discord_error_connection_failed" -> Res.string.discord_error_connection_failed
+            "discord_error_activity_rejected" -> Res.string.discord_error_activity_rejected
             "discord_error_gateway_configuration" -> Res.string.discord_error_gateway_configuration
             "discord_error_no_browser" -> Res.string.discord_error_no_browser
             "discord_error_token_exchange_failed" -> Res.string.discord_error_token_exchange_failed

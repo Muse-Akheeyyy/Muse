@@ -6007,4 +6007,6 @@
     <string name="remote_api_local_network_denied">Other devices cannot reach Muse without the local network permission. Allow it in the system settings to turn this on.</string>
     <string name="remote_api_revoke">Revoke</string>
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="device_connect_forget_failed">Could not save that the device was forgotten. Reopen Metrolist and check that it is no longer paired.</string>
+    <string name="discord_error_activity_rejected">Discord could not read this activity. Change your Rich Presence settings, then refresh.</string>
 </resources>
