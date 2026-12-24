@@ -105,6 +105,8 @@ import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.toSongItem
+import io.github.museakheeyyy.muse.shared.musiclink.MusicLinkTarget
+import io.github.museakheeyyy.muse.shared.musiclink.PendingPlaylistImport
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
@@ -121,6 +123,7 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.PredictiveNavigationCont
 import io.github.museakheeyyy.muse.shared.ui.navigation.Screen
 import io.github.museakheeyyy.muse.shared.ui.screens.SearchScreen
 import io.github.museakheeyyy.muse.shared.ui.screens.searchScreenText
+import io.github.museakheeyyy.muse.shared.ui.tv.tvFloatingButton
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
 import io.github.museakheeyyy.muse.shared.utils.parseYouTubeStartPositionMs
 import io.github.museakheeyyy.muse.shared.utils.parseYouTubeUrl
@@ -240,6 +243,7 @@ fun SearchScreen(
         onDispose {
             if (context.findActivity()?.isChangingConfigurations != true) {
                 searchViewModel.hasRequestedInitialFocus = false
+                searchViewModel.shared.cancelMusicLink()
             }
             dismissKeyboardAndFocus()
             onSearchResultsVisible(false)
@@ -325,8 +329,63 @@ fun SearchScreen(
             focusManager.clearFocus(force = true)
             if (!routeYouTubeUrl(normalized)) {
                 isResultsPage = true
-                searchViewModel.shared.onQueryChange(normalized)
                 searchViewModel.shared.searchQuery(normalized)
+            }
+        }
+    }
+
+    val openItem: (YTItem) -> Unit = { item ->
+        dismissKeyboardAndFocus()
+        when (item) {
+            is SongItem -> {
+                searchViewModel.shared.addPlayedSearchSong(item)
+                playSong(item, playerConnection, scope)
+            }
+
+            is AlbumItem -> {
+                navigator.navigate(Screen.Album(item.id))
+            }
+
+            is ArtistItem -> {
+                CollectionPreviews.record(item)
+                navigator.navigate(Screen.Artist(item.id))
+            }
+
+            is PlaylistItem -> {
+                navigator.navigate(Screen.Playlist(item.id, thumbnailHint = item.thumbnail))
+            }
+
+            is PodcastItem -> {
+                navigator.navigate(Screen.Podcast(item.id))
+            }
+
+            is EpisodeItem -> {
+                playSong(item.toSongItem(), playerConnection, scope)
+            }
+
+            else -> {}
+        }
+    }
+
+    val musicLinkTarget = searchUiState.musicLinkTarget
+    LaunchedEffect(musicLinkTarget, playerConnection) {
+        // A shared link can start the app, so the player may connect after the link is ready.
+        if (musicLinkTarget == null || playerConnection == null) return@LaunchedEffect
+        returnToMainSearch()
+        // Keep the keyboard closed, because this return is not the user asking for another search.
+        searchViewModel.hasRequestedInitialFocus = true
+        when (musicLinkTarget) {
+            is MusicLinkTarget.Item -> {
+                openItem(musicLinkTarget.item)
+            }
+
+            is MusicLinkTarget.Playlist -> {
+                PendingPlaylistImport.open(musicLinkTarget.url)
+                navigator.navigate(Screen.PlaylistImport)
+            }
+
+            is MusicLinkTarget.Search -> {
+                submitSearch(musicLinkTarget.query)
             }
         }
     }
@@ -446,38 +505,7 @@ fun SearchScreen(
                                 playSong(item, playerConnection, scope, startVideo = true)
                             }
                         },
-                        onItemClick = { item ->
-                            dismissKeyboardAndFocus()
-                            when (item) {
-                                is SongItem -> {
-                                    searchViewModel.shared.addPlayedSearchSong(item)
-                                    playSong(item, playerConnection, scope)
-                                }
-
-                                is AlbumItem -> {
-                                    navigator.navigate(Screen.Album(item.id))
-                                }
-
-                                is ArtistItem -> {
-                                    CollectionPreviews.record(item)
-                                    navigator.navigate(Screen.Artist(item.id))
-                                }
-
-                                is PlaylistItem -> {
-                                    navigator.navigate(Screen.Playlist(item.id, thumbnailHint = item.thumbnail))
-                                }
-
-                                is PodcastItem -> {
-                                    navigator.navigate(Screen.Podcast(item.id))
-                                }
-
-                                is EpisodeItem -> {
-                                    playSong(item.toSongItem(), playerConnection, scope)
-                                }
-
-                                else -> {}
-                            }
-                        },
+                        onItemClick = openItem,
                         onPlaylistPlay = { playlist ->
                             dismissKeyboardAndFocus()
                             playerConnection?.playPlaylist(playlist.id, playlist.title)
@@ -567,6 +595,7 @@ fun SearchScreen(
                         .padding(end = 16.dp, bottom = maxOf(imeBottomInset, floatingActionsBottomInset.value) + 16.dp),
             ) {
                 FloatingActionButton(
+                    modifier = Modifier.tvFloatingButton(),
                     onClick = { navigator.navigate(Screen.Recognition) },
                     shape = RoundedCornerShape(12.dp),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,

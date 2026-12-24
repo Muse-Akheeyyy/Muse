@@ -49,8 +49,6 @@ import io.github.museakheeyyy.muse.android.locale.rememberAppLanguageChoices
 import io.github.museakheeyyy.muse.android.playback.AudioCacheManager
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.playback.PlayerConnection
-import io.github.museakheeyyy.muse.android.spotifyimport.SpotifyLoginScreen
-import io.github.museakheeyyy.muse.android.spotifyimport.androidSpotifyImportManager
 import io.github.museakheeyyy.muse.android.ui.component.rememberMetroEqProfilePicker
 import io.github.museakheeyyy.muse.android.ui.components.AppIconSelectorDialog
 import io.github.museakheeyyy.muse.android.ui.components.getRegionFilteredAppIcons
@@ -97,7 +95,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.device_language
 import io.github.museakheeyyy.muse.shared.generated.resources.search_history_removal_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_storage_summary
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_updates_available_description
-import io.github.museakheeyyy.muse.shared.generated.resources.spotify_import_error_sign_in_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_no_updates
 import io.github.museakheeyyy.muse.shared.settings.FontOption
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube

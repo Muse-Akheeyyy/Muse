@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -103,11 +102,14 @@ import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.screens.statisticsDuration
 import io.github.museakheeyyy.muse.shared.ui.statistics.StatisticsFormatter
 import io.github.museakheeyyy.muse.shared.ui.theme.currentAppLocaleList
+import io.github.museakheeyyy.muse.shared.ui.tv.PointerSelectionContainer
+import io.github.museakheeyyy.muse.shared.ui.tv.tvScrollFocus
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberFileSizeFormatter
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.formatLoudness
+import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.parseAudienceCount
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -319,8 +321,15 @@ fun SongDetailsContent(
             ).filter { it.third.isNotEmpty() }
         val scrollState = rememberScrollState()
         Box(modifier.fillMaxWidth()) {
-            SelectionContainer {
-                Column(modifier = Modifier.fillMaxWidth().verticalScrollWithDrag(scrollState).padding(16.dp)) {
+            PointerSelectionContainer {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .tvScrollFocus(scrollState)
+                            .verticalScrollWithDrag(scrollState)
+                            .padding(16.dp),
+                ) {
                     SongDetailsHeader(title, artistText, thumbnail)
                     Spacer(Modifier.height(16.dp))
                     sections.forEachIndexed { index, (sectionTitle, icon, rows) ->

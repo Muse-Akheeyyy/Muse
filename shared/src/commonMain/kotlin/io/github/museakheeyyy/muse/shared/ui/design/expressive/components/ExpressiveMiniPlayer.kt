@@ -95,6 +95,8 @@ import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.theme.rememberReducedMotion
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
+import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
+import io.github.museakheeyyy.muse.shared.ui.utils.turn
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -163,6 +165,7 @@ fun ExpressiveMiniPlayer(
             modifier
                 .fillMaxWidth()
                 .onFocusChanged { isFocused = it.isFocused }
+                .tvRowActions()
                 .onPreviewKeyEvent { event ->
                     if (isFocused && event.type == KeyEventType.KeyUp && (event.key == Key.Enter || event.key == Key.DirectionCenter)) {
                         onDpadExpand()
@@ -232,12 +235,12 @@ fun ExpressiveMiniPlayer(
                         modifier =
                             Modifier
                                 .size(artworkSize)
-                                .graphicsLayer { rotationZ = artworkShapeRotation.value }
+                                .turn { artworkShapeRotation.value }
                                 .clip(artworkShape)
                                 .then(
                                     if (settings.expressiveMiniPlayerArtworkPlayback) {
                                         Modifier
-                                            .tvFocusHighlight(artworkShape, scale = 1f)
+                                            .tvFocusHighlight(artworkShape, scale = 1f, outlined = true)
                                             .clickable(
                                                 enabled = playbackEnabled,
                                                 role = Role.Button,
@@ -437,7 +440,7 @@ private fun ExpressiveMiniButton(
         modifier =
             Modifier
                 .size(36.dp)
-                .tvFocusHighlight(CircleShape, scale = 1f)
+                .tvFocusHighlight(CircleShape, scale = 1f, outlined = true)
                 .clip(CircleShape)
                 .background(background)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),

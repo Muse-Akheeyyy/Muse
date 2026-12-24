@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -114,6 +115,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.ExpandableSearchBar
 import io.github.museakheeyyy.muse.shared.ui.components.ExpandableText
 import io.github.museakheeyyy.muse.shared.ui.components.ModalBottomSheet
 import io.github.museakheeyyy.muse.shared.ui.components.episodeProgressFraction
+import io.github.museakheeyyy.muse.shared.ui.components.focusOutline
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -127,10 +129,12 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.theme.gridCellShape
+import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.containsNormalized
+import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -207,7 +211,7 @@ fun PodcastContent(
     }
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
-    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -559,7 +563,9 @@ private fun EpisodeRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .focusOutline(shape)
                 .clip(shape)
+                .tvRowActions()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = LocalIndication.current,

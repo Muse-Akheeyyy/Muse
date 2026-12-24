@@ -14,6 +14,8 @@ Reports record timestamp, app version, platform/device and stack trace. The stor
 
 Crash UI and export labels use base English resources so maintainers can read reports across locales. Keep the [non-translatable crash keys](strings.md#translation-mechanics) separate from generic translated actions.
 
+The crash screens in `shared` (`CrashScreen` and `CrashLogsScreen`, both in `CrashTheme`) must stay independent of settings, Room and Koin, because any of those can be the cause of the crash. Android 12 and newer use the wallpaper colors, and everything else uses the default theme color.
+
 Crash screens ask users to share the report link or log instead of a screenshot. While visible, Android 14+ observes the activity's screen-capture callback. Older Android versions have no detector. The shared alert reuses copy and share/export actions without uploading reports. In the saved-report list, it uses the selected report or the newest report when none is selected.
 
 ## Android handoff

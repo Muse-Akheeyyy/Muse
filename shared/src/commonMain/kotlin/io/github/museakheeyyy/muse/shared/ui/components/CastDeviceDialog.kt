@@ -46,6 +46,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.cast_discovery_fai
 import io.github.museakheeyyy.muse.shared.generated.resources.cast_listen_together_active
 import io.github.museakheeyyy.muse.shared.generated.resources.cast_no_media
 import io.github.museakheeyyy.muse.shared.generated.resources.cast_playback_failed
+import io.github.museakheeyyy.muse.shared.generated.resources.cast_receiver_taken_over
+import io.github.museakheeyyy.muse.shared.generated.resources.cast_sonos_upnp_disabled
 import io.github.museakheeyyy.muse.shared.generated.resources.cast_stream_port_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.cast_stream_unreachable
 import io.github.museakheeyyy.muse.shared.generated.resources.cast_unsupported_stream
@@ -198,4 +200,6 @@ internal val CastError.stringResource: StringResource
             CastError.STREAM_UNREACHABLE -> Res.string.cast_stream_unreachable
             CastError.BACKGROUND_EXPIRED -> Res.string.cast_background_expired
             CastError.LISTEN_TOGETHER_ACTIVE -> Res.string.cast_listen_together_active
+            CastError.SONOS_UPNP_DISABLED -> Res.string.cast_sonos_upnp_disabled
+            CastError.RECEIVER_TAKEN_OVER -> Res.string.cast_receiver_taken_over
         }

@@ -86,6 +86,7 @@ import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.DropdownMenu
+import io.github.museakheeyyy.muse.shared.ui.components.focusOutline
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.loadMediaItemSongs
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -301,7 +302,7 @@ fun SearchBar(
     BoxWithConstraints(
         modifier =
             modifier
-                .padding(horizontal = 16.dp, vertical = 2.dp),
+                .padding(horizontal = 16.dp, vertical = if (isTv) 12.dp else 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         val isWide = maxWidth > 480.dp
@@ -377,7 +378,8 @@ fun SearchBar(
                     Modifier
                         .fillMaxWidth()
                         .height(barHeight)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                        .focusOutline(CircleShape, focused = isFocused),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(
@@ -414,7 +416,6 @@ fun SearchBar(
                                 .weight(1f)
                                 .height(barHeight)
                                 .focusRequester(focusRequester)
-                                .tvFocusHighlight(scale = 1f)
                                 .onFocusChanged {
                                     isFocused = it.isFocused
                                     if (!it.isFocused) tvKeyboardRequested = false

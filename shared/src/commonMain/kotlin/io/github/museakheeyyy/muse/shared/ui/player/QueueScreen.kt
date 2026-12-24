@@ -180,8 +180,10 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.theme.rememberReducedMotion
 import io.github.museakheeyyy.muse.shared.ui.tv.TvReorderScrollTarget
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
+import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.queueVerticalBlur
+import io.github.museakheeyyy.muse.shared.ui.utils.turn
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.utils.formatQueueDuration
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
@@ -650,7 +652,8 @@ fun QueueScreen(
                             .clip(queueItemShape),
                 ) {
                     val baseListModifier =
-                        if (nestedScrollConnection != null) {
+                        // Scrolling to a focused row reaches the sheet as a drag, so on TV moving down could close the queue.
+                        if (nestedScrollConnection != null && !isTv) {
                             Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)
                         } else {
                             Modifier.fillMaxSize()
@@ -1431,9 +1434,10 @@ private fun TrackItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 60.dp)
-                .tvFocusHighlight(shape)
+                .tvFocusHighlight(shape, outlined = true)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
+                .tvRowActions()
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -1480,7 +1484,7 @@ private fun TrackItem(
                 modifier =
                     Modifier
                         .squareArtworkSlot(44.dp, if (isActive) 1f else track.thumbnailAspectRatio)
-                        .graphicsLayer { rotationZ = artworkRotation.value }
+                        .turn { artworkRotation.value }
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,

@@ -116,6 +116,7 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.prefersHorizontalShelves
 import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
+import io.github.museakheeyyy.muse.shared.ui.tv.tvCarouselItem
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
@@ -803,6 +804,7 @@ private fun HomeCarouselShelf(
             isPlaying,
             carouselItemDrawInfo,
             Modifier.maskClip(carouselArtworkShape(item)),
+            Modifier.tvCarouselItem(state, index, carouselItemDrawInfo),
         )
     }
 }
@@ -823,9 +825,10 @@ private fun CarouselItem(
     isPlaying: State<Boolean>,
     carouselItemDrawInfo: CarouselItemDrawInfo? = null,
     artworkModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
-    Box((if (carouselItemDrawInfo == null) Modifier.width(itemWidth) else Modifier.fillMaxWidth()).clipToBounds()) {
+    Box(modifier.then(if (carouselItemDrawInfo == null) Modifier.width(itemWidth) else Modifier.fillMaxWidth()).clipToBounds()) {
         val enabled = !item.isUnavailable && isItemEnabled(item)
         YTGridItem(
             item = item,

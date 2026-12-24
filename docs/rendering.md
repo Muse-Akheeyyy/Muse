@@ -30,7 +30,7 @@ Android has no `ColorSpace` for some embedded ICC profiles, and System UI crashe
 
 Dimension-based recovery requires positive image dimensions. Prefetch requests keep cached bytes without attempting that recovery. Cache lookups preserve explicit precision and bitmap limits.
 
-Android uses the shared artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
+Android uses the shared artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again. Android draws `Medium` the same way as `Low`.
 
 When skipping in the expanded player, keep the displayed track and decoded cover until the next cover or mini-player preview is ready. First open shows metadata immediately. Failed or missing covers advance to the new track without keeping old metadata. Keep the background fades and crossfade the title and artist together. Android's pause control follows playback intent between tracks, including a pause requested during loading.
 
@@ -81,7 +81,7 @@ Use the theme's MotionScheme and respect system animation duration scale. Keep e
 
 Settings, History, Statistics, About and Listen Together settings use one title that moves and shrinks into the toolbar as the app bar collapses. Its position and typography follow the scroll fraction directly, so reversing a drag reverses the title motion. Material still handles the app bar's height, fling and background. Drags starting on controls update the same scroll state and use its fling handler to settle. The expanded title uses the width below the controls; their full widths are reserved before the title enters their row. Long titles ellipsize, including in RTL layouts, and constrained bars keep the title inside their measured height.
 
-Shared dialogs and button popups use the theme's fast effects spec for opacity and fast spatial spec for a 0.95-to-1 scale. They do not register shared bounds or hide the opening control. Animation values are read in `graphicsLayer`, without frame-by-frame composition or measurement. Page transitions and bottom-sheet slides use their own motion. Android's devices sheet reserves its expanded height before discovery, so it slides to that height without a second resize.
+Shared dialogs and button popups use the theme's fast effects spec for opacity and fast spatial spec for a 0.95-to-1 scale. They do not register shared bounds or hide the opening control. Animation values are read in `graphicsLayer`, without frame-by-frame composition or measurement. Page transitions and bottom-sheet slides use their own motion. Android's devices sheet wraps its content. Devices found while it slides in retarget the slide, and later changes animate its height through `animateSettledContentSize`.
 
 Popup input guards belong to each popup session. Completion and cancellation release them in `finally`; disposal clears the session. A superseded animation cannot release a newer request's guard. The closing popup is removed after its animation, while sheets keep their own dismissal lifetime. Sheets dispose their modal window once they move out of view, even while PopupContent retains the parent through its exit animation. Dismissal observation stays active when a new presentation reuses that retained sheet state. Programmatic hide calls keep the parent menu alive until Details or Equalizer takes over. A held drag can still reverse at the hidden anchor.
 
@@ -90,6 +90,10 @@ The portrait player's canvas controls fade and expand or shrink. Its queue toolb
 Player expansion clips both content layers to the moving container. Check reversing expansion and collapse, short drags and navigation insets. DEFAULT seek sliders must follow the [agent rule](../AGENTS.md#implementation-rules).
 
 Animated artwork and lyrics run only while their content is visible. Hidden players must release frame work while keeping playback. Check resumption at the current position after backgrounding or minimizing.
+
+Wavy, Squiggly and Now Playing bars advance their phase from monotonic time at 30 updates per second. A phase write schedules its own rendering; waiting on the frame clock first schedules another render of the previous phase. Liquid, artwork-shape rotation and animated gradients write their drawing state after a monotonic delay, without requesting an intermediate frame. Their repaints share the playback clock's grid. Lifecycle and window visibility suspend hidden work.
+
+Turn covers and badges with `Modifier.turn`. Compose clips its layers through an outline, which Android's renderer ignores when it works out what to repaint, so one turning cover used to repaint the whole window on every step. On API 29 and later `turn` draws the layer into a platform `RenderNode` that clips to its bounds, and a step repaints only the area between the turning elements. Older Android versions still repaint the window. This only helps layer property changes such as rotation. Redrawing the content of a layer still repaints the window. Artwork-shape rotation also stops under the expanded player and other content that covers it.
 
 The expressive mini-player title and artist stay on one line and show an ellipsis when space runs out, before and after their marquee pass, including with custom fonts.
 
@@ -116,6 +120,8 @@ Player lyric captions have a separate alignment setting, centered by default. Th
 Tonal spot is the default palette for new installs. Updates preserve the saved palette style.
 
 Generated palettes use MaterialKolor 6's upstream color engine, which corrects Expressive primary and on-primary colors for warm and pale seeds. Tonal spot, Vibrant, Expressive and Neutral use `SPEC_2025`; the other bundled styles resolve to `SPEC_2021` upstream. The 2026 specification applies to CMF, a separate palette that requires a second seed color. The selected palette style and accessibility contrast still apply to artwork, custom colors and Samsung wallpaper palettes. Other Android system palettes use the platform's color roles.
+
+The color scheme and typography are static composition locals, so a new instance of either recomposes the whole app. `MetrolistTheme` must not read state that changes while the player or a page animates. The status bar icon color follows the player and artist headers from its own composable for this reason. A color change takes at most eight steps at any refresh rate, and both ends of the animation return their original scheme, because each new scheme recomposes the whole app. The first scheme and light or dark switches are generated at once, and new artwork seeds run on a background dispatcher because generating one can take over 100 ms on slow phones.
 
 Android publishes system dark mode to shared settings before palette resolution. Check Auto mode after a system theme change. Player action groups use Screen blending over non-solid dark backgrounds and SrcOver in light mode or over solid backgrounds. Filled player controls pair surface-variant containers with on-surface-variant icons, including over artwork in light mode.
 

@@ -1,7 +1,6 @@
 package io.github.museakheeyyy.muse.shared.ui.crash
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,37 +12,29 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_close
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_copy_logs
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_screenshot_description
-import io.github.museakheeyyy.muse.shared.generated.resources.crash_screenshot_hint
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_screenshot_title
-import io.github.museakheeyyy.muse.shared.generated.resources.crash_share_logs
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun CrashScreenshotHintText() {
-    Text(
-        stringResource(Res.string.crash_screenshot_hint),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-@Composable
-fun CrashScreenshotHint(
+internal fun CrashScreenshotHint(
     onCopy: (() -> Unit)?,
     onShare: (() -> Unit)?,
+    shareLabel: String,
 ) {
     var visible by remember { mutableStateOf(false) }
     ObserveCrashScreenshots { visible = true }
-    CrashScreenshotDialog(visible, onDismiss = { visible = false }, onCopy, onShare)
+    CrashScreenshotDialog(visible, onDismiss = { visible = false }, onCopy, onShare, shareLabel)
 }
 
 @Composable
-fun CrashScreenshotDialog(
+private fun CrashScreenshotDialog(
     visible: Boolean,
     onDismiss: () -> Unit,
     onCopy: (() -> Unit)?,
     onShare: (() -> Unit)?,
+    shareLabel: String,
 ) {
     PopupVisibility(visible) {
         AlertDialog(
@@ -62,7 +53,7 @@ fun CrashScreenshotDialog(
                         TextButton(onClick = {
                             onDismiss()
                             onShare()
-                        }) { Text(stringResource(Res.string.crash_share_logs)) }
+                        }) { Text(shareLabel) }
                     }
                 }
             },
