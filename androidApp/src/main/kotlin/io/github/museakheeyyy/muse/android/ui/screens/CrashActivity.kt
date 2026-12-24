@@ -84,7 +84,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicato
 import io.github.museakheeyyy.muse.shared.ui.components.FocusOutlineProvider
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashLogsScreen
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashScreen
-import io.github.museakheeyyy.muse.shared.ui.crash.CrashScreenshotHint
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashTheme
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashUpdate
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashUpdateActions
