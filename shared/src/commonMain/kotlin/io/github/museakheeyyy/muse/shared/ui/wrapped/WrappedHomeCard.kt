@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +40,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.rememberArtworkShapeRota
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.playback.LocalPlaybackController
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
+import io.github.museakheeyyy.muse.shared.ui.utils.turn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
@@ -120,7 +120,7 @@ private fun WrappedHomeCardContent(
                 Box(
                     Modifier
                         .matchParentSize()
-                        .graphicsLayer { rotationZ = turn.value }
+                        .turn { turn.value }
                         .background(badge, MaterialShapes.SoftBurst.toPolygonShape()),
                 )
                 Text(year.takeLast(2), color = onBadge, style = wrappedLabelStyle())

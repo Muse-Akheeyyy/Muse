@@ -19,7 +19,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -91,13 +90,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.valentinilk.shimmer.shimmer
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.clearing_search_history
 import io.github.museakheeyyy.muse.shared.generated.resources.clearing_search_history_progress
 import io.github.museakheeyyy.muse.shared.generated.resources.explicit
 import io.github.museakheeyyy.muse.shared.generated.resources.loading
 import io.github.museakheeyyy.muse.shared.generated.resources.more_options
+import io.github.museakheeyyy.muse.shared.generated.resources.music_link_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.retry
 import io.github.museakheeyyy.muse.shared.generated.resources.saved
 import io.github.museakheeyyy.muse.shared.generated.resources.search_load_more_failed
@@ -161,6 +160,7 @@ import io.github.museakheeyyy.muse.shared.ui.theme.gridCellInset
 import io.github.museakheeyyy.muse.shared.ui.theme.gridCellShape
 import io.github.museakheeyyy.muse.shared.ui.tv.RequestTvFocus
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
+import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.artistArtworkShape
 import io.github.museakheeyyy.muse.shared.ui.utils.artworkBlur
@@ -460,7 +460,7 @@ private fun SearchEmptyState(
                                 menuActionLabel = text.removeRecentSearchItemAction,
                                 isWide = isWide,
                                 contentPadding = PaddingValues(horizontal = 16.dp),
-                                modifier = Modifier.focusGroup().focusRestorer(),
+                                modifier = Modifier.focusRestorer(),
                             )
                         } else {
                             val recentSearchState = rememberLazyListState()
@@ -468,7 +468,7 @@ private fun SearchEmptyState(
                             LazyRow(
                                 state = recentSearchState,
                                 flingBehavior = recentSearchFling,
-                                modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
+                                modifier = Modifier.focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
                                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                             ) {
@@ -517,7 +517,9 @@ private fun SearchEmptyState(
                                         Modifier
                                             .fillMaxWidth()
                                             .heightIn(min = 60.dp)
+                                            .focusOutline(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
                                             .clip(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
+                                            .tvRowActions()
                                             .combinedClickable(
                                                 onClick = { onHistoryItemClick(historyItem) },
                                                 onLongClickLabel = text.removeRecentSearchAction,
@@ -727,11 +729,9 @@ private fun SearchSuggestionsList(
     modifier: Modifier = Modifier,
 ) {
     val querySuggestions =
-        suggestions
-            ?.queries
-            .orEmpty()
-            .ifEmpty { listOf(query) }
-            .take(5)
+        remember(suggestions, query) {
+            suggestions?.queriesOtherThan(query).orEmpty().take(5)
+        }
     val recommendedItems = suggestions?.visibleRecommendations().orEmpty().take(6)
 
     val listState = rememberLazyListState()
@@ -740,7 +740,6 @@ private fun SearchSuggestionsList(
         modifier =
             modifier
                 .fillMaxWidth()
-                .focusGroup()
                 .focusRestorer(),
         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp + bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -833,6 +832,7 @@ private fun SearchSuggestionRow(
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .focusOutline(shape)
+                    .tvRowActions()
                     .onPreviewKeyEvent { event ->
                         if (isFocused &&
                             event.type == KeyEventType.KeyUp &&
@@ -1061,7 +1061,6 @@ private fun SearchResultsList(
             modifier
                 .fillMaxWidth()
                 .focusRequester(resultsFocusRequester)
-                .focusGroup()
                 .focusRestorer(),
         contentPadding = PaddingValues(bottom = 24.dp + bottomContentPadding),
     ) {
@@ -1118,8 +1117,13 @@ private fun SearchResultsList(
                     val searchError =
                         if (selectedFilter == null) uiState.searchSummary?.onlineSearchError else uiState.filteredResults?.onlineSearchError
                     Text(
-                        searchError?.localizedYouTubeRequestError(Res.string.search_online_failed)
-                            ?: stringResource(Res.string.youtube_request_failed),
+                        if (uiState.musicLinkFailed) {
+                            stringResource(Res.string.music_link_failed)
+                        } else {
+                            searchError?.localizedYouTubeRequestError(Res.string.search_online_failed)
+                                ?: stringResource(Res.string.youtube_request_failed)
+                        },
+                        textAlign = TextAlign.Center,
                     )
                     TextButton(onClick = { onFilterSelected(selectedFilter) }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.retry))
@@ -1482,6 +1486,7 @@ private fun TopResultCard(
                                         .fillMaxWidth()
                                         .heightIn(min = 72.dp)
                                         .clip(RoundedCornerShape(12.dp))
+                                        .tvRowActions()
                                         .clickable {
                                             CollectionPreviews.record(mainItem)
                                             onItemClick(mainItem)
@@ -1566,6 +1571,7 @@ private fun TopResultCard(
                                         Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
+                                            .tvRowActions()
                                             .clickable { onItemClick(mainItem) }
                                             .onSecondaryClick { onItemLongClick(mainItem) }
                                             .padding(horizontal = 8.dp, vertical = 16.dp),
@@ -1820,6 +1826,7 @@ private fun TopResultItem(
                 .fillMaxWidth()
                 .heightIn(min = 72.dp)
                 .clip(RoundedCornerShape(12.dp))
+                .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
                 .padding(horizontal = 8.dp, vertical = 8.dp),

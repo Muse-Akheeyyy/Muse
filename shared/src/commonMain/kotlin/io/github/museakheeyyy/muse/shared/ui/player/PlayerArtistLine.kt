@@ -1,6 +1,7 @@
 package io.github.museakheeyyy.muse.shared.ui.player
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.MarqueeDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,10 +58,13 @@ import io.github.museakheeyyy.muse.shared.generated.resources.unknown_artist
 import io.github.museakheeyyy.muse.shared.generated.resources.view_artist
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.settings.displayName
+import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.ExplicitBadge
 import io.github.museakheeyyy.muse.shared.ui.components.LocalVisualWorkActive
 import io.github.museakheeyyy.muse.shared.ui.components.animateMarquee
+import io.github.museakheeyyy.muse.shared.ui.tv.tvLinkContentColor
+import io.github.museakheeyyy.muse.shared.ui.tv.tvLinkHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -207,6 +211,9 @@ private fun ArtistMarquee(
             }
         }
     }
+    val isTv = LocalIsTv.current
+    val focusedLinkColor = tvLinkContentColor(color)
+    val linkIndication = if (isTv) null else LocalIndication.current
     val viewArtistLabel = stringResource(Res.string.view_artist)
     val configuration = LocalViewConfiguration.current
     val linkConfiguration =
@@ -230,10 +237,11 @@ private fun ArtistMarquee(
                             artists.forEachIndexed { index, artist ->
                                 if (index > 0) Text(", ", style = style, color = color, maxLines = 1, softWrap = false)
                                 val id = artist.id
+                                val tvFocused = isTv && copy == 0 && focusedArtist == index
                                 Text(
                                     text = artist.displayName,
                                     style = style,
-                                    color = color,
+                                    color = if (tvFocused) focusedLinkColor else color,
                                     maxLines = 1,
                                     softWrap = false,
                                     modifier =
@@ -262,8 +270,18 @@ private fun ArtistMarquee(
                                                             }
                                                         artistBounds[index] = IntRect(start, 0, start + it.size.width, it.size.height)
                                                     }
-                                                }.focusedPlayerBorder(RoundedCornerShape(10.dp))
-                                                .clickable(role = Role.Button, onClickLabel = viewArtistLabel) {
+                                                }.then(
+                                                    if (isTv) {
+                                                        Modifier.tvLinkHighlight(tvFocused, color)
+                                                    } else {
+                                                        Modifier.focusedPlayerBorder(RoundedCornerShape(10.dp))
+                                                    },
+                                                ).clickable(
+                                                    interactionSource = null,
+                                                    indication = linkIndication,
+                                                    role = Role.Button,
+                                                    onClickLabel = viewArtistLabel,
+                                                ) {
                                                     CollectionPreviews.record(artist)
                                                     onNavigateToArtist(id)
                                                 }

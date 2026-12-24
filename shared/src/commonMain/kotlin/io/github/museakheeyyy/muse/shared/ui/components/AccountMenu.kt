@@ -88,6 +88,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsNavigationRow
+import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberCopyAppDiagnostics
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
@@ -272,9 +273,14 @@ internal fun AccountMenuContent(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .then(focusModifier(tokenShape))
+                        .focusOutline(tokenShape)
                         .clip(tokenShape)
                         .background(colorScheme.surfaceContainer)
-                        .clickable(interactionSource = tokenInteraction, indication = ripple(), role = Role.Button) {
+                        .clickable(
+                            interactionSource = tokenInteraction,
+                            indication = ripple(enableFocusIndication = false),
+                            role = Role.Button,
+                        ) {
                             onDismiss(onTokenLogin)
                         }.padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -492,10 +498,13 @@ private fun AccountMenuHero(
         modifier =
             modifier
                 .fillMaxWidth()
+                .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                 .then(focusModifier(heroShape))
+                .focusOutline(heroShape)
                 .clip(heroShape)
                 .background(colorScheme.surfaceContainer)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
+                .tvRowActions()
+                .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -503,7 +512,8 @@ private fun AccountMenuHero(
             modifier =
                 Modifier
                     .size(64.dp)
-                    .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+                    // Signed out, the avatar does the same as the row around it.
+                    .focusProperties { canFocus = isSignedIn }
                     .then(focusModifier(avatarShape))
                     .clip(avatarShape)
                     .clickable(role = Role.Button, onClickLabel = avatarAction, onClick = onAvatarClick)

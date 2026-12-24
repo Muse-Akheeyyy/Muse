@@ -22,6 +22,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.play_next
 import io.github.museakheeyyy.muse.shared.generated.resources.remove_from_playlist
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.haptics.HapticEvent
 import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -43,7 +44,8 @@ fun SwipeGestureHandler(
     shape: Shape = ComponentShapes.CardShape,
     content: @Composable () -> Unit,
 ) {
-    if (!enabled) {
+    // A remote cannot swipe, and changing containers when selection starts would drop the row's focus.
+    if (!enabled || LocalIsTv.current) {
         Box(modifier) { content() }
         return
     }

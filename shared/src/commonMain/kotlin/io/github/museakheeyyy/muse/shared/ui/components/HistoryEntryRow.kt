@@ -48,6 +48,7 @@ import io.github.museakheeyyy.muse.shared.ui.menu.groupedMenuItemShapes
 import io.github.museakheeyyy.muse.shared.ui.menu.onSecondaryClick
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
+import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import org.jetbrains.compose.resources.stringResource
 
 enum class HistoryEntryGroupPosition {
@@ -110,7 +111,9 @@ fun HistoryEntryRow(
             modifier
                 .fillMaxWidth()
                 .padding(vertical = 1.dp)
+                .focusOutline(shape)
                 .clip(shape)
+                .tvRowActions()
                 .combinedClickable(
                     onClick = { if (isSelectMode) onToggleSelection() else onPlay() },
                     onLongClick = onLongClick ?: onSongMenu,

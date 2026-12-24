@@ -271,6 +271,7 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.blockInput
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
 import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
 import io.github.museakheeyyy.muse.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import io.github.museakheeyyy.muse.shared.ui.tv.requestFocusWhenReady
 import io.github.museakheeyyy.muse.shared.ui.utils.supportsNativeBlur
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
@@ -1498,7 +1499,8 @@ fun PlayerScreen(
                 }
             }
 
-            val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
+            val queueClosed = queueSheetState.isCollapsed || queueSheetState.isDismissed
+            val landscapeQueueVisible = useLandscapeLayout && !queueClosed
             val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
             val fullscreenSwipeState = remember { FullscreenArtworkSwipeState() }
             val swipesFullscreenBackground =
@@ -1527,16 +1529,14 @@ fun PlayerScreen(
             val queueFocusRequester = remember { FocusRequester() }
             val queueFocusModifier = if (isTv) Modifier.focusRequester(queueFocusRequester).focusGroup() else Modifier
             var restorePlayerFocusAfterQueue by remember { mutableStateOf(false) }
-            LaunchedEffect(isTv, queueSheetState.isSettledExpanded, queueSheetState.isCollapsed) {
+            LaunchedEffect(isTv, queueSheetState.isSettledExpanded, queueClosed) {
                 if (!isTv) return@LaunchedEffect
                 if (queueSheetState.isSettledExpanded) {
-                    withFrameNanos { }
-                    queueFocusRequester.requestFocus()
                     restorePlayerFocusAfterQueue = true
-                } else if (queueSheetState.isCollapsed && restorePlayerFocusAfterQueue) {
-                    withFrameNanos { }
-                    if (bottomSheetState.isExpanded && controlsVisible) playPauseFocusRequester.requestFocus()
+                    queueFocusRequester.requestFocusWhenReady()
+                } else if (queueClosed && restorePlayerFocusAfterQueue) {
                     restorePlayerFocusAfterQueue = false
+                    if (bottomSheetState.isExpanded && controlsVisible) playPauseFocusRequester.requestFocusWhenReady()
                 }
             }
             val queueOpen by remember(queueSheetState, useLandscapeLayout) {
@@ -2421,9 +2421,7 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (showTopCollapseButton && onTopCollapse != null && !isTv && !isListenTogetherGuest &&
-                                                        platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
-                                                    ) {
+                                                    if (onTopCollapse != null && !isTv) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
@@ -3462,18 +3460,6 @@ fun PlayerScreen(
                         LoadingScreen()
                     }
 
-                    if (showDeviceConnectSheet) {
-                        PlayerControlColors {
-                            platform.DeviceConnectSheet(
-                                onDismiss = { showDeviceConnectSheet = false },
-                                onNavigateToIntegrations = {
-                                    showDeviceConnectSheet = false
-                                    onNavigateToIntegrations()
-                                },
-                            )
-                        }
-                    }
-
                     if (useLandscapeLayout) {
                         Box(
                             Modifier
@@ -3563,6 +3549,18 @@ fun PlayerScreen(
                                     onStopAtEndOfPlaylist = { fadeOut -> playerConnection?.stopAtEndOfPlaylist(fadeOut) },
                                     onCancelTimer = { playerConnection?.cancelSleepTimer() },
                                 )
+                            }
+
+                            if (showDeviceConnectSheet) {
+                                PlayerControlColors {
+                                    platform.DeviceConnectSheet(
+                                        onDismiss = { showDeviceConnectSheet = false },
+                                        onNavigateToIntegrations = {
+                                            showDeviceConnectSheet = false
+                                            onNavigateToIntegrations()
+                                        },
+                                    )
+                                }
                             }
 
                             PopupVisibility(visible = showLyricsMenu) {

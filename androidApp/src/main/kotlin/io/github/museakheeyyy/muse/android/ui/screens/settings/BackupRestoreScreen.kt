@@ -193,6 +193,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.restore_stage_veri
 import io.github.museakheeyyy.muse.shared.generated.resources.spotify_import_skipped_playlists
 import io.github.museakheeyyy.muse.shared.generated.resources.unknown
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_music
+import io.github.museakheeyyy.muse.shared.musiclink.PendingPlaylistImport
 import io.github.museakheeyyy.muse.shared.playlistimport.AppleMusicPlaylistImporter
 import io.github.museakheeyyy.muse.shared.playlistimport.CsvColumnMapping
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportErrorKey
@@ -694,6 +695,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     }.getOrThrow()
             },
         )
+    }
+
+    val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    LaunchedEffect(pendingPlaylistLink, controlsEnabled) {
+        if (pendingPlaylistLink != null && controlsEnabled) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
     }
 
     LaunchedEffect(Unit) {

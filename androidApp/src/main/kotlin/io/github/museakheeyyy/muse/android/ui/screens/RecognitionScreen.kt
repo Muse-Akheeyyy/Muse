@@ -186,6 +186,7 @@ import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.HistoryEntryGroupPosition
 import io.github.museakheeyyy.muse.shared.ui.components.InlineSearchField
+import io.github.museakheeyyy.muse.shared.ui.components.focusOutline
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.sliders.rememberWavePhase
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -196,6 +197,7 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.Screen
 import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
 import io.github.museakheeyyy.muse.shared.ui.theme.morphSafe
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
+import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -366,7 +368,8 @@ fun RecognitionScreen(
                 .toDp()
         }
     val chromeAboveContent = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp + 16.dp
-    val topEmptySpace = (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
+    // Centring the hero on a short TV screen would push its message under the mini player, where a remote can't scroll it out.
+    val topEmptySpace = if (isTv) 0.dp else (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
@@ -609,7 +612,9 @@ private fun RecognitionHistoryRow(
             Modifier
                 .fillMaxWidth()
                 .padding(vertical = 1.dp)
+                .focusOutline(shape)
                 .clip(shape)
+                .tvRowActions()
                 .clickable(enabled = playable, onClick = onPlay),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -853,7 +858,7 @@ private fun RecognitionHero(
                             .then(
                                 if (kind == HeroKind.Capture) {
                                     Modifier
-                                        .tvFocusHighlight(CircleShape)
+                                        .tvFocusHighlight(CircleShape, outlined = true)
                                         .semantics { contentDescription = captureLabel }
                                         .clickable(role = Role.Button, onClickLabel = captureLabel, onClick = onCapture)
                                 } else {

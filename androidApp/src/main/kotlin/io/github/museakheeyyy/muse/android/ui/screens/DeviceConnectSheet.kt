@@ -11,7 +11,6 @@ package io.github.museakheeyyy.muse.android.ui.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SheetValue
@@ -32,6 +31,7 @@ import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
 import io.github.museakheeyyy.muse.shared.cast.CastState
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.components.ConnectedDevicesContent
+import io.github.museakheeyyy.muse.shared.ui.components.animateSettledContentSize
 import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.settings.DeviceConnectSettingsHost
 import kotlinx.coroutines.launch
@@ -74,16 +74,14 @@ fun PlayerDeviceConnectSheet(
         }
     }
 
-    AdaptiveModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        sheetState =
-            rememberModalSheetState(
-                initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-            ),
-    ) {
+    val sheetState =
+        rememberModalSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
+    AdaptiveModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
         ConnectedDevicesContent(
-            modifier = Modifier.fillMaxHeight(),
+            modifier = Modifier.animateSettledContentSize(sheetState),
             devices = castDevices,
             castState = castState,
             onDeviceClick = { playerConnection?.castTo(it) },

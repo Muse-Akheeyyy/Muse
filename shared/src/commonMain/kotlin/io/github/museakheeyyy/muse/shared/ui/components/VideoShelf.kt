@@ -29,6 +29,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.more_options
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
+import io.github.museakheeyyy.muse.shared.ui.tv.tvCarouselItem
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import org.jetbrains.compose.resources.stringResource
@@ -80,6 +81,7 @@ fun VideoShelf(
             }
             YTGridItem(
                 item = item,
+                modifier = Modifier.tvCarouselItem(state, index, carouselItemDrawInfo),
                 showDurationBadge = showDurationBadge,
                 onClick = { onItemClick(item) },
                 onLongClick = onItemLongClick?.let { callback -> { callback(item) } },
