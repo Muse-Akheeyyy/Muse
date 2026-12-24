@@ -1,3 +1,21 @@
+---v1.0.17
+# 🎧 Muse 1.0.17
+Synced with upstream through 24 December, with Spotify and Apple Music links in search, live typing suggestions, a redesigned crash screen, proper TV remote support and smoother playback.
+
+## ✨ What's new
+- 🔗 Paste a Spotify or Apple Music link into search to open the matching song; playlist links open the playlist importer (allow these domains in Android's link settings first)
+- ⌨️ Search suggestions load while you type, without showing the text you typed
+- 💥 Crash screens redesigned to match the app, with wallpaper colors on Android 12 and newer
+- 📺 TV apps now work properly with a remote, including queue menus and focus restore
+- 🔊 Sonos groups work across households, with group volume control and a clear message when UPnP is off
+
+## 🐛 Fixes
+- ⚡ Playback no longer recomposes and repaints the whole app every frame, so scrolling and the player stay smoother
+- 🎨 Artwork with embedded color profiles is handled correctly on Android
+- 📥 Spotify playlist imports retry temporary failures instead of stopping
+- 🎛️ Devices sheet matches the app theme and content height, and the player collapse button shows when Cast is hidden
+- 🔁 Stream recovery after SABR and 403 rejections is improved
+
 ---v1.0.16
 # 🎧 Muse 1.0.16
 Synced with upstream through 23 December, with a steadier queue screen, a working automatic-backup switch, refreshed Discord status and updated translations.

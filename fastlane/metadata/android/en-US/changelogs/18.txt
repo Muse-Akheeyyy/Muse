@@ -1,0 +1,7 @@
+Synced with upstream through 24 December.
+- Open Spotify and Apple Music links from search
+- Search suggestions load while typing
+- Crash screens redesigned to match the app
+- TV remote navigation fixed
+- Sonos groups across households
+- Smoother playback performance
