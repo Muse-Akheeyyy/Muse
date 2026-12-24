@@ -134,7 +134,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.containsNormalized
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource

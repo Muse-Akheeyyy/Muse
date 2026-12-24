@@ -88,7 +88,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.FocusOutlineProvider
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashLogsScreen
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashScreen
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashScreenshotHint
-import io.github.museakheeyyy.muse.shared.ui.crash.CrashScreenshotHintText
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashTheme
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashUpdate
 import io.github.museakheeyyy.muse.shared.ui.crash.CrashUpdateActions
@@ -99,8 +98,6 @@ import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.theme.morphSafe
 import io.github.museakheeyyy.muse.shared.ui.theme.orIfIllegible
 import io.github.museakheeyyy.muse.shared.ui.theme.themeColorScheme
-import io.github.museakheeyyy.muse.shared.ui.tv.tvHorizontalScrollFocus
-import io.github.museakheeyyy.muse.shared.ui.tv.tvVerticalScrollFocus
 import io.github.museakheeyyy.muse.shared.ui.utils.setText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job

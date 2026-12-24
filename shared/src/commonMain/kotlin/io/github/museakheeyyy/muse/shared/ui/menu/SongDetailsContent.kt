@@ -109,7 +109,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
 import io.github.museakheeyyy.muse.shared.utils.formatLoudness
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.parseAudienceCount
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import org.jetbrains.compose.resources.pluralStringResource
