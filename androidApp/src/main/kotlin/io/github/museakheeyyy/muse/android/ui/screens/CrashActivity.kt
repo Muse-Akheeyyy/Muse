@@ -73,9 +73,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_chec
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_error
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_install
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_no_updates
-import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_prompt_later
-import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_prompt_text
-import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_prompt_title
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_upload
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_upload_disclosure
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_upload_failed
