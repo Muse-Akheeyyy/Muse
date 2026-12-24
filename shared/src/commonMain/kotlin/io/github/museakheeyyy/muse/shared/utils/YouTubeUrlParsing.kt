@@ -9,8 +9,15 @@ private val partyCodePattern = Regex("^[A-Za-z0-9_-]{1,64}$")
 
 fun normalizeMetrolistShareUrl(text: String): String {
     val trimmed = text.trim()
-    if (trimmed.startsWith("muse://", ignoreCase = true)) {
-        val afterScheme = trimmed.substring("muse://".length).trimStart('/')
+    // Links shared by upstream use its scheme; accept both so they resolve here too.
+    val schemeLength =
+        when {
+            trimmed.startsWith("muse://", ignoreCase = true) -> "muse://".length
+            trimmed.startsWith("metrolist://", ignoreCase = true) -> "metrolist://".length
+            else -> 0
+        }
+    if (schemeLength > 0) {
+        val afterScheme = trimmed.substring(schemeLength).trimStart('/')
         if (afterScheme.startsWith("open?", ignoreCase = true)) {
             val decoded =
                 runCatching {
