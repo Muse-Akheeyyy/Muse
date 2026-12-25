@@ -515,7 +515,13 @@ val generateAndroidStrings =
 
 val generateLauncherAliases =
     tasks.register<GenerateLauncherAliasesTask>("generateLauncherAliases") {
-        icons.from(fileTree("src/main/res/mipmap-anydpi") { include("ic_launcher_*.xml") })
+        icons.from(
+            fileTree("src/main/res/mipmap-anydpi") {
+                include("ic_launcher_*.xml")
+                // Muse's default launcher alias is MainActivityLavenderLeap in the main manifest.
+                exclude("ic_launcher_lavender_leap.xml")
+            },
+        )
         // Older versions enabled these. Removing one leaves whoever still has it selected without a launcher icon.
         retiredAliases.addAll("MainActivityDefault", "MainActivityDynamic", "MainActivityDynamicBg")
     }
