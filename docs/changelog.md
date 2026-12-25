@@ -1,3 +1,22 @@
+---v1.0.18
+# 🎧 Muse 1.0.18
+Synced with upstream through 25 December, with smoother song swiping, better playlist imports, steadier playback and refreshed translations.
+
+## ✨ What's new
+- 👆 While swiping album artwork you can see the next song's info, with fewer visual glitches
+- 🏠 Home title now shows the app name and logo
+- 📥 Playlist imports tell different versions of a song apart (original, live, remix), so fewer wrong versions get imported
+- 🌍 Translations refreshed across many languages
+- 🎵 Signed-out songs can start playing without a PO token (low quality or no account), so playback starts faster
+
+## 🐛 Fixes
+- 🔁 Turning shuffle off puts queued songs back in their original order
+- ✅ Unchecking a song in a YouTube Music playlist now actually removes it
+- 📶 Playback prefetch sizes adapt to your connection speed, and crossfade works while linked to another device
+- 🎚️ Progress sliders are smoother, the system seek bar stays visible while scrubbing, and right-to-left languages keep controls left-to-right
+- 🎤 Song recognition no longer restarts listening when you return to the screen
+- 📺 Pull-to-refresh is off on more TV screens
+
 ---v1.0.17
 # 🎧 Muse 1.0.17
 Synced with upstream through 24 December, with Spotify and Apple Music links in search, live typing suggestions, a redesigned crash screen, proper TV remote support and smoother playback.

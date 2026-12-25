@@ -1,0 +1,7 @@
+Synced with upstream through 25 December.
+- See the next song's info while swiping album artwork
+- Playlist imports tell song versions apart
+- Shuffle-off keeps your queue order
+- Unchecking a playlist song now removes it
+- Faster signed-out playback starts
+- Refreshed translations
