@@ -25,7 +25,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -42,7 +41,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.app_name
-import io.github.museakheeyyy.muse.shared.generated.resources.logo_foreground
+import io.github.museakheeyyy.muse.shared.generated.resources.logo
 import io.github.museakheeyyy.muse.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
@@ -138,9 +137,8 @@ private fun SeasonalLogo(
     season: HolidaySeason?,
     modifier: Modifier,
 ) {
-    val logo = painterResource(Res.drawable.logo_foreground)
+    val logo = painterResource(Res.drawable.logo)
     val colorScheme = MaterialTheme.colorScheme
-    val tint = colorScheme.primary
     val onDark = LocalContentColor.current.luminance() > 0.5f
     val snow = if (onDark) LightIce else DarkIce
     val sparks = listOf(colorScheme.primary, colorScheme.tertiary, if (onDark) LightGold else DarkGold)
@@ -161,7 +159,7 @@ private fun SeasonalLogo(
             HolidaySeason.NEW_YEAR -> drawFireworks(progress.value, sparks)
             null -> Unit
         }
-        with(logo) { draw(size, colorFilter = ColorFilter.tint(tint)) }
+        with(logo) { draw(size) }
         if (season == HolidaySeason.CHRISTMAS) drawHat(hat)
     }
 }
