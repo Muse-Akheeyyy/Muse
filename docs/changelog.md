@@ -1,3 +1,10 @@
+---v1.0.19
+# 🎧 Muse 1.0.19
+Minor bug fixes and improvements following the 25 December update.
+
+## 🐛 Fixes
+- 🎨 Small fixes and polish throughout the app
+
 ---v1.0.18
 # 🎧 Muse 1.0.18
 Synced with upstream through 25 December, with smoother song swiping, better playlist imports, steadier playback and refreshed translations.
