@@ -104,6 +104,7 @@ import io.github.museakheeyyy.muse.shared.model.SortDirection
 import io.github.museakheeyyy.muse.shared.model.groupHistory
 import io.github.museakheeyyy.muse.shared.model.historyEntryTimeText
 import io.github.museakheeyyy.muse.shared.model.toggleDisplayedHistorySelection
+import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.CollapsingTopAppBar
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
@@ -126,6 +127,7 @@ import io.github.museakheeyyy.muse.shared.ui.selection.SelectionTopBar
 import io.github.museakheeyyy.muse.shared.ui.theme.MdSpacing
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
+import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -426,7 +428,7 @@ fun HistoryContent(
             }
         }
 
-        if (isPullToRefreshSupported && canRefresh) {
+        if (isPullToRefreshSupported && canRefresh && !LocalIsTv.current) {
             var userRefreshing by remember { mutableStateOf(false) }
             val isLoadingNow by rememberUpdatedState(isLoading)
             LaunchedEffect(userRefreshing) {

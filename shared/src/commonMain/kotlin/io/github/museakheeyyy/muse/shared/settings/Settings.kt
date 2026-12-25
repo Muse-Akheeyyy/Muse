@@ -406,6 +406,9 @@ class Settings(
     var androidActiveFontId by preference(AndroidActiveFontIdKey, "")
     var animatedGradient by preference(true)
     var appIcon by preference(AppIconKey, "ORIGINAL")
+    internal val hasSavedAppIcon: Boolean
+        get() = settings.hasKey(AppIconKey)
+
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
 
     var showMiniplayer by preference(false)

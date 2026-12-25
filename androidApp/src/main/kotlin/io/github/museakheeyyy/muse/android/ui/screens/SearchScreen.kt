@@ -576,7 +576,7 @@ fun SearchScreen(
                             if (voiceSearchEnabled) {
                                 launchVoiceSearch
                             } else {
-                                { navigator.navigate(Screen.Recognition) }
+                                { navigator.openRecognition() }
                             },
                         focusRequester = focusRequester,
                         searchBarEndPadding = searchBarEndPadding,
@@ -596,7 +596,7 @@ fun SearchScreen(
             ) {
                 FloatingActionButton(
                     modifier = Modifier.tvFloatingButton(),
-                    onClick = { navigator.navigate(Screen.Recognition) },
+                    onClick = { navigator.openRecognition() },
                     shape = RoundedCornerShape(12.dp),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

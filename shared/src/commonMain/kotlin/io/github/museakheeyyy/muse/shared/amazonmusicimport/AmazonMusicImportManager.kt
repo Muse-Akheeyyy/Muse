@@ -8,6 +8,7 @@ import io.github.museakheeyyy.muse.shared.playlistimport.ImportErrorKey
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportException
 import io.github.museakheeyyy.muse.shared.playlistimport.ImportedPlaylistData
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportManager
+import io.github.museakheeyyy.muse.shared.playlistimport.amazonTrack
 import io.github.museakheeyyy.muse.shared.playlistimport.importJson
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -125,12 +126,7 @@ class AmazonMusicImportManager internal constructor(
 
         val root = importJson.parseToJsonElement(body).jsonObject
         val tracksArray = root["tracks"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
-        for (item in tracksArray) {
-            val obj = item.jsonObject
-            val title = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-            val artistName = obj["artist"]?.jsonPrimitive?.content?.trim() ?: ""
-            tracks += PlaylistImportManager.CsvTrack(title, artistName, null)
-        }
+        tracksArray.mapNotNullTo(tracks) { it.jsonObject.amazonTrack() }
         onProgress(tracks.size, tracks.size)
 
         if (playlist.trackCount > PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)

@@ -83,6 +83,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_chec
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_date
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_digest_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_download_failed
+import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_downloading_title
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_error
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_force_install
 import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_install
@@ -101,6 +102,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_vers
 import io.github.museakheeyyy.muse.shared.generated.resources.general
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_notification_access_summary
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_release_overview
+import io.github.museakheeyyy.muse.shared.generated.resources.settings_share_apk_summary
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_share_site_summary
 import io.github.museakheeyyy.muse.shared.generated.resources.update_pending
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_auto_check
@@ -113,6 +115,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.updates_checking
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_date
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_digest_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_download_failed
+import io.github.museakheeyyy.muse.shared.generated.resources.updates_downloading_title
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_error
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_force_install
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_install
@@ -137,6 +140,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.updates_release_da
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_release_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_retry
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_root_unavailable
+import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_apk
+import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_apk_error
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_app
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_site
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_shizuku_denied
@@ -157,6 +162,8 @@ import io.github.museakheeyyy.muse.shared.update.followsNightlyUpdates
 import io.github.museakheeyyy.muse.shared.utils.FileSizeUnits
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
 import io.github.museakheeyyy.muse.shared.utils.formatFileSize
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -481,7 +488,8 @@ fun UpdateDetailsScreen(
 
     val current = state
     val release = current.release
-    val installing = current is AppUpdateState.Downloading || (current as? AppUpdateState.Downloaded)?.installing == true
+    val downloading = current is AppUpdateState.Downloading
+    val installing = (current as? AppUpdateState.Downloaded)?.installing == true
     val title =
         when {
             current is AppUpdateState.Error -> {
@@ -514,6 +522,10 @@ fun UpdateDetailsScreen(
                         stringResource(if (crashRecovery) Res.string.crash_updates_error else Res.string.updates_error)
                     }
                 }
+            }
+
+            downloading -> {
+                stringResource(if (crashRecovery) Res.string.crash_updates_downloading_title else Res.string.updates_downloading_title)
             }
 
             installing -> {
@@ -667,14 +679,14 @@ fun UpdateDetailsScreen(
             ) {
                 Text(title, style = MaterialTheme.typography.headlineLarge)
 
-                if (installing || current is AppUpdateState.Checking) {
+                if (downloading || installing || current is AppUpdateState.Checking) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (current is AppUpdateState.Downloading) {
                             LinearWavyProgressIndicator(progress = { current.progress / 100f }, modifier = Modifier.fillMaxWidth())
                         } else {
                             LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
-                        if (installing) {
+                        if (downloading || installing) {
                             val waitingForInstaller = current is AppUpdateState.Downloaded && current.installing
                             Text(
                                 text =
