@@ -100,7 +100,6 @@ import io.github.museakheeyyy.muse.shared.settings.FontOption
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.state.applyContentRegion
 import io.github.museakheeyyy.muse.shared.state.contentCountryCodes
-import io.github.museakheeyyy.muse.shared.ui.settings.AppIcon
 import io.github.museakheeyyy.muse.shared.ui.settings.PlayerLyricsSettingsPreview
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsChangeEffect
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsChoice
