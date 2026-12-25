@@ -51,7 +51,7 @@ import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.playback.PlayerConnection
 import io.github.museakheeyyy.muse.android.ui.component.rememberMetroEqProfilePicker
 import io.github.museakheeyyy.muse.android.ui.components.AppIconSelectorDialog
-import io.github.museakheeyyy.muse.android.ui.components.getRegionFilteredAppIcons
+import io.github.museakheeyyy.muse.android.ui.components.getAvailableAppIcons
 import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissionGate
 import io.github.museakheeyyy.muse.android.ui.player.CanvasCache
 import io.github.museakheeyyy.muse.android.ui.screens.settings.AndroidAboutScreen
@@ -111,7 +111,6 @@ import io.github.museakheeyyy.muse.shared.ui.settings.SharedSettingsScreen
 import io.github.museakheeyyy.muse.shared.ui.settings.settingsHomeSections
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberFileSizeFormatter
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -153,7 +152,7 @@ fun SettingsScreen(
     val appUpdateState by AppUpdateManager.state.collectAsState()
     val configuration = LocalConfiguration.current
     var availableAppIcons by remember(context, configuration) {
-        mutableStateOf(getRegionFilteredAppIcons(context))
+        mutableStateOf(getAvailableAppIcons(context))
     }
     val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
@@ -349,7 +348,7 @@ fun SettingsScreen(
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
                     updateStorageStats()
-                    availableAppIcons = getRegionFilteredAppIcons(context)
+                    availableAppIcons = getAvailableAppIcons(context)
                 }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -473,7 +472,7 @@ fun SettingsScreen(
                             SettingsHostChoice.APP_ICON to appIconChoices,
                         ),
                     onAppIconClick = {
-                        availableAppIcons = getRegionFilteredAppIcons(context)
+                        availableAppIcons = getAvailableAppIcons(context)
                         showAppIconDialog = true
                     },
                     onHostChoiceSelected = { choice, selected ->

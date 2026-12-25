@@ -39,7 +39,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -152,6 +151,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
 import io.github.museakheeyyy.muse.shared.ui.components.TopPlaylistOrderControls
+import io.github.museakheeyyy.muse.shared.ui.components.TouchPullToRefreshBox
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.libraryCover
 import io.github.museakheeyyy.muse.shared.ui.components.rememberDownloadPlaylistFilter
@@ -862,7 +862,7 @@ fun AutoPlaylistScreen(
             }
         },
     ) { paddingValues ->
-        PullToRefreshBox(
+        TouchPullToRefreshBox(
             isRefreshing = userRefreshing,
             onRefresh = {
                 if (isLikedCollection && !userRefreshing) {

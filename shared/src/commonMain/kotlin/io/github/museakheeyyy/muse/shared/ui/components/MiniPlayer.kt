@@ -471,7 +471,7 @@ fun MiniPlayer(
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.Absolute.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IconButton(
@@ -527,8 +527,7 @@ fun MiniPlayer(
                             .drawWithContent {
                                 drawContent()
                                 val width = size.width * progress()
-                                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
-                                drawRect(progressColor, topLeft = Offset(left, 0f), size = Size(width, size.height))
+                                drawRect(progressColor, size = Size(width, size.height))
                             },
                 )
             }

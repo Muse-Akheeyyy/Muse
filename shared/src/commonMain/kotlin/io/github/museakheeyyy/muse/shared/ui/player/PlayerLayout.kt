@@ -183,6 +183,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.lyrics.contextLyricsText
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.resolveLyricsTextColor
 import io.github.museakheeyyy.muse.shared.ui.components.nextArtworkUrl
+import io.github.museakheeyyy.muse.shared.ui.components.nextQueueItem
 import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.components.playerAccentContainerColor
 import io.github.museakheeyyy.muse.shared.ui.components.playerAccentContentColor
@@ -191,6 +192,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.playerControlContentColo
 import io.github.museakheeyyy.muse.shared.ui.components.playerInactiveControlContainerColor
 import io.github.museakheeyyy.muse.shared.ui.components.playerOnAccentContentColor
 import io.github.museakheeyyy.muse.shared.ui.components.previousArtworkUrl
+import io.github.museakheeyyy.muse.shared.ui.components.previousQueueItem
 import io.github.museakheeyyy.muse.shared.ui.components.previousTrackFromSwipe
 import io.github.museakheeyyy.muse.shared.ui.components.rememberTrackMarquee
 import io.github.museakheeyyy.muse.shared.ui.components.usesAdaptiveMonochromePlayerControls
@@ -468,6 +470,9 @@ internal fun TabletPlayerContent(
                                     canNavigateNext = uiState.canSkipNext,
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
+                                    previousSong = uiState.previousQueueItem(),
+                                    nextSong = uiState.nextQueueItem(),
+                                    downloadedSongIds = platform.downloadedSongIds(),
                                     trackKey =
                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
@@ -495,13 +500,20 @@ internal fun TabletPlayerContent(
                                             visible = seekFeedbackVisible,
                                         )
                                     },
-                                    adjacentArtwork = { url ->
-                                        AsyncImage(
-                                            url = url,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
+                                    adjacentArtwork = { url, artworkModifier, songPreview ->
+                                        Box(
                                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                        )
+                                        ) {
+                                            url?.let {
+                                                AsyncImage(
+                                                    url = it,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = artworkModifier.fillMaxSize(),
+                                                )
+                                            }
+                                            songPreview()
+                                        }
                                     },
                                 ) {
                                     if (!showVideoSurface) {
@@ -1484,6 +1496,9 @@ internal fun LandscapePlayerContent(
                                     canNavigateNext = uiState.canSkipNext,
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
+                                    previousSong = uiState.previousQueueItem(),
+                                    nextSong = uiState.nextQueueItem(),
+                                    downloadedSongIds = platform.downloadedSongIds(),
                                     trackKey =
                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
@@ -1520,11 +1535,8 @@ internal fun LandscapePlayerContent(
                                             visible = seekFeedbackVisible,
                                         )
                                     },
-                                    adjacentArtwork = { url ->
-                                        AsyncImage(
-                                            url = url,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
+                                    adjacentArtwork = { url, artworkModifier, songPreview ->
+                                        Box(
                                             modifier =
                                                 if (usesFullscreenThumbnail || usesCanvasThumbnail) {
                                                     Modifier.fillMaxSize()
@@ -1533,7 +1545,17 @@ internal fun LandscapePlayerContent(
                                                         .fillMaxSize()
                                                         .clip(RoundedCornerShape(PlayerArtworkCornerRadius))
                                                 },
-                                        )
+                                        ) {
+                                            url?.let {
+                                                AsyncImage(
+                                                    url = it,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = artworkModifier.fillMaxSize(),
+                                                )
+                                            }
+                                            songPreview()
+                                        }
                                     },
                                 ) {
                                     if (!showVideoSurface && !usesFullscreenThumbnail && !usesCanvasThumbnail) {

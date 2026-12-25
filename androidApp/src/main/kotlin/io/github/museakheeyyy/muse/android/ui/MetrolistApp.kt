@@ -213,6 +213,7 @@ import io.github.museakheeyyy.muse.android.ui.screens.RecognitionHistoryScreen
 import io.github.museakheeyyy.muse.android.ui.screens.RecognitionScreen
 import io.github.museakheeyyy.muse.android.ui.screens.SearchScreen
 import io.github.museakheeyyy.muse.android.ui.screens.SettingsScreen
+import io.github.museakheeyyy.muse.android.ui.screens.openRecognition
 import io.github.museakheeyyy.muse.android.ui.screens.settings.AndroidAboutScreen
 import io.github.museakheeyyy.muse.android.ui.screens.settings.AndroidAutoScreen
 import io.github.museakheeyyy.muse.android.ui.screens.settings.AndroidWrappedScreen
@@ -318,6 +319,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.BottomSheet
 import io.github.museakheeyyy.muse.shared.ui.components.DISMISSED_ANCHOR
 import io.github.museakheeyyy.muse.shared.ui.components.DynamicNotificationPill
 import io.github.museakheeyyy.muse.shared.ui.components.EXPANDED_ANCHOR
+import io.github.museakheeyyy.muse.shared.ui.components.HomeTitle
 import io.github.museakheeyyy.muse.shared.ui.components.LocalDownloadedSongIds
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistSaveFeedback
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistSnackbarHost
@@ -341,6 +343,7 @@ import io.github.museakheeyyy.muse.shared.ui.menu.settingsPage
 import io.github.museakheeyyy.muse.shared.ui.mobile.rememberSongsPlaylistAdder
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveFormFactor
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveHeightBreakpoint
+import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.DesktopContentMaxWidth
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalAlbumArtworkSource
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalContentObscured
@@ -1431,7 +1434,7 @@ fun MetrolistApp(
                                 navigationSuiteType = navigationSuiteType,
                                 navigationVisible = shouldShowNavigationBar,
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
-                                onSearchLongClick = { navigator.navigate(Screen.Recognition) },
+                                onSearchLongClick = { navigator.openRecognition() },
                                 floatingNavigation = useFloatingNavBar,
                                 onFloatingNavigationOccupiedHeightChanged = {
                                     floatingNavBarHeight = it
@@ -1539,37 +1542,40 @@ fun MetrolistApp(
                                                 enter = if (navigationMotion.enabled) fadeIn(topBarEffectsSpec) else EnterTransition.None,
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
+                                                val isOffline = !playbackNetworkState.connected
+                                                // Offline the update cannot be fetched anyway, and the account badge still shows it.
+                                                val showUpdateWarning =
+                                                    hasPendingUpdate && displayedTopBarRoute == Screen.Home && !isOffline
+                                                // On phones the status text needs the space the app name would take.
+                                                val showAppName =
+                                                    adaptiveLayout.widthBreakpoint != AdaptiveWidthBreakpoint.COMPACT ||
+                                                        !(showUpdateWarning || (isOffline && useFloatingTopBar))
                                                 val topBarTitle: @Composable () -> Unit = {
                                                     AppTitleWithUpdateWarning(
-                                                        title =
+                                                        title = {
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    HomeTitle(showName = showAppName)
                                                                 }
 
                                                                 Screen.Library -> {
-                                                                    stringResource(Res.string.filter_library)
+                                                                    TopBarTitle(stringResource(Res.string.filter_library))
                                                                 }
 
                                                                 Screen.EasterEgg -> {
-                                                                    stringResource(Res.string.mysterious_fourth_tab)
+                                                                    TopBarTitle(
+                                                                        stringResource(Res.string.mysterious_fourth_tab),
+                                                                    )
                                                                 }
 
-                                                                else -> {
-                                                                    ""
-                                                                }
-                                                            },
-                                                        // Offline the update cannot be fetched anyway, and the account badge still shows it.
-                                                        showWarning =
-                                                            hasPendingUpdate &&
-                                                                displayedTopBarRoute == Screen.Home &&
-                                                                playbackNetworkState.connected,
+                                                                else -> {}
+                                                            }
+                                                        },
+                                                        showWarning = showUpdateWarning,
                                                     )
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
-                                                    if (displayedTopBarRoute == Screen.Home &&
-                                                        !playbackNetworkState.connected
-                                                    ) {
+                                                    if (displayedTopBarRoute == Screen.Home && isOffline) {
                                                         Text(
                                                             stringResource(Res.string.offline_mode),
                                                             maxLines = 1,
@@ -2272,17 +2278,22 @@ private fun TopBarProfileAvatar(
 }
 
 @Composable
+private fun TopBarTitle(text: String) {
+    Text(
+        text = text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.titleLargeEmphasized,
+    )
+}
+
+@Composable
 private fun AppTitleWithUpdateWarning(
-    title: String,
+    title: @Composable () -> Unit,
     showWarning: Boolean,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLargeEmphasized,
-        )
+        title()
         if (showWarning) {
             Text(
                 text = stringResource(Res.string.updates_pending_parenthetical),
@@ -2611,7 +2622,7 @@ fun getEntryProvider(
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
-                onNavigateToRecognition = { navigator.navigate(Screen.Recognition) },
+                onNavigateToRecognition = { navigator.openRecognition() },
                 onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }

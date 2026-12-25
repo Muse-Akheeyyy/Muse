@@ -309,6 +309,7 @@
         <activity-alias
             android:name=".MainActivityLavenderLeap"
             android:enabled="true"
+            tools:replace="android:enabled"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_lavender_leap"
             android:label="${appLabel}"
@@ -468,9 +469,14 @@
         </activity-alias>
 
         <service
-            android:name="io.github.museakheeyyy.muse.shared.youtube.playback.PoTokenService"
+            android:name="io.github.museakheeyyy.muse.shared.youtube.playback.MetrolistPoTokenService"
             android:exported="false"
             android:process=":potoken" />
+
+        <!-- Replaced by MetrolistPoTokenService. -->
+        <service
+            android:name="com.metrolist.innertubex.extraction.potoken.WebViewPoTokenService"
+            tools:node="remove" />
 
         <service
             android:name="io.github.museakheeyyy.muse.android.playlistimport.AndroidPlaylistImportService"
