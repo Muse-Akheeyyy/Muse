@@ -127,7 +127,6 @@ import io.github.museakheeyyy.muse.shared.ui.selection.SelectionTopBar
 import io.github.museakheeyyy.muse.shared.ui.theme.MdSpacing
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
