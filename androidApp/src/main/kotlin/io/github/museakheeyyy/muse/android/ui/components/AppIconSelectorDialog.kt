@@ -70,7 +70,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.Dialog
 import io.github.museakheeyyy.muse.shared.utils.isArabRegion
 import org.jetbrains.compose.resources.stringResource
 
-internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
+internal fun getAvailableAppIcons(context: Context): List<AppIcon> {
     val telephony = context.getSystemService(TelephonyManager::class.java)
     val telephonyFeature =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
