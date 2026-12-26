@@ -341,8 +341,6 @@ internal fun PodcastLibraryScreen(
                     itemsIndexed(filteredDownloaded, key = { _, song -> "downloaded_${song.song.id}" }) { index, song ->
                         PodcastLibraryEpisodeRow(
                             song = song,
-                            isActive = currentSong?.id == song.song.id,
-                            isPlaying = isPlaying,
                             onClick = {
                                 playerConnection?.playQueue(
                                     filteredDownloaded.map { it.toSongItem() },
@@ -709,8 +707,6 @@ private fun DownloadSortHeader(
 @Composable
 private fun PodcastLibraryEpisodeRow(
     song: Song,
-    isActive: Boolean,
-    isPlaying: Boolean,
     onClick: () -> Unit,
     onPlayNext: () -> Unit,
     onDownload: (() -> Unit)?,

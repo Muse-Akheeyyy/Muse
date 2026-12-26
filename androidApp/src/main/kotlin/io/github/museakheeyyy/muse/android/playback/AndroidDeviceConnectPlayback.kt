@@ -16,6 +16,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.playback_unable_to_play_queued_track
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.isVideoSong
+import io.github.museakheeyyy.muse.shared.model.playlistOccurrenceIdentity
 import io.github.museakheeyyy.muse.shared.playback.MusicQueueSnapshot
 import io.github.museakheeyyy.muse.shared.playback.PlaybackSeekSource
 import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleManager
@@ -31,6 +32,17 @@ import java.io.IOException
 import kotlin.math.abs
 
 internal fun shouldClearPersistedPlaybackForAppliedQueue(queue: MusicQueueSnapshot): Boolean = queue.displayedItems.isEmpty()
+
+// Device Connect omits transient playlist ids, so compare the ordered occurrences instead.
+private fun MusicQueueSnapshot.hasSameMixingOrder(other: MusicQueueSnapshot): Boolean =
+    isShuffled == other.isShuffled && originalIndices == other.originalIndices &&
+        displayedItems.size == other.displayedItems.size &&
+        displayedItems.indices.all {
+            val before = displayedItems[it]
+            val after = other.displayedItems[it]
+            before.id == after.id && before.queueSourceTitle == after.queueSourceTitle &&
+                before.playlistOccurrenceIdentity() == after.playlistOccurrenceIdentity()
+        }
 
 internal fun shouldClearPersistedPlaybackForControllerState(
     previous: DcLocalPlaybackState?,
@@ -170,7 +182,10 @@ internal class AndroidDeviceConnectPlayback(
                 queue.setTitle(desired.title)
                 queue.applyRemoteRecommendationLock(desired.recommendationsLocked)
                 repeatMode.value = desired.repeatMode.toPlayerRepeatMode()
-                if (trackChanged || previousQueue != desiredQueue) player.restoreQueue(desiredQueue, currentTrackChanged = trackChanged)
+                if (trackChanged || previousQueue != desiredQueue) {
+                    if (player.mixingOrigin != null && !previousQueue.hasSameMixingOrder(desiredQueue)) player.mixingOrigin = null
+                    player.restoreQueue(desiredQueue, currentTrackChanged = trackChanged)
+                }
                 shuffleModeEnabled.value = player.isShuffleEnabled
                 player.setPlaybackSpeed(desired.speed)
                 desired.pitch?.let(player::setPlaybackPitch)

@@ -253,7 +253,6 @@ fun SearchContent(
     currentSongId: String? = null,
     isPlaying: Boolean = false,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     onShuffleClick: (YTItem) -> Unit = {},
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
@@ -287,7 +286,6 @@ fun SearchContent(
                             onItemLongClick = onItemLongClick,
                             text = text,
                             bottomContentPadding = contentPadding.calculateBottomPadding(),
-                            isWide = isWide,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -330,7 +328,6 @@ fun SearchContent(
                             bottomContentPadding = contentPadding.calculateBottomPadding(),
                             isWide = isWide,
                             onArtistClick = onArtistClick,
-                            onAlbumClick = onAlbumClick,
                             onShuffleClick = onShuffleClick,
                             onMixClick = onMixClick,
                             itemContainer = itemContainer,
@@ -725,7 +722,6 @@ private fun SearchSuggestionsList(
     onItemLongClick: (YTItem) -> Unit,
     text: SearchContentText,
     bottomContentPadding: Dp = 0.dp,
-    isWide: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val querySuggestions =
@@ -796,7 +792,6 @@ private fun SearchSuggestionsList(
                     Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                         SearchRecommendationRow(
                             item = item,
-                            index = index,
                             text = text,
                             shape = searchListItemShape(index, recommendedItems.size),
                             onClick = { onItemClick(item) },
@@ -892,7 +887,6 @@ private fun SearchSuggestionRow(
 @Composable
 private fun SearchRecommendationRow(
     item: YTItem,
-    index: Int,
     text: SearchContentText,
     shape: RoundedCornerShape,
     onClick: () -> Unit,
@@ -1018,7 +1012,6 @@ private fun SearchResultsList(
     bottomContentPadding: Dp = 0.dp,
     isWide: Boolean = false,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     onShuffleClick: (YTItem) -> Unit = {},
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
@@ -1155,26 +1148,23 @@ private fun SearchResultsList(
             }) { _, item ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
-                        SearchEnterMotion {
-                            SearchResultGroup(
-                                items = listOf(item),
-                                onItemClick = onItemClick,
-                                onVideoItemClick = onVideoItemClick,
-                                onItemLongClick = onItemLongClick,
-                                onPlaylistPlay = onPlaylistPlay,
-                                onSongSave = onSongSave,
-                                currentSongId = currentSongId,
-                                isPlaying = isPlaying,
-                                text = text,
-                                onArtistClick = onArtistClick,
-                                onAlbumClick = onAlbumClick,
-                                onShuffleClick = onShuffleClick,
-                                onMixClick = onMixClick,
-                                itemContainer = itemContainer,
-                                onAlbumPlay = onAlbumPlay,
-                                isWide = isWide,
-                            )
-                        }
+                        SearchResultGroup(
+                            items = listOf(item),
+                            onItemClick = onItemClick,
+                            onVideoItemClick = onVideoItemClick,
+                            onItemLongClick = onItemLongClick,
+                            onPlaylistPlay = onPlaylistPlay,
+                            onSongSave = onSongSave,
+                            currentSongId = currentSongId,
+                            isPlaying = isPlaying,
+                            text = text,
+                            onArtistClick = onArtistClick,
+                            onShuffleClick = onShuffleClick,
+                            onMixClick = onMixClick,
+                            itemContainer = itemContainer,
+                            onAlbumPlay = onAlbumPlay,
+                            isWide = isWide,
+                        )
                     }
                 }
             }
@@ -1218,7 +1208,6 @@ private fun SearchResultsList(
                                         isPlaying = isPlaying,
                                         text = text,
                                         onArtistClick = onArtistClick,
-                                        onAlbumClick = onAlbumClick,
                                         onShuffleClick = onShuffleClick,
                                         onMixClick = onMixClick,
                                         itemContainer = itemContainer,
@@ -1252,7 +1241,6 @@ private fun TopResultCard(
     currentSongId: String?,
     isPlaying: Boolean,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     onShuffleClick: (YTItem) -> Unit = {},
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit,
@@ -1962,7 +1950,6 @@ private fun SearchResultGroup(
     text: SearchContentText,
     title: String? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     onShuffleClick: (YTItem) -> Unit = {},
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
@@ -1975,7 +1962,7 @@ private fun SearchResultGroup(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (!title.isNullOrBlank()) {
-            SectionHeader(title = title, isWide = isWide)
+            SectionHeader(title = title)
         }
 
         if (!isTopResults && title != null && items.isVideoShelf()) {
@@ -1988,7 +1975,6 @@ private fun SearchResultGroup(
                 currentSongId = rememberUpdatedState(currentSongId),
                 isPlaying = rememberUpdatedState(isPlaying),
                 onArtistClick = onArtistClick,
-                onAlbumClick = onAlbumClick,
             )
         } else if (isTopResults && items.isNotEmpty()) {
             val mainItem = items.first()
@@ -2005,7 +1991,6 @@ private fun SearchResultGroup(
                 currentSongId = currentSongId,
                 isPlaying = isPlaying,
                 onArtistClick = onArtistClick,
-                onAlbumClick = onAlbumClick,
                 onShuffleClick = onShuffleClick,
                 onMixClick = onMixClick,
                 itemContainer = itemContainer,
@@ -2018,16 +2003,13 @@ private fun SearchResultGroup(
                     itemContainer(item) {
                         SearchResultItem(
                             item = item,
-                            textData = text,
                             currentSongId = currentSongId,
                             isPlaying = isPlaying,
                             onClick = { onItemClick(item) },
                             onMenuClick = { onItemLongClick(item) },
                             onArtistClick = onArtistClick,
-                            onAlbumClick = onAlbumClick,
                             modifier = Modifier.padding(horizontal = 8.dp),
                             isWide = isWide,
-                            onAlbumPlay = onAlbumPlay?.let { play -> { (item as? AlbumItem)?.let(play) } },
                         )
                     }
                 }
@@ -2037,16 +2019,13 @@ private fun SearchResultGroup(
                 itemContainer(item) {
                     SearchResultItem(
                         item = item,
-                        textData = text,
                         currentSongId = currentSongId,
                         isPlaying = isPlaying,
                         onClick = { onItemClick(item) },
                         onMenuClick = { onItemLongClick(item) },
                         onArtistClick = onArtistClick,
-                        onAlbumClick = onAlbumClick,
                         modifier = Modifier.padding(horizontal = 8.dp),
                         isWide = isWide,
-                        onAlbumPlay = onAlbumPlay?.let { play -> { (item as? AlbumItem)?.let(play) } },
                     )
                 }
             }
@@ -2142,16 +2121,13 @@ private fun SearchResultItemPlaceholder() {
 @Composable
 private fun SearchResultItem(
     item: YTItem,
-    textData: SearchContentText,
     currentSongId: String?,
     isPlaying: Boolean,
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
     isWide: Boolean = false,
-    onAlbumPlay: (() -> Unit)? = null,
 ) {
     val isCurrentSong = item is SongItem && item.id == currentSongId
 
@@ -2160,12 +2136,10 @@ private fun SearchResultItem(
         onClick = onClick,
         onShowMenu = { onMenuClick() },
         onArtistClick = onArtistClick,
-        onAlbumClick = onAlbumClick,
         isCurrent = isCurrentSong,
         isPlaying = isPlaying,
         modifier = modifier,
         clickableMetadata = isWide,
-        onAlbumPlay = onAlbumPlay,
     )
 }
 
@@ -2173,7 +2147,6 @@ private fun SearchResultItem(
 private fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
-    isWide: Boolean = false,
 ) {
     val titleStyle = MaterialTheme.typography.headlineMediumEmphasized
     val rowHeight = 64.dp

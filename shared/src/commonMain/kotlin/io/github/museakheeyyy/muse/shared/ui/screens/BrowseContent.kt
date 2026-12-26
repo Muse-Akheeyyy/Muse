@@ -64,7 +64,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.browse
 import io.github.museakheeyyy.muse.shared.generated.resources.loading
 import io.github.museakheeyyy.muse.shared.generated.resources.nothing_to_show
 import io.github.museakheeyyy.muse.shared.generated.resources.retry
-import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.BrowseItem
 import io.github.museakheeyyy.muse.shared.model.BrowsePageData
 import io.github.museakheeyyy.muse.shared.model.EpisodeItem
@@ -74,7 +73,6 @@ import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.canonicalHomeItemId
 import io.github.museakheeyyy.muse.shared.model.homeSectionLayout
 import io.github.museakheeyyy.muse.shared.model.playableSongs
-import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.GenreCard
@@ -111,8 +109,6 @@ fun BrowseContent(
     currentSongId: State<String?> = remember { mutableStateOf(null) },
     isPlaying: State<Boolean> = remember { mutableStateOf(false) },
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
-    onAlbumPlay: ((AlbumItem) -> Unit)? = null,
     isItemEnabled: (YTItem) -> Boolean = { true },
     headerContent: (@Composable () -> Unit)? = null,
     songContainer: @Composable (SongItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
@@ -380,8 +376,6 @@ fun BrowseContent(
                                                 onLongClick = menu,
                                                 onShowMenu = menu,
                                                 onArtistClick = onArtistClick.takeIf { enabled },
-                                                onAlbumClick = onAlbumClick.takeIf { enabled },
-                                                onAlbumPlay = onAlbumPlay?.let { play -> (item as? AlbumItem)?.let { { play(it) } } },
                                                 isCurrent = playback.isCurrent,
                                                 isPlaying = playback.isPlaying,
                                                 enabled = enabled,
@@ -397,8 +391,6 @@ fun BrowseContent(
                                             onLongClick = menu,
                                             onShowMenu = onItemLongClick,
                                             onArtistClick = onArtistClick.takeIf { enabled },
-                                            onAlbumClick = onAlbumClick.takeIf { enabled },
-                                            onAlbumPlay = onAlbumPlay?.let { play -> (item as? AlbumItem)?.let { { play(it) } } },
                                             isCurrent = playback.isCurrent,
                                             isPlaying = playback.isPlaying,
                                             enabled = enabled,

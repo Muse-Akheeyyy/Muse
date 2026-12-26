@@ -27,6 +27,7 @@ import io.github.museakheeyyy.muse.shared.db.entities.HistorySnapshot
 import io.github.museakheeyyy.muse.shared.db.entities.HistoryStatExclusion
 import io.github.museakheeyyy.muse.shared.db.entities.ImportTrackMatch
 import io.github.museakheeyyy.muse.shared.db.entities.LyricsEntity
+import io.github.museakheeyyy.muse.shared.db.entities.MixingTransitionEntity
 import io.github.museakheeyyy.muse.shared.db.entities.PlayCountEntity
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistEntity
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistSongMap
@@ -37,6 +38,7 @@ import io.github.museakheeyyy.muse.shared.db.entities.RelatedSongMap
 import io.github.museakheeyyy.muse.shared.db.entities.SearchHistory
 import io.github.museakheeyyy.muse.shared.db.entities.SetVideoIdEntity
 import io.github.museakheeyyy.muse.shared.db.entities.SongAlbumMap
+import io.github.museakheeyyy.muse.shared.db.entities.SongAnalysisEntity
 import io.github.museakheeyyy.muse.shared.db.entities.SongArtistMap
 import io.github.museakheeyyy.muse.shared.db.entities.SongEntity
 import io.github.museakheeyyy.muse.shared.db.entities.SortedSongAlbumMap
@@ -46,7 +48,13 @@ import io.github.museakheeyyy.muse.shared.scrobble.PendingScrobble
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
-const val DATABASE_VERSION = 72
+const val DATABASE_VERSION = 73
+
+internal val MIGRATION_72_73_SQL =
+    listOf(
+        "CREATE TABLE IF NOT EXISTS `song_analysis` (`songId` TEXT NOT NULL, `bpm` REAL, `tempoConfidence` REAL NOT NULL, `keyName` TEXT, `keyConfidence` REAL NOT NULL, `beatsJson` TEXT NOT NULL, `downbeatsJson` TEXT NOT NULL, `detectorId` TEXT NOT NULL, `analyzedAt` INTEGER NOT NULL, `waveform` BLOB, PRIMARY KEY(`songId`))",
+        "CREATE TABLE IF NOT EXISTS `mixing_transition` (`playlistId` TEXT NOT NULL, `fromSongId` TEXT NOT NULL, `toSongId` TEXT NOT NULL, `outgoingStartMs` INTEGER NOT NULL, `incomingStartMs` INTEGER NOT NULL, `bars` INTEGER NOT NULL, `presetId` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `beatMatch` INTEGER NOT NULL DEFAULT 1, `volumeStyle` INTEGER, `eqStyle` INTEGER, `filterStyle` INTEGER, `fxStyle` INTEGER, `customCurves` TEXT, PRIMARY KEY(`playlistId`, `fromSongId`, `toSongId`))",
+    )
 
 internal val MIGRATION_71_72_SQL =
     listOf("ALTER TABLE event ADD COLUMN playlistId TEXT")
@@ -287,6 +295,8 @@ internal val MIGRATION_53_54_SQL =
         PodcastEntity::class,
         CachedAudioEntity::class,
         PendingScrobble::class,
+        SongAnalysisEntity::class,
+        MixingTransitionEntity::class,
     ],
     views = [
         SortedSongArtistMap::class,

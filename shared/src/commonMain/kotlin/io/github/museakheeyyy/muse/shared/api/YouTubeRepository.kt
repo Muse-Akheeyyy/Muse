@@ -3,7 +3,6 @@ package io.github.museakheeyyy.muse.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.bodyAsTextLimited
-import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.PlaybackTrackingData
 import com.metrolist.innertubex.models.AccountInfo
 import com.metrolist.innertubex.models.YouTubeClient
@@ -46,6 +45,7 @@ import io.github.museakheeyyy.muse.shared.auth.invalidateYouTubeSessionIfCurrent
 import io.github.museakheeyyy.muse.shared.auth.isDelegationInstallationOf
 import io.github.museakheeyyy.muse.shared.auth.isExpiredYouTubeSessionResponse
 import io.github.museakheeyyy.muse.shared.auth.isVisitorPublicationOf
+import io.github.museakheeyyy.muse.shared.auth.saveMusicMembership
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.OfflineSongAvailability
 import io.github.museakheeyyy.muse.shared.db.cachedRemotePlaylistSections
@@ -111,7 +111,6 @@ import io.github.museakheeyyy.muse.shared.youtube.logging.YtLogger
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
-import io.github.museakheeyyy.muse.shared.youtube.playback.StreamResolver
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
@@ -315,7 +314,6 @@ internal fun JsonObject.searchContinuationShelf(): SearchContinuationShelf? {
 
 class YouTubeRepository(
     private val innerTube: InnerTube,
-    private val streamResolverProvider: () -> StreamResolver? = { null },
     private val databaseProvider: () -> MusicDatabase? = { null },
     private val offlineSongAvailabilityProvider: () -> OfflineSongAvailability? = { null },
     private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -404,9 +402,11 @@ class YouTubeRepository(
                 invalidateExpiredSession(requestSession, publishExpiredSessionNotice)
                 return null
             }
-            val info = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) }
+            val (info, membership) = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) to parseMusicMembership(raw) }
             if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
             if (info != null) {
+                YtLogger.w(TAG, "Account menu membership=$membership")
+                requestSession.saveMusicMembership(membership)
                 lastAccountInfo = info
                 if (publishExpiredSessionNotice) YouTubeSyncState.succeeded("account")
             } else {
@@ -1539,11 +1539,6 @@ class YouTubeRepository(
             false
         }
 
-    suspend fun saveEpisode(episodeId: String): Boolean =
-        setEpisodeSaved(episodeId, saved = true)
-            .onFailure { error -> YtLogger.e(TAG, "saveEpisode failed type=${error::class.simpleName ?: "unknown"}") }
-            .isSuccess
-
     suspend fun markEpisodePlayed(
         feedbackToken: String,
         podcastId: String? = null,
@@ -2021,36 +2016,6 @@ class YouTubeRepository(
             emptyList()
         }
 
-    suspend fun getStreamUrl(videoId: String): String? {
-        val startTime =
-            Clock.System
-                .now()
-                .toEpochMilliseconds()
-        YtLogger.d(TAG, "getStreamUrl start")
-        val resolver = streamResolverProvider() ?: return null
-        return try {
-            val resource =
-                resolver.resolve(
-                    videoId,
-                    ContentHints(),
-                )
-            YtLogger.d(
-                TAG,
-                "getStreamUrl resolved elapsed=${
-                    Clock.System
-                        .now()
-                        .toEpochMilliseconds() - startTime
-                }ms",
-            )
-            resource.url
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            YtLogger.w(TAG, "getStreamUrl resolver failed type=${e::class.simpleName ?: "unknown"}")
-            null
-        }
-    }
-
     suspend fun getSongPlayerInformation(videoId: String): SongPlayerInformation? =
         try {
             // WEB can omit video details, so retain the ANDROID metadata fallback.
@@ -2330,18 +2295,11 @@ class YouTubeRepository(
 
     fun isHistorySyncEnabled(): Boolean = historyOperations.isHistorySyncEnabled()
 
-    suspend fun getHistory(): List<YouTubeHistoryEntry> = historyOperations.getHistory()
-
     suspend fun getHistoryResult(): YouTubeHistoryResult = historyOperations.getHistoryResult()
 
     suspend fun removeHistoryItems(feedbackTokens: List<String>) = historyOperations.removeHistoryItems(feedbackTokens)
 
     private val playbackTracking = YouTubePlaybackTracking(innerTube)
-
-    suspend fun getPlaybackTrackingUrl(
-        videoId: String,
-        playlistId: String? = null,
-    ): String? = playbackTracking.getPlaybackTrackingUrl(videoId, playlistId)
 
     fun playbackTrackingSession(): PlaybackTrackingSession = playbackTracking.playbackTrackingSession()
 
@@ -3045,8 +3003,10 @@ class YouTubeRepository(
                 try {
                     requireCurrentSession(session)
                     val response = innerTube.getQueue(YouTubeClient.WEB_REMIX, videoIds = ids, playlistId = null)
-                    if (!response.status.isSuccess()) YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
-                    check(response.status.isSuccess())
+                    if (!response.status.isSuccess()) {
+                        YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
+                        throw InnerTubeHttpException("song queue metadata", response.status)
+                    }
                     val songs =
                         response
                             .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)

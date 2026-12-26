@@ -32,6 +32,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.download_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.downloading_percent
 import io.github.museakheeyyy.muse.shared.generated.resources.edit
 import io.github.museakheeyyy.muse.shared.generated.resources.edit_artist
+import io.github.museakheeyyy.muse.shared.generated.resources.edit_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.edit_song_description
 import io.github.museakheeyyy.muse.shared.generated.resources.export_album
 import io.github.museakheeyyy.muse.shared.generated.resources.export_playlist
@@ -52,8 +53,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.remove_download
 import io.github.museakheeyyy.muse.shared.generated.resources.remove_from_library
 import io.github.museakheeyyy.muse.shared.generated.resources.remove_from_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.remove_from_saved_podcasts
-import io.github.museakheeyyy.muse.shared.generated.resources.rename
-import io.github.museakheeyyy.muse.shared.generated.resources.rename_playlist_description
 import io.github.museakheeyyy.muse.shared.generated.resources.save_podcast
 import io.github.museakheeyyy.muse.shared.generated.resources.select_songs
 import io.github.museakheeyyy.muse.shared.generated.resources.share
@@ -407,7 +406,6 @@ fun albumMediaMenuModel(
     onTogglePin: (() -> Unit)? = null,
     pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onDownload: (() -> Unit)? = null,
-    onBlockArtist: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
     onGoToArtist: ((String) -> Unit)? = null,
@@ -580,15 +578,14 @@ fun playlistMediaMenuModel(
     hideFromLibraryLabel: String? = null,
     onExport: (() -> Unit)? = null,
     onSelect: (() -> Unit)? = null,
-    onRename: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
 ): MediaMenuModel {
     val exportPlaylistLabel = stringResource(Res.string.export_playlist)
     val syncPlaylistAction = rememberPlaylistSyncAction(playlist, onDismiss)
     val selectSongsLabel = stringResource(Res.string.select_songs)
-    val renameLabel = stringResource(Res.string.rename)
-    val renameDesc = stringResource(Res.string.rename_playlist_description)
+    val editPlaylistLabel = stringResource(Res.string.edit_playlist)
     val deletePlaylistLabel = stringResource(Res.string.delete_playlist)
     val removeFromLibraryLabel = stringResource(Res.string.remove_from_library)
 
@@ -627,14 +624,8 @@ fun playlistMediaMenuModel(
                     onSelect?.let {
                         action(MetrolistIcons.Outlined.LibraryMusic, selectSongsLabel, onDismiss, it)
                     },
-                    onRename?.let {
-                        action(
-                            MetrolistIcons.Outlined.Edit,
-                            renameLabel,
-                            onDismiss,
-                            it,
-                            renameDesc,
-                        )
+                    onEdit?.let {
+                        action(MetrolistIcons.Outlined.Edit, editPlaylistLabel, onDismiss, it)
                     },
                     onDelete?.takeIf { onFavorite == null || playlist.isLocal || playlist.isEditable }?.let {
                         action(

@@ -10,6 +10,8 @@ Apple Music animated covers match versioned tracks against their full catalog ti
 
 Spotify Canvas searches in the selected content language because Spotify localizes artist names and search results. It tries tracks from the requested album first, then other releases that pass the same title, artist and duration checks. This lets an EP or album track use a Canvas available on its single. Each Spotify track ID is queried at most once per lookup.
 
+During a Mix blend the shared player hides the animated cover and closes its decoder. The two cookies only redraw while they move, at the start and the end of the blend.
+
 Artwork lookups reject title, artist or album fields longer than 4,096 characters before normalization. Album suffix parsing is iterative and does not use recursive regular-expression matching.
 
 In portrait full-screen mode, every static cover uses artwork bleed. Covers wider than tall, such as video thumbnails, are cropped to a centered square first. Zero-width or zero-height viewports skip artwork rendering until both dimensions are positive.

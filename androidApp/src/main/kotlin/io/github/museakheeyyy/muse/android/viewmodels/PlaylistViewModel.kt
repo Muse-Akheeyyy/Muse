@@ -56,7 +56,6 @@ import io.github.museakheeyyy.muse.shared.playlist.PlaylistPartiallyUpdatedExcep
 import io.github.museakheeyyy.muse.shared.playlist.deleteStoredPlaylist
 import io.github.museakheeyyy.muse.shared.playlist.removeSongsFromStoredPlaylist
 import io.github.museakheeyyy.muse.shared.playlist.removeStoredPlaylistCover
-import io.github.museakheeyyy.muse.shared.playlist.renameStoredPlaylist
 import io.github.museakheeyyy.muse.shared.playlist.setStoredPlaylistBookmarked
 import io.github.museakheeyyy.muse.shared.playlist.setStoredPlaylistCover
 import io.github.museakheeyyy.muse.shared.playlist.updateStoredPlaylist
@@ -978,21 +977,6 @@ class PlaylistViewModel(
         commitPendingReorder()
     }
 
-    fun renamePlaylist(
-        name: String,
-        onResult: (Result<Unit>) -> Unit,
-    ) {
-        val id = _playlistId.value
-        launchMutation(onResult) {
-            if (id == null) {
-                return@launchMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
-            }
-            val result = renameStoredPlaylist(database, repositoryProvider(), id, name)
-            result.onSuccess { _playlistInfo.value = _playlistInfo.value?.copy(title = name.trim()) }
-            result
-        }
-    }
-
     fun updatePlaylist(
         name: String,
         description: String,
@@ -1067,7 +1051,7 @@ class PlaylistViewModel(
                 if (id == "liked") {
                     runCatching { Settings.shared.setCollectionCover(id, coverUrl.trim()) }
                 } else {
-                    setStoredPlaylistCover(database, repositoryProvider(), id, coverUrl, _playlistInfo.value)
+                    setStoredPlaylistCover(database, id, coverUrl, _playlistInfo.value)
                 }
             result.onSuccess {
                 thumbnailHint = null

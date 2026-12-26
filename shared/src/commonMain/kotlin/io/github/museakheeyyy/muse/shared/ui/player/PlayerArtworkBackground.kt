@@ -81,6 +81,7 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import io.github.museakheeyyy.muse.shared.api.artwork.YouTubeCanvasClip
 import io.github.museakheeyyy.muse.shared.settings.PlayerBackgroundStyle
+import io.github.museakheeyyy.muse.shared.ui.components.ArtworkCropRect
 import io.github.museakheeyyy.muse.shared.ui.components.BlurredArtworkBackground
 import io.github.museakheeyyy.muse.shared.ui.components.LiquidBackground
 import io.github.museakheeyyy.muse.shared.ui.components.LocalDecorativeAnimationInterval
@@ -164,7 +165,6 @@ internal fun LyricsPlayerBackground(
                 PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
                     PlayerBlurredArtworkBackground(
                         thumbnailUrl = currentUrl,
-                        alpha = alpha,
                     )
                 }
             } else {
@@ -221,7 +221,6 @@ internal fun LyricsPlayerBackground(
                     artworkUrl = thumbnailUrl,
                     modifier = Modifier.fillMaxSize().alpha(alpha),
                     animate = LocalPlayerBackgroundAnimating.current,
-                    isLyricsVisible = true,
                 )
             } else {
                 Box(
@@ -239,7 +238,6 @@ internal fun LyricsPlayerBackground(
 @Composable
 internal fun PlayerBlurredArtworkBackground(
     thumbnailUrl: String,
-    alpha: Float,
     isLyricsVisible: Boolean = true,
 ) {
     val density = LocalDensity.current
@@ -415,9 +413,8 @@ internal fun FullscreenThumbnailBackground(
                         drawContent()
                         drawRect(brush = videoMask, blendMode = BlendMode.DstIn)
                     }
-            // Android samples frames only while a callback is set, and that sampling also crops baked-in letterboxing.
             if (canvasContent != null) {
-                canvasContent(videoModifier) {}
+                canvasContent(videoModifier, null)
             } else if (animatedCoverUrl != null) {
                 AnimatedCoverVideo(
                     url = animatedCoverUrl,
@@ -431,7 +428,7 @@ internal fun FullscreenThumbnailBackground(
                         onAnimatedCoverError(animatedCoverUrl)
                     },
                     onReadyChanged = { coverReady = it },
-                    onFrame = {},
+                    onFrame = null,
                     modifier = videoModifier,
                 )
             }
@@ -535,11 +532,11 @@ private fun LandscapeFullscreenThumbnailBackground(
                         val scale = maxOf(fullWidthPx.toFloat() / bw, fullHeightPx.toFloat() / bh)
                         val imgW = bw * scale
                         val imgH = bh * scale
-                        floatArrayOf(
-                            (fullWidthPx.toFloat() - imgW) / 2f,
-                            (fullHeightPx.toFloat() - imgH) / 2f,
-                            imgW,
-                            imgH,
+                        ArtworkCropRect(
+                            x = (fullWidthPx.toFloat() - imgW) / 2f,
+                            y = (fullHeightPx.toFloat() - imgH) / 2f,
+                            width = imgW,
+                            height = imgH,
                         )
                     } else {
                         null
@@ -777,7 +774,7 @@ private fun FullscreenBlurredBackdropCanvas(
     artwork: ImageBitmap,
     blurRadius: Dp = FullscreenBackdropBlurRadius,
     scrimAlpha: Float = 0f,
-    cropOverride: FloatArray? = null,
+    cropOverride: ArtworkCropRect? = null,
 ) {
     BlurredArtworkBackground(
         artwork = artwork,

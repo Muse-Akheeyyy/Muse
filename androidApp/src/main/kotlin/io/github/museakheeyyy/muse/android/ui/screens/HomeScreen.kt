@@ -81,7 +81,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.refreshing
 import io.github.museakheeyyy.muse.shared.generated.resources.shuffle
 import io.github.museakheeyyy.muse.shared.generated.resources.try_again
 import io.github.museakheeyyy.muse.shared.generated.resources.unpin_from_speed_dial
-import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.BrowseItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
@@ -305,10 +304,6 @@ fun HomeScreen(
         remember {
             { songs -> currentPlayerConnection?.playQueue(songs, queueTitle = currentSharedText.quickPicks) }
         }
-    val onPlayAlbum: (AlbumItem) -> Unit =
-        remember {
-            { album -> currentPlayerConnection?.playAlbum(album.id, album.title) }
-        }
     val onShowSurpriseMenu: () -> Unit = remember { { showSpeedDialSurpriseMenu = true } }
     val currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } }
 
@@ -333,7 +328,6 @@ fun HomeScreen(
             onLibraryClick = onNavigateToLibrary,
             onLocalShelfClick = onNavigateToHomeSection,
             onArtistClick = onNavigateToArtist,
-            onPlayAlbum = onPlayAlbum,
             isItemEnabled = isHomeItemEnabled,
             onShowSurpriseMenu = onShowSurpriseMenu,
             currentSongId = currentSongId,

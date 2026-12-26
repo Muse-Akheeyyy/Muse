@@ -43,7 +43,7 @@ Enable both hooks with `./scripts/setup-hooks.sh` in each checkout. Python 3 mus
 
 Build tasks run their integrity checks automatically. When one fails, read its diagnostic instead of bypassing it:
 
-- Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset.
+- Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset and the [Mix notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md).
 
 ## CI
 

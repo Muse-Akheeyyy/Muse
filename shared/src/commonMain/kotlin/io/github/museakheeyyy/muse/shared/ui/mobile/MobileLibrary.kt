@@ -78,7 +78,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.remove_selected_co
 import io.github.museakheeyyy.muse.shared.generated.resources.retry
 import io.github.museakheeyyy.muse.shared.generated.resources.stored_remove_selected_message
 import io.github.museakheeyyy.muse.shared.generated.resources.stored_remove_selected_title
-import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.model.CollectionMeta
 import io.github.museakheeyyy.muse.shared.model.CollectionSort
@@ -186,7 +185,6 @@ internal fun MobileLibrary(
     modifier: Modifier = Modifier,
     onItemLongClick: ((YTItem) -> Unit)? = null,
     onCreatePlaylist: (() -> Unit)? = null,
-    onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     bottomContentPadding: Dp = 0.dp,
 ) {
     val playbackState by remember(playbackController) {
@@ -393,7 +391,6 @@ internal fun MobileLibrary(
                     }
                 },
                 scrollState = libraryGridState,
-                onPlayAlbum = onPlayAlbum,
                 modifier = Modifier.fillMaxSize(),
             )
         }

@@ -1,13 +1,16 @@
 package io.github.museakheeyyy.muse.shared.auth
 
 import com.metrolist.innertubex.InnerTube
+import io.github.museakheeyyy.muse.shared.api.MusicMembership
 import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionDataSyncIdKey
 import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionIdKey
+import io.github.museakheeyyy.muse.shared.constants.MusicMembershipKey
 import io.github.museakheeyyy.muse.shared.playback.PendingYouTubePlaybackReportStore
 import io.github.museakheeyyy.muse.shared.playlist.LibraryDeletionTracker
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.youtube.logging.YtLogger
+import io.github.museakheeyyy.muse.shared.youtube.playback.playbackSessionIdentityFingerprint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +55,17 @@ fun InnerTube.SessionSnapshot.isVisitorPublicationOf(previous: InnerTube.Session
     previous.visitorData == null && visitorData != null && generation == previous.generation + 1 &&
         previous.copy(visitorData = visitorData, generation = generation) == this
 
+/** The membership last read for this exact session, so another account or brand page starts as [MusicMembership.UNKNOWN]. */
+fun InnerTube.SessionSnapshot.musicMembership(): MusicMembership {
+    val stored = Settings.shared.musicMembership
+    if (stored.isEmpty() || stored.substringBefore(':') != playbackSessionIdentityFingerprint()) return MusicMembership.UNKNOWN
+    return MusicMembership.entries.firstOrNull { it.name == stored.substringAfter(':') } ?: MusicMembership.UNKNOWN
+}
+
+internal fun InnerTube.SessionSnapshot.saveMusicMembership(membership: MusicMembership) {
+    Settings.shared.musicMembership = "${playbackSessionIdentityFingerprint()}:${membership.name}"
+}
+
 internal fun invalidateYouTubeSession(innerTube: InnerTube) {
     YouTubeSyncState.clear()
     clearStoredYouTubeSession()
@@ -83,6 +97,7 @@ private fun clearStoredYouTubeSession() {
             "dataSyncId" to "",
             DelegatedSessionIdKey to "",
             DelegatedSessionDataSyncIdKey to "",
+            MusicMembershipKey to "",
             "innerTubeAuthUser" to "0",
             "accountName" to "",
             "accountEmail" to "",
