@@ -600,11 +600,6 @@ private fun ArtistScreenContent(
                                 size = Size(size.width, (size.height - top).coerceAtLeast(0f)),
                             )
                         }
-                        drawRect(
-                            color = surface,
-                            topLeft = Offset(0f, top),
-                            size = Size(size.width, (size.height - top).coerceAtLeast(0f)),
-                        )
                     }.then(contentFocus)
                     .then(
                         if (isPlaceholder) {

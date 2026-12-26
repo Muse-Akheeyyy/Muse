@@ -618,9 +618,9 @@ fun QueueScreen(
                     Column(Modifier.onSizeChanged { headerHeightPx = it.height }) {
                         Spacer(modifier = Modifier.height(4.dp))
 
-                PlaylistHeader(
-                    playlist = state.playlist,
-                    shape = queueItemShape,
+                        PlaylistHeader(
+                            playlist = state.playlist,
+                            shape = queueItemShape,
                             isQueueLoading = state.isQueueLoading,
                             selectedCount = state.selectedEntryKeys.size,
                             allSelected =
