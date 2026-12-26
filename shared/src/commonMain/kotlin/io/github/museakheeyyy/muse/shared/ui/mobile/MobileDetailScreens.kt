@@ -128,7 +128,6 @@ import kotlin.time.TimeSource
 internal fun MobileAlbumScreen(
     albumId: String,
     loader: MobileDetailLoader<AlbumPage>,
-    fallbackTitle: String? = null,
     playbackController: PlaybackController,
     onBack: () -> Unit,
     onArtistClick: (String) -> Unit,
@@ -977,7 +976,6 @@ internal fun MobilePlaylistScreen(
 @Composable
 internal fun MobilePodcastScreen(
     podcastId: String,
-    fallbackTitle: String? = null,
     database: MusicDatabase,
     playbackController: PlaybackController,
     onBack: () -> Unit,
@@ -1048,8 +1046,6 @@ internal fun MobilePodcastScreen(
         onBackClick = onBack,
         onChannelClick = onChannelClick,
         onRetry = { reloadKey++ },
-        currentEpisodeId = playbackState.currentSongId,
-        isPlaying = playbackState.isPlaying,
         onPlay = {
             currentPage?.let { loaded ->
                 val songs = loaded.episodes.map { it.toSongItem(loaded.podcast.title) }

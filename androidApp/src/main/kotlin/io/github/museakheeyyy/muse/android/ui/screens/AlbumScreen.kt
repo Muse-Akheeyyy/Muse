@@ -86,6 +86,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.CollectionLoadingPlaceho
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionSongsLoadingPlaceholder
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
+import io.github.museakheeyyy.muse.shared.ui.components.LocalDownloadedSongIds
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
@@ -151,12 +152,7 @@ fun AlbumScreen(
         }
     }
 
-    val downloadedSongIds by
-        remember(database) {
-            database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
-                withContext(Dispatchers.Default) { ids.toSet() }
-            }
-        }.collectAsState(emptySet())
+    val downloadedSongIds = LocalDownloadedSongIds.current
     val resolvedSongs =
         remember(albumPage, downloadedSongIds) {
             albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds)

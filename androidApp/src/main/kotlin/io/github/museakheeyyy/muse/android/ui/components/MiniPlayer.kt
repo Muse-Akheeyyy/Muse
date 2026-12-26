@@ -116,6 +116,7 @@ import io.github.museakheeyyy.muse.android.ui.player.MusicVideoSurface
 import io.github.museakheeyyy.muse.android.ui.theme.PlayerColorExtractor
 import io.github.museakheeyyy.muse.shared.constants.MiniPlayerHeight
 import io.github.museakheeyyy.muse.shared.constants.ModernMiniPlayerHorizontalPadding
+import io.github.museakheeyyy.muse.shared.constants.classicMiniPlayerHeight
 import io.github.museakheeyyy.muse.shared.constants.modernMiniPlayerHeight
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
@@ -160,7 +161,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.sliders.collectPlaybackD
 import io.github.museakheeyyy.muse.shared.ui.components.sliders.progressAtPixel
 import io.github.museakheeyyy.muse.shared.ui.components.sliders.progressStepDelayMs
 import io.github.museakheeyyy.muse.shared.ui.design.expressive.components.ExpressiveMiniPlayer
-import io.github.museakheeyyy.muse.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
+import io.github.museakheeyyy.muse.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import io.github.museakheeyyy.muse.shared.ui.haptics.HapticEvent
 import io.github.museakheeyyy.muse.shared.ui.haptics.MetrolistHaptics
 import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
@@ -211,7 +212,10 @@ fun MiniPlayer(
     val playbackResource by playerConnection.currentPlaybackResource.collectAsState(initial = null)
     val isLive = currentSong?.isLive == true || playbackResource?.isLive == true
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val miniPlayerActive = bottomSheetState?.isCollapsed != false && lifecycleState == Lifecycle.State.RESUMED
+    val isSheetExpanded by remember(bottomSheetState) {
+        derivedStateOf { bottomSheetState?.isExpanded == true }
+    }
+    val miniPlayerActive = !isSheetExpanded && lifecycleState == Lifecycle.State.RESUMED
     val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopLayout
     val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
     val expressiveProgressEnabled = isExpressiveMiniPlayer && Settings.shared.showExpressiveMiniPlayerProgress
@@ -342,22 +346,20 @@ fun MiniPlayer(
             targetValue = if (isPlaying) 1f else 0.5f,
             label = "arcAlpha",
         )
+    val miniPlayerHeight =
+        when {
+            useDesktopLayout -> DesktopMiniPlayerHeight
+            isExpressiveMiniPlayer -> expressiveMiniPlayerHeight()
+            isModern -> modernMiniPlayerHeight(LocalDensity.current)
+            else -> classicMiniPlayerHeight()
+        }
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(
-                    if (useDesktopLayout) {
-                        DesktopMiniPlayerHeight
-                    } else if (isExpressiveMiniPlayer) {
-                        ExpressiveMiniPlayerHeight
-                    } else if (isModern) {
-                        modernMiniPlayerHeight(LocalDensity.current)
-                    } else {
-                        MiniPlayerHeight
-                    },
-                ).then(
+                .height(miniPlayerHeight)
+                .then(
                     if (isModern || isExpressiveMiniPlayer) {
                         Modifier
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -689,11 +691,20 @@ internal fun MiniPlayerCard(
             label = "miniPlayerScale",
         )
 
+    val miniPlayerHeight =
+        if (useDesktopLayout) {
+            DesktopMiniPlayerHeight
+        } else if (isModern) {
+            modernMiniPlayerHeight(LocalDensity.current)
+        } else {
+            classicMiniPlayerHeight()
+        }
+
     val cornerRadius =
         if (useDesktopLayout) {
             0.dp
         } else if (isModern) {
-            modernMiniPlayerHeight(LocalDensity.current) / 2
+            miniPlayerHeight / 2
         } else {
             16.dp
         }
@@ -702,15 +713,8 @@ internal fun MiniPlayerCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(
-                    if (useDesktopLayout) {
-                        DesktopMiniPlayerHeight
-                    } else if (isModern) {
-                        modernMiniPlayerHeight(LocalDensity.current)
-                    } else {
-                        MiniPlayerHeight
-                    },
-                ).graphicsLayer {
+                .height(miniPlayerHeight)
+                .graphicsLayer {
                     translationX = dragOffset.value.x
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
@@ -764,24 +768,12 @@ internal fun MiniPlayerCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (useBlurMiniPlayer) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = artworkUrl,
-                        modifier = Modifier.matchParentSize(),
-                        blurRadiusPx = miniPlayerBlurRadiusPx,
-                        crossfade = true,
-                    )
-                } else {
-                    AsyncImage(
-                        url = artworkUrl,
-                        contentDescription = null,
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .nativeBlurCompat(miniPlayerBlurRadiusPx),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
+                BlurredArtworkBackground(
+                    url = artworkUrl,
+                    modifier = Modifier.matchParentSize(),
+                    blurRadiusPx = miniPlayerBlurRadiusPx,
+                    crossfade = true,
+                )
                 Box(
                     modifier =
                         Modifier

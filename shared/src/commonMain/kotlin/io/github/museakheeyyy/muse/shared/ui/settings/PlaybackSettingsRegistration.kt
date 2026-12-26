@@ -14,12 +14,21 @@ package io.github.museakheeyyy.muse.shared.ui.settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import io.github.museakheeyyy.muse.shared.generated.resources.*
+import io.github.museakheeyyy.muse.shared.playback.automix.Automix
 import io.github.museakheeyyy.muse.shared.settings.KeepScreenOnMode
 import io.github.museakheeyyy.muse.shared.settings.LoudnessLevel
 import io.github.museakheeyyy.muse.shared.settings.ResumeOnOpenMode
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
+import io.github.museakheeyyy.muse.shared.utils.formatPlaybackPitch
+import io.github.museakheeyyy.muse.shared.utils.formatPlaybackSpeed
+import io.github.museakheeyyy.muse.shared.utils.playbackPitchToSemitones
+import io.github.museakheeyyy.muse.shared.utils.semitonesToPlaybackPitch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -27,6 +36,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
+    var confirmAutomixMobileData by remember { mutableStateOf(false) }
+
     val audioQualityChoices =
         listOf(
             SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
@@ -200,6 +211,16 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     SettingsPageId.EQUALIZER,
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
+            }
+            // Desktop networks are never reported as mobile data.
+            if (Automix.isSupported && host.platform != SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "automixMobileData",
+                    title = stringResource(Res.string.automix_mobile_data),
+                    checked = settings.automixMobileData,
+                ) {
+                    if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
+                }
             }
             switch(
                 id = "crossfadeEnabled",
@@ -377,5 +398,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.settings_screen_awake_summary),
             ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
         }
+    }
+    if (confirmAutomixMobileData) {
+        SettingsConfirmDialog(
+            title = stringResource(Res.string.automix_mobile_data),
+            message = stringResource(Res.string.automix_mobile_data_confirm),
+            confirmLabel = stringResource(Res.string.continue_action),
+            onConfirm = { settings.automixMobileData = true },
+            onDismiss = { confirmAutomixMobileData = false },
+        )
     }
 }

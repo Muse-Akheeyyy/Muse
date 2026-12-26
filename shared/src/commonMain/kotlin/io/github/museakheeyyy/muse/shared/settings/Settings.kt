@@ -56,6 +56,7 @@ import io.github.museakheeyyy.muse.shared.constants.AutoBackupLastSuccessEpochKe
 import io.github.museakheeyyy.muse.shared.constants.AutoDownloadPlaylistAdditionsKey
 import io.github.museakheeyyy.muse.shared.constants.AutoInstallUpdatesKey
 import io.github.museakheeyyy.muse.shared.constants.AutoPureBlackKey
+import io.github.museakheeyyy.muse.shared.constants.AutomixMobileDataKey
 import io.github.museakheeyyy.muse.shared.constants.BlockAiSlopArtistsKey
 import io.github.museakheeyyy.muse.shared.constants.BlockedArtistsUndoHintShownKey
 import io.github.museakheeyyy.muse.shared.constants.BlockedSongsUndoHintShownKey
@@ -84,6 +85,12 @@ import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionDataSyncIdKe
 import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionIdKey
 import io.github.museakheeyyy.muse.shared.constants.DeletedPlaylistIdsJsonKey
 import io.github.museakheeyyy.muse.shared.constants.DensityScaleKey
+import io.github.museakheeyyy.muse.shared.constants.DesktopLyricsPaneWidthKey
+import io.github.museakheeyyy.muse.shared.constants.DesktopQueuePaneWidthKey
+import io.github.museakheeyyy.muse.shared.constants.DesktopRenderBackendKey
+import io.github.museakheeyyy.muse.shared.constants.DesktopStoppedDownloadIdsJsonKey
+import io.github.museakheeyyy.muse.shared.constants.DesktopWindowPlacementKey
+import io.github.museakheeyyy.muse.shared.constants.DesktopWindowPositionKey
 import io.github.museakheeyyy.muse.shared.constants.DeviceConnectDefaultDeviceIdKey
 import io.github.museakheeyyy.muse.shared.constants.DeviceConnectExperimentalEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.DeviceConnectServerPortKey
@@ -122,6 +129,10 @@ import io.github.museakheeyyy.muse.shared.constants.HidePlaylistRecommendationsK
 import io.github.museakheeyyy.muse.shared.constants.HideRecentSearchesKey
 import io.github.museakheeyyy.muse.shared.constants.HideShortSongsKey
 import io.github.museakheeyyy.muse.shared.constants.HistoryPlaylistsEnabledKey
+import io.github.museakheeyyy.muse.shared.constants.IosCustomFontFileKey
+import io.github.museakheeyyy.muse.shared.constants.IosCustomFontNameKey
+import io.github.museakheeyyy.muse.shared.constants.IosCustomFontRevisionKey
+import io.github.museakheeyyy.muse.shared.constants.IosOnboardingCompleteKey
 import io.github.museakheeyyy.muse.shared.constants.KeepDownloadedPlaylistsJsonKey
 import io.github.museakheeyyy.muse.shared.constants.KeepPausedOnSongChangeKey
 import io.github.museakheeyyy.muse.shared.constants.KnownUploadIdsJsonKey
@@ -158,10 +169,13 @@ import io.github.museakheeyyy.muse.shared.constants.LyricsShowOriginalLyricsKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsSimpMusicEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsYoutubeMusicEnabledKey
+import io.github.museakheeyyy.muse.shared.constants.MatugenThemeKey
 import io.github.museakheeyyy.muse.shared.constants.MetroEasterEggUnlockedKey
 import io.github.museakheeyyy.muse.shared.constants.MinimumSongDurationSecondsKey
+import io.github.museakheeyyy.muse.shared.constants.MixedPlaylistsJsonKey
 import io.github.museakheeyyy.muse.shared.constants.MonochromePlayerControlsKey
 import io.github.museakheeyyy.muse.shared.constants.MultilineSongTitlesKey
+import io.github.museakheeyyy.muse.shared.constants.MusicMembershipKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoCacheJsonKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoPlaybackEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoQualityKey
@@ -200,6 +214,7 @@ import io.github.museakheeyyy.muse.shared.constants.RemoteApiPortKey
 import io.github.museakheeyyy.muse.shared.constants.ReplaceSystemPreviousWithLikeKey
 import io.github.museakheeyyy.muse.shared.constants.ResumeOnBluetoothConnectKey
 import io.github.museakheeyyy.muse.shared.constants.ResumeOnOpenModeKey
+import io.github.museakheeyyy.muse.shared.constants.ScrobblingEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.SeekDurationSecondsKey
 import io.github.museakheeyyy.muse.shared.constants.SentryEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.ShowBottomNavHomeKey
@@ -220,6 +235,7 @@ import io.github.museakheeyyy.muse.shared.constants.ShowOnlySelectedHomeSections
 import io.github.museakheeyyy.muse.shared.constants.ShowPlayerCastButtonKey
 import io.github.museakheeyyy.muse.shared.constants.ShowPlayerCollapseButtonKey
 import io.github.museakheeyyy.muse.shared.constants.ShowPlayerVideoButtonKey
+import io.github.museakheeyyy.muse.shared.constants.ShowTaskbarProgressKey
 import io.github.museakheeyyy.muse.shared.constants.SkipSoundProofArtistsKey
 import io.github.museakheeyyy.muse.shared.constants.SleepTimerDefaultFadeOutKey
 import io.github.museakheeyyy.muse.shared.constants.SleepTimerDefaultFinishCurrentSongKey
@@ -362,6 +378,9 @@ class Settings(
     var delegatedSessionId by preference(DelegatedSessionIdKey, "")
     var delegatedSessionDataSyncId by preference(DelegatedSessionDataSyncIdKey, "")
     var innerTubeAuthUser by preference("0")
+
+    // "<session fingerprint>:<MusicMembership>". Read it through InnerTube.SessionSnapshot.musicMembership().
+    var musicMembership by preference(MusicMembershipKey, "")
     var accountName by preference("")
     var accountEmail by preference("")
     var accountChannelHandle by preference("")
@@ -541,6 +560,7 @@ class Settings(
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
+    var automixMobileData by preference(AutomixMobileDataKey, false)
     var audioOffloadFailedBuild by preference(AudioOffloadFailedBuildKey, "")
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
     var skipSilence by preference(false)
@@ -555,7 +575,6 @@ class Settings(
     var replaceSystemPreviousWithLike by preference(ReplaceSystemPreviousWithLikeKey, false)
     var resumeOnBluetoothConnect by preference(ResumeOnBluetoothConnectKey, false)
     var stopMusicOnTaskClear by preference(true)
-    var githubNTransformEnabled by preference(GitHubNTransformEnabledKey, false)
     var githubNTransformConfigUrl by preference(
         GitHubNTransformConfigUrlKey,
         DEFAULT_FARADAY_PLAYER_CONFIG_URL,
@@ -796,6 +815,7 @@ class Settings(
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
     var androidStorageAuditLocation by preference(AndroidStorageAuditLocationKey, "")
     var androidLastTrackedPlaylistSync by preference(AndroidLastTrackedPlaylistSyncKey, 0L)
+    var mixedPlaylistsJson by preference(MixedPlaylistsJsonKey, "")
 
     var checkForUpdates by preference(true)
     var updateNotifications by preference(true)
@@ -842,15 +862,13 @@ class Settings(
     var discordDeviceVendorId by preference("")
     var discordClientUuid by preference("")
 
+    var scrobblingEnabled by preference(ScrobblingEnabledKey, true)
     var lastFmUsername by preference("")
     var lastFmSession by preference("")
     var lastFmSessionExpired by preference(false)
     var lastFmEnabled by preference(true)
     var lastFmUseNowPlaying by preference(true)
-    var lastFmShowFriends by preference(true)
     var lastFmActivityEnabled by preference(true)
-    var lastFmFriendsCacheUser by preference("")
-    var lastFmFriendsCacheJson by preference("")
     var lastFmDelayPercent by preference(0.5f)
     var lastFmMinDuration by preference(30)
     var lastFmMaxDelay by preference(180)
@@ -1602,6 +1620,8 @@ class Settings(
                     DownloadQueueJsonKey,
                     AutoDownloadPlaylistAdditionsKey,
                     KeepDownloadedPlaylistsJsonKey,
+                    MixedPlaylistsJsonKey,
+                    AutomixMobileDataKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,
                     AudioOffloadFailedBuildKey,

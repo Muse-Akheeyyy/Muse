@@ -1,6 +1,7 @@
 package io.github.museakheeyyy.muse.shared.api
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.models.YouTubeClient
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.feedbackToken
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.findAllObjects
@@ -117,7 +118,7 @@ internal class YouTubeSearchOperations(
                 params = filter?.value?.takeIf { continuation == null },
                 continuation = continuation?.token,
                 setLogin = login,
-            ).also { check(it.status.isSuccess()) { "Search failed with HTTP ${it.status.value}" } }
+            ).also { if (!it.status.isSuccess()) throw InnerTubeHttpException("search", it.status) }
 
         val session = innerTube.sessionSnapshot()
         val useAccount = recordSearchHistory && !session.cookie.isNullOrBlank()

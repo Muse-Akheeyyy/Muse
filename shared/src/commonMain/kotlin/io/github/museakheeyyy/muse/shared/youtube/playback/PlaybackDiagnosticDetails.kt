@@ -8,6 +8,7 @@ import com.metrolist.innertubex.extraction.TokenProviderCapabilities
 import com.metrolist.innertubex.sabr.SabrBootstrap
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import io.github.museakheeyyy.muse.shared.BuildConfig
+import io.github.museakheeyyy.muse.shared.auth.musicMembership
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.playback.PlaybackFailure
 import io.github.museakheeyyy.muse.shared.playback.findPlaybackHttpStatusCode
@@ -77,6 +78,7 @@ fun InnerTube.toPlaybackSessionLogDetails(): Map<String, String> {
     val session = sessionSnapshot()
     return buildMap {
         put("signedIn", hasSapCookieAuth(session).toString())
+        put("musicMembership", session.musicMembership().name)
         put("hl", session.locale.hl)
         put("gl", session.locale.gl)
         put("visitorData", presenceLabel(session.visitorData))

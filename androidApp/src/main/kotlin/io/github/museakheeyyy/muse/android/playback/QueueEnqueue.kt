@@ -2,7 +2,7 @@ package io.github.museakheeyyy.muse.android.playback
 
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.playback.MusicQueue
-import io.github.museakheeyyy.muse.shared.playback.QUEUE_SOURCE_ADDED_MANUALLY
+import io.github.museakheeyyy.muse.shared.playback.asManuallyAddedQueueItem
 import io.github.museakheeyyy.muse.shared.playback.isRecommendationGeneratedQueueSource
 
 internal fun enqueueSongs(
@@ -14,13 +14,7 @@ internal fun enqueueSongs(
     val additions = if (preventDuplicates && !playNext) songs.asReversed().distinctBy { it.id }.asReversed() else songs
     val prepared =
         additions.map { song ->
-            if (playNext && song.queueSourceTitle.isRecommendationGeneratedQueueSource()) {
-                song.copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY)
-            } else if (!playNext && !song.queueSourceTitle.isRecommendationGeneratedQueueSource()) {
-                song.copy(queueSourceTitle = song.queueSourceTitle ?: QUEUE_SOURCE_ADDED_MANUALLY)
-            } else {
-                song
-            }
+            if (playNext || !song.queueSourceTitle.isRecommendationGeneratedQueueSource()) song.asManuallyAddedQueueItem() else song
         }
     if (playNext) {
         queue.playNext(prepared, preventDuplicates)

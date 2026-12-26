@@ -7,12 +7,10 @@ package io.github.museakheeyyy.muse.android.ui.component
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
-import io.github.museakheeyyy.muse.android.listentogether.AndroidListenTogetherManager
+import io.github.museakheeyyy.muse.android.LocalIsGuestPlaybackLocked
 import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
 import io.github.museakheeyyy.muse.shared.ui.components.SwipeGestureHandler as SharedSwipeGestureHandler
 
@@ -28,7 +26,7 @@ fun SwipeGestureHandler(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val isGuest by AndroidListenTogetherManager.isGuestPlaybackLockedFlow.collectAsState()
+    val isGuest = LocalIsGuestPlaybackLocked.current
     SharedSwipeGestureHandler(
         onSwipeLeft = onSwipeLeft,
         onSwipeRight = onSwipeRight,
