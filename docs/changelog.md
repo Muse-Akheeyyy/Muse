@@ -1,3 +1,19 @@
+---v1.0.20
+# 🎧 Muse 1.0.20
+Synced with upstream through 26 December, with Mix song blending, better playlist imports, smoother playback and a steadier queue.
+
+## ✨ What's new
+- 🎚️ Mix (beta) blends a playlist's songs beat-matched, with a transition editor — turn it on from the playlist header
+- 📚 Open the full playlist editor, including the cover editor, straight from your library
+- 🔁 Scrobbling shows every service on one page, with a single main switch
+- 📥 Playlist imports wait out temporary YouTube search limits and finish more reliably, including Amazon Music links
+
+## 🐛 Fixes
+- ⚡ Smoother scrolling and playback with fewer dropped frames
+- 🎛️ Queue bars hide while scrolling in landscape, and the queue sheet now sits below the status bar
+- 📺 Casting seeks and volume updates are more reliable
+- 🎚️ Lyrics buttons work in landscape, component heights adapt to large font sizes, and album or artist radio shows an error when it cannot play
+
 ---v1.0.19
 # 🎧 Muse 1.0.19
 Minor bug fixes and improvements following the 25 December update.

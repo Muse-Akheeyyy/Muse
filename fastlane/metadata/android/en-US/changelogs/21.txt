@@ -1,0 +1,5 @@
+Synced with upstream through 26 December.
+- Mix (beta) blends playlist songs beat-matched
+- Playlist imports finish more reliably
+- Full playlist editor from your library
+- Smoother playback and steadier casting
