@@ -84,8 +84,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.rememberItemPlayback
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)

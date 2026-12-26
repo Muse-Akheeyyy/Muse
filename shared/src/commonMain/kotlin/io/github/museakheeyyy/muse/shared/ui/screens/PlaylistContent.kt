@@ -102,9 +102,7 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.rememberHingeSplitState
 import io.github.museakheeyyy.muse.shared.ui.navigation.widthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.tv.TvReorderScrollTarget
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource

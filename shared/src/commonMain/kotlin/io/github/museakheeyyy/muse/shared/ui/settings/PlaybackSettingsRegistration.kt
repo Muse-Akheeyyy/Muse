@@ -212,8 +212,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
             }
-            // Desktop networks are never reported as mobile data.
-            if (Automix.isSupported && host.platform != SettingsPlatform.DESKTOP) {
+            if (Automix.isSupported) {
                 switch(
                     id = "automixMobileData",
                     title = stringResource(Res.string.automix_mobile_data),

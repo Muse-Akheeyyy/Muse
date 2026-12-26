@@ -105,7 +105,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.playbackMarquee
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
 
 @Stable
