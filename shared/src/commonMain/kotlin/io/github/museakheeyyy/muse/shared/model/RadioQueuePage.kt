@@ -1,5 +1,6 @@
 package io.github.museakheeyyy.muse.shared.model
 
+import io.github.museakheeyyy.muse.shared.playback.spreadShuffled
 import kotlin.random.Random
 
 data class RadioQueuePage(
@@ -23,7 +24,7 @@ fun varyRadioRecommendations(
     songs: List<SongItem>,
     classic: Boolean,
     random: Random = Random.Default,
-): List<SongItem> = if (classic) songs else songs.shuffled(random)
+): List<SongItem> = if (classic) songs else songs.spreadShuffled(random)
 
 fun buildRadioQueueRecommendations(
     songs: List<SongItem>,

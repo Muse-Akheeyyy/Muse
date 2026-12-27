@@ -1,5 +1,6 @@
 package io.github.museakheeyyy.muse.shared.youtube.playback
 
+import io.github.museakheeyyy.muse.shared.network.awaitOfflineModeAllowsInternet
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +57,8 @@ class JvmPlaybackNetworkMonitor(
                     var lastSignal: PlaybackNetworkSignal? = null
                     var lastSnapshot: TimeMark? = null
                     while (isActive) {
+                        // The snapshot resolves a YouTube host, which uses the network.
+                        awaitOfflineModeAllowsInternet()
                         val state =
                             try {
                                 val signal = if (snapshot == null) snapshotNetworkSignal(playbackUrl()) else null

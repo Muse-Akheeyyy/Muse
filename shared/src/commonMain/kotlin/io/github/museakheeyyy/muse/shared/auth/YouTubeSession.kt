@@ -1,6 +1,7 @@
 package io.github.museakheeyyy.muse.shared.auth
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.utils.parseCookieString
 import io.github.museakheeyyy.muse.shared.api.MusicMembership
 import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionDataSyncIdKey
 import io.github.museakheeyyy.muse.shared.constants.DelegatedSessionIdKey
@@ -9,6 +10,7 @@ import io.github.museakheeyyy.muse.shared.playback.PendingYouTubePlaybackReportS
 import io.github.museakheeyyy.muse.shared.playlist.LibraryDeletionTracker
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
+import io.github.museakheeyyy.muse.shared.viewmodels.forgetRemoteLibraryAccount
 import io.github.museakheeyyy.muse.shared.youtube.logging.YtLogger
 import io.github.museakheeyyy.muse.shared.youtube.playback.playbackSessionIdentityFingerprint
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +29,13 @@ object YouTubeSessionState {
     fun dismissExpiredSessionNotice() {
         _showExpiredSessionNotice.value = false
     }
+}
+
+/** Describes login cookies for the log without their values, to tell an expired sign-in from an incomplete one. */
+internal fun String.sessionCookieSummary(): String {
+    val names = parseCookieString(this).filterValues(String::isNotBlank).keys
+    return listOf("SID", "SAPISID", "__Secure-1PSIDTS", "__Secure-3PSIDTS")
+        .joinToString(prefix = "cookies=${names.size} ", separator = " ") { "$it=${it in names}" }
 }
 
 internal fun isExpiredYouTubeSessionResponse(
@@ -108,8 +117,7 @@ private fun clearStoredYouTubeSession() {
     resetDelegatedSessionLookup()
     val _ = runCatching { Settings.shared.lastLibraryRefreshEpoch = 0L }
     val _ = runCatching { Settings.shared.lastLibraryRefreshAccount = "" }
-    val _ = runCatching { Settings.shared.lastRemoteLibraryItemKeysJson = "[]" }
-    val _ = runCatching { Settings.shared.pendingRemoteLibraryRemovalKeysJson = "[]" }
+    val _ = runCatching { forgetRemoteLibraryAccount() }
     val _ = runCatching { Settings.shared.deletedPlaylistIdsJson = "[]" }
     val _ = runCatching { PendingYouTubePlaybackReportStore.clear() }
     val _ = runCatching { SongLikeState.activateCurrentAccount() }

@@ -6,6 +6,7 @@ import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.ArtistPageResult
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.model.HomeSection
+import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.isNonMusicalVideo
@@ -144,6 +145,15 @@ object BlockedContent {
         items: List<YTItem>,
         snapshot: SongBlockSnapshot = snapshot(),
     ): List<YTItem> = items.filterNot { isBlocked(it, snapshot) }.let { if (it.size == items.size) items else it }
+
+    /** Like [filterItems], but keeps every playlist the user created or saved, whoever its author is. */
+    fun filterLibraryItems(
+        items: List<YTItem>,
+        snapshot: SongBlockSnapshot = snapshot(),
+    ): List<YTItem> =
+        items.filterNot { item ->
+            if (item is PlaylistItem) Settings.shared.hidePodcasts && item.isPodcast else isBlocked(item, snapshot)
+        }
 
     suspend fun refreshAiSlopBlocklist(force: Boolean = false) {
         AiSlopBlocklist.refresh(force)

@@ -38,6 +38,7 @@ import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.isLive
+import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -60,6 +61,32 @@ fun ExplicitBadge(
 }
 
 @Composable
+fun LikedBadge(modifier: Modifier = Modifier) {
+    Icon(
+        imageVector = SongStatusIcons.Liked,
+        contentDescription = stringResource(Res.string.liked),
+        tint = Color.Unspecified,
+        modifier = modifier.offset(y = 1.dp).size(13.dp),
+    )
+}
+
+@Composable
+fun AlbumStatusBadges(album: AlbumItem) {
+    val isLiked = AlbumLikeState.isLikedAsState(album.id)
+    if (!isLiked && !album.isNew && !album.isExplicit) return
+
+    Row(
+        modifier = Modifier.padding(end = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (album.isNew) NewBadge()
+        if (isLiked) LikedBadge()
+        if (album.isExplicit) ExplicitBadge()
+    }
+}
+
+@Composable
 fun ItemStatusBadges(
     item: YTItem,
     isDownloaded: Boolean = false,
@@ -73,16 +100,7 @@ fun ItemStatusBadges(
         }
 
         is AlbumItem -> {
-            if (item.isNew || item.isExplicit) {
-                Row(
-                    modifier = Modifier.padding(end = 3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (item.isNew) NewBadge()
-                    if (item.isExplicit) ExplicitBadge()
-                }
-            }
+            AlbumStatusBadges(item)
         }
 
         else -> {}
@@ -201,12 +219,7 @@ fun SongStatusBadges(
         if (song.isNew) NewBadge()
         if (aiLabeled) AiBadge()
         if (isLiked) {
-            Icon(
-                imageVector = SongStatusIcons.Liked,
-                contentDescription = stringResource(Res.string.liked),
-                tint = Color.Unspecified,
-                modifier = Modifier.offset(y = 1.dp).size(13.dp),
-            )
+            LikedBadge()
         }
         if (isInLibrary) {
             Icon(

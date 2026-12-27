@@ -57,6 +57,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.spotify_sign_in_ag
 import io.github.museakheeyyy.muse.shared.playlistimport.awaitProviderCredentials
 import io.github.museakheeyyy.muse.shared.spotifyimport.spotifySessionCookie
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
+import io.github.museakheeyyy.muse.shared.ui.components.signInBlockedByOfflineMode
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.utils.BlockScreenshots
 import kotlinx.coroutines.launch
@@ -74,6 +75,7 @@ fun SpotifyLoginScreen(
     onSessionCookie: (String) -> Unit,
     onNavigateBack: () -> Unit,
 ) {
+    if (signInBlockedByOfflineMode(onNavigateBack)) return
     val scope = rememberCoroutineScope()
     BlockScreenshots()
     val currentOnSessionCookie by rememberUpdatedState(onSessionCookie)

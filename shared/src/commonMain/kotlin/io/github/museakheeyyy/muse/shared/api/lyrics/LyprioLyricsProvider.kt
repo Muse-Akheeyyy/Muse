@@ -9,6 +9,7 @@ import io.github.museakheeyyy.muse.shared.api.parseRetryAfter
 import io.github.museakheeyyy.muse.shared.deviceconnect.DeviceCrypto
 import io.github.museakheeyyy.muse.shared.model.LyricsWithProvider
 import io.github.museakheeyyy.muse.shared.network.ExpectedHttpFailureStatusCodes
+import io.github.museakheeyyy.muse.shared.network.OfflineModeGuard
 import io.github.museakheeyyy.muse.shared.network.TextResponse
 import io.github.museakheeyyy.muse.shared.network.readTextLimited
 import io.ktor.client.HttpClient
@@ -52,6 +53,7 @@ class LyprioLyricsProvider internal constructor(
 ) {
     private val httpClient =
         HttpClient(httpClient.engine) {
+            install(OfflineModeGuard)
             expectSuccess = false
             followRedirects = false
             install(HttpTimeout) {

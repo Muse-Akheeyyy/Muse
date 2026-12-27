@@ -20,6 +20,7 @@ import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherText
 import io.github.museakheeyyy.muse.shared.listentogether.PlaybackReadiness
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.network.HttpFailureLog
+import io.github.museakheeyyy.muse.shared.network.OfflineModeGuard
 import io.github.museakheeyyy.muse.shared.playback.MusicQueueSnapshot
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
@@ -206,6 +207,7 @@ object AndroidListenTogetherManager {
 
     private fun createHttpClient() =
         HttpClient(CIO) {
+            install(OfflineModeGuard)
             install(HttpFailureLog)
             install(WebSockets) {
                 maxFrameSize = MAX_FRAME_SIZE_BYTES

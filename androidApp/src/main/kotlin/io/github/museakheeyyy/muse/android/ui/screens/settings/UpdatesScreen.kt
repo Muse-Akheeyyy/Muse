@@ -64,6 +64,7 @@ import io.github.museakheeyyy.muse.android.update.PrivilegedAccess
 import io.github.museakheeyyy.muse.android.update.UpdateFailure
 import io.github.museakheeyyy.muse.android.update.UpdateInstallMethod
 import io.github.museakheeyyy.muse.android.update.formatReleaseAge
+import io.github.museakheeyyy.muse.android.update.pendingRelease
 import io.github.museakheeyyy.muse.android.utils.startActivitySafely
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.action_download
@@ -376,7 +377,7 @@ private fun statusItem(
     state: AppUpdateState,
     onClick: () -> Unit,
 ): SettingsSubScreenItem {
-    val pending = state.release != null
+    val pending = state.pendingRelease != null
     return SettingsSubScreenItem(
         title = stringResource(Res.string.updates_title),
         description =
@@ -405,16 +406,6 @@ private fun statusItem(
         onClick = onClick,
     )
 }
-
-private val AppUpdateState.release: GitHubRelease?
-    get() =
-        when (this) {
-            is AppUpdateState.Available -> release
-            is AppUpdateState.Downloading -> release
-            is AppUpdateState.Downloaded -> release
-            is AppUpdateState.Error -> release
-            else -> null
-        }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -487,7 +478,7 @@ fun UpdateDetailsScreen(
     }
 
     val current = state
-    val release = current.release
+    val release = current.pendingRelease
     val downloading = current is AppUpdateState.Downloading
     val installing = (current as? AppUpdateState.Downloaded)?.installing == true
     val title =
@@ -707,7 +698,8 @@ fun UpdateDetailsScreen(
                 }
 
                 val installFailure = (current as? AppUpdateState.Error)?.takeIf { it.failure == UpdateFailure.INSTALL }
-                val installDetail = installFailure?.errorMessage?.takeIf { it.isNotBlank() }
+                val installDetail =
+                    (installFailure?.errorMessage ?: (current as? AppUpdateState.Downloaded)?.installError)?.takeIf { it.isNotBlank() }
                 when {
                     installDetail != null -> {
                         Text(

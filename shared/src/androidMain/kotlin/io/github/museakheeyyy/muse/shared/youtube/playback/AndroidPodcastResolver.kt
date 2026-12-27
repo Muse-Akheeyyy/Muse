@@ -16,7 +16,9 @@ import io.github.museakheeyyy.muse.shared.api.bodyLimited
 import io.github.museakheeyyy.muse.shared.api.toPlaybackTrackingData
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.isPodcast
+import io.github.museakheeyyy.muse.shared.network.OfflineModeCallTracker
 import io.github.museakheeyyy.muse.shared.network.isPublicAddress
+import io.github.museakheeyyy.muse.shared.network.refuseInOfflineMode
 import io.github.museakheeyyy.muse.shared.playback.ffmpeg.MediaRedirectInterceptor
 import io.github.museakheeyyy.muse.shared.youtube.logging.YtLogger
 import kotlinx.coroutines.CancellationException
@@ -172,6 +174,8 @@ private val publisherClient by lazy {
                     }
             },
         ).followRedirects(false)
+        .refuseInOfflineMode()
+        .eventListener(OfflineModeCallTracker())
         .addInterceptor(MediaRedirectInterceptor(::isPublisherUrl))
         .build()
 }

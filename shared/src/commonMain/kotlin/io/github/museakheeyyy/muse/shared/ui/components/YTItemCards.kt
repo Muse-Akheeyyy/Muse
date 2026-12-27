@@ -120,6 +120,7 @@ import io.github.museakheeyyy.muse.shared.settings.ArtistNameAliases
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
+import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
@@ -761,7 +762,8 @@ fun YTGridItem(
 
             // Checked outside the subtitle guard so songs without artist metadata still get labeled.
             val aiLabeled = (displayedSong ?: item).isAiLabeled()
-            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled) {
+            val albumLiked = item is AlbumItem && AlbumLikeState.isLikedAsState(item.id)
+            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled || albumLiked) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,

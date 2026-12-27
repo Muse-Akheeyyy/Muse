@@ -15,6 +15,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -122,6 +123,7 @@ import io.github.museakheeyyy.muse.shared.db.historyChanges
 import io.github.museakheeyyy.muse.shared.db.refreshYouTubeHistory
 import io.github.museakheeyyy.muse.shared.db.wrappedStatisticsSnapshot
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
+import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.days
 import io.github.museakheeyyy.muse.shared.generated.resources.logo
 import io.github.museakheeyyy.muse.shared.generated.resources.n_album
@@ -183,6 +185,9 @@ import io.github.museakheeyyy.muse.shared.ui.statistics.StatisticsShareDialog
 import io.github.museakheeyyy.muse.shared.ui.statistics.epochRange
 import io.github.museakheeyyy.muse.shared.ui.statistics.rememberStatisticsFormatter
 import io.github.museakheeyyy.muse.shared.ui.statistics.statisticsDateRangeLabel
+import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
+import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.smoothWheelScroll
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
@@ -823,6 +828,7 @@ private fun WrappedReport(
                             motionEnabled,
                             Modifier
                                 .fillMaxWidth()
+                                .smoothWheelScroll(scroll, Orientation.Vertical)
                                 .verticalScroll(scroll)
                                 .heightIn(min = maxHeight)
                                 .padding(start = 24.dp, top = topInset + 72.dp, end = 24.dp, bottom = bottomInset + 32.dp),

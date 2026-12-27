@@ -32,27 +32,22 @@ import io.github.museakheeyyy.muse.shared.generated.resources.song_updated
 import io.github.museakheeyyy.muse.shared.generated.resources.suggested_to_host
 import io.github.museakheeyyy.muse.shared.listentogether.ListenTogetherRoomRole
 import io.github.museakheeyyy.muse.shared.model.SongItem
-import io.github.museakheeyyy.muse.shared.model.editSongMetadata
 import io.github.museakheeyyy.muse.shared.model.isPodcast
-import io.github.museakheeyyy.muse.shared.model.resetSongMetadata
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
-import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.isDislikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
-import io.github.museakheeyyy.muse.shared.ui.menu.EditSongDialog
 import io.github.museakheeyyy.muse.shared.ui.menu.LocalContextMenuAnchor
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaDownloadState
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuSheetContent
+import io.github.museakheeyyy.muse.shared.ui.menu.SongMetadataEditorDialog
 import io.github.museakheeyyy.muse.shared.ui.menu.rememberDeleteUploadAction
 import io.github.museakheeyyy.muse.shared.ui.menu.songMediaMenuModel
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -211,24 +206,15 @@ fun SongMenu(
     if (showDetails) {
         SongDetailsSheet(song = song, onDismiss = onDismiss)
     } else if (showEditDialog) {
-        val effectiveSong = SongMetadataState.displayed(song)
-        EditSongDialog(
-            title = effectiveSong.title,
-            artist =
-                effectiveSong.artists
-                    .firstOrNull()
-                    ?.name
-                    .orEmpty(),
-            onSave = { title, artist ->
-                withContext(Dispatchers.IO) { editSongMetadata(database, song, title, artist) }
-                Toast.makeText(context, getString(Res.string.song_updated), Toast.LENGTH_SHORT).show()
-            },
+        SongMetadataEditorDialog(
+            song = song,
+            database = database,
+            onEdited = { Toast.makeText(context, getString(Res.string.song_updated), Toast.LENGTH_SHORT).show() },
             onSaved = {
                 showEditDialog = false
                 onDismiss()
             },
             onDismiss = { showEditDialog = false },
-            onReset = { withContext(Dispatchers.IO) { resetSongMetadata(database, song.id) } },
         )
     }
     if (!showEditDialog) {

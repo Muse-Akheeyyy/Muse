@@ -29,6 +29,7 @@ import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.EpisodeItem
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
+import io.github.museakheeyyy.muse.shared.model.QueuePlaylist
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.canEdit
@@ -51,6 +52,7 @@ import io.github.museakheeyyy.muse.shared.ui.menu.BuiltinPlaylistMenu
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaDownloadState
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuPlaybackActions
 import io.github.museakheeyyy.muse.shared.ui.menu.MediaMenuSheet
+import io.github.museakheeyyy.muse.shared.ui.menu.SongMetadataEditorDialog
 import io.github.museakheeyyy.muse.shared.ui.menu.action
 import io.github.museakheeyyy.muse.shared.ui.menu.albumMediaMenuModel
 import io.github.museakheeyyy.muse.shared.ui.menu.artistMediaMenuModel
@@ -71,7 +73,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import io.github.museakheeyyy.muse.shared.db.entities.toSongItem as storedSongToSongItem
 
-private suspend fun loadPlaylistMenuSongs(
+internal suspend fun loadPlaylistMenuSongs(
     item: PlaylistItem,
     database: MusicDatabase,
 ): List<SongItem> {
@@ -95,11 +97,12 @@ private suspend fun loadPlaylistMenuSongs(
 @Composable
 internal fun MobileItemMenu(
     item: YTItem,
-    queuePlaylistId: String?,
+    queuePlaylist: QueuePlaylist?,
     removeFromPlaylist: (() -> Unit)?,
     removeLabel: String?,
     onEditPlaylist: (PlaylistItem) -> Unit,
     onDeletePlaylist: (PlaylistItem) -> Unit,
+    onExportPlaylist: (PlaylistItem) -> Unit,
     database: MusicDatabase,
     playbackController: PlaybackController,
     playerSession: PlayerSession,
@@ -133,6 +136,16 @@ internal fun MobileItemMenu(
             val song = rememberSongWithAlbum(item as? SongItem ?: (item as EpisodeItem).toSongItem())
             val pin = rememberSpeedDialToggle(song, database)
             val deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss)
+            var editing by remember(song.id) { mutableStateOf(false) }
+            if (editing) {
+                SongMetadataEditorDialog(
+                    song = song,
+                    database = database,
+                    onSaved = onDismiss,
+                    onDismiss = { editing = false },
+                )
+                return
+            }
             MediaMenuSheet(
                 onDismiss = { onDismiss() },
                 model =
@@ -179,7 +192,7 @@ internal fun MobileItemMenu(
                             if (isGuest) {
                                 null
                             } else {
-                                { playbackController.play(song.fromPlaylist(queuePlaylistId)) }
+                                { playbackController.play(song.fromPlaylist(queuePlaylist?.copy(title = null))) }
                             },
                         onLike = { SongLikeState.toggleLike(song) },
                         onDislike = { playerSession.toggleDislike(song) },
@@ -190,8 +203,8 @@ internal fun MobileItemMenu(
                         onAltShare = {
                             onCopyText(ShareUrls.song(song.id))
                         },
-                        onPlayNext = { playbackController.playNext(listOf(song.fromPlaylist(queuePlaylistId))) },
-                        onAddToQueue = { playbackController.addToQueue(listOf(song.fromPlaylist(queuePlaylistId))) },
+                        onPlayNext = { playbackController.playNext(listOf(song.fromPlaylist(queuePlaylist))) },
+                        onAddToQueue = { playbackController.addToQueue(listOf(song.fromPlaylist(queuePlaylist))) },
                         onTogglePin = pin.toggle,
                         pinMoves = pin.moves,
                         onAddToPlaylist = {
@@ -217,6 +230,7 @@ internal fun MobileItemMenu(
                                 }
                             },
                         removeLabel = removeLabel,
+                        onEdit = { editing = true },
                     ),
             )
         }
@@ -281,6 +295,7 @@ internal fun MobileItemMenu(
                         isPinned = pin.isPinned,
                         downloadState = playlistDownloadState,
                         onDownload = downloadPlaylistAction,
+                        onExport = { onExportPlaylist(item) },
                         onPlay = playbackActions::play,
                         onShuffle = playbackActions::shuffle,
                         onPlayNext = playbackActions::playNext,

@@ -45,6 +45,7 @@ import io.github.museakheeyyy.muse.shared.model.isQuickPicksSection
 import io.github.museakheeyyy.muse.shared.model.mergeAndDeduplicateHomeSections
 import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.model.withoutRegionalCharts
+import io.github.museakheeyyy.muse.shared.playback.spreadShuffled
 import io.github.museakheeyyy.muse.shared.settings.AiSlopBlocklist
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.HiddenHomeItems
@@ -2855,7 +2856,7 @@ internal fun classicQuickPicks(
 
     return (music(localQuickPicks) + music(localForgottenFavorites).take(8))
         .distinctBy { it.id }
-        .shuffled()
+        .spreadShuffled()
         .take(20)
 }
 

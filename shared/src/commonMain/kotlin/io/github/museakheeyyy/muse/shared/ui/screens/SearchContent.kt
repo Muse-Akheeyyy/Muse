@@ -125,6 +125,7 @@ import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
 import io.github.museakheeyyy.muse.shared.ui.components.AiBadge
+import io.github.museakheeyyy.muse.shared.ui.components.AlbumStatusBadges
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.ArtistSubtitle
 import io.github.museakheeyyy.muse.shared.ui.components.BlurredArtworkBackground
@@ -132,6 +133,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.ChipShelf
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.FittingText
+import io.github.museakheeyyy.muse.shared.ui.components.LocalSwipeRowColor
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistCoverImage
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
@@ -165,9 +167,12 @@ import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.artistArtworkShape
 import io.github.museakheeyyy.muse.shared.ui.utils.artworkBlur
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.forLazyRow
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.supportsNativeBlur
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
+import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.monthlyAudienceText
 import io.github.museakheeyyy.muse.shared.utils.withoutPlaybackCountLabel
 import io.github.museakheeyyy.muse.shared.viewmodels.SearchPresentation
@@ -695,8 +700,9 @@ private fun RecentSearchItemCard(
         )
         val subtitle = searchItemSubtitle(item, text)
         val aiLabeled = item.isAiLabeled()
-        if (subtitle.isNotEmpty() || aiLabeled) {
+        if (subtitle.isNotEmpty() || aiLabeled || item is AlbumItem) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (item is AlbumItem) AlbumStatusBadges(item)
                 if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
                 if (subtitle.isNotEmpty()) {
                     FittingText(
@@ -1559,6 +1565,7 @@ private fun TopResultCard(
                                         Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
+                                            .background(LocalSwipeRowColor.current)
                                             .tvRowActions()
                                             .clickable { onItemClick(mainItem) }
                                             .onSecondaryClick { onItemLongClick(mainItem) }
@@ -1650,6 +1657,7 @@ private fun TopResultCard(
                                                     )
                                                 }
                                             } else {
+                                                if (mainItem is AlbumItem) AlbumStatusBadges(mainItem)
                                                 val subtitle = quickSearchItemSubtitle(mainItem, text)
                                                 if (subtitle.isNotEmpty()) {
                                                     Text(
@@ -1814,6 +1822,7 @@ private fun TopResultItem(
                 .fillMaxWidth()
                 .heightIn(min = 72.dp)
                 .clip(RoundedCornerShape(12.dp))
+                .background(LocalSwipeRowColor.current)
                 .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
@@ -1866,6 +1875,7 @@ private fun TopResultItem(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (item.isAiLabeled()) AiBadge(Modifier.padding(end = 4.dp))
+                if (item is AlbumItem) AlbumStatusBadges(item)
                 if (item is SongItem && item.isExplicit) {
                     Icon(
                         imageVector = SongStatusIcons.Explicit,
@@ -2000,6 +2010,24 @@ private fun SearchResultGroup(
 
             if (items.size > 4) {
                 items.drop(4).forEach { item ->
+                    Box(Modifier.padding(horizontal = 8.dp)) {
+                        itemContainer(item) {
+                            SearchResultItem(
+                                item = item,
+                                currentSongId = currentSongId,
+                                isPlaying = isPlaying,
+                                onClick = { onItemClick(item) },
+                                onMenuClick = { onItemLongClick(item) },
+                                onArtistClick = onArtistClick,
+                                isWide = isWide,
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            items.forEach { item ->
+                Box(Modifier.padding(horizontal = 8.dp)) {
                     itemContainer(item) {
                         SearchResultItem(
                             item = item,
@@ -2008,25 +2036,9 @@ private fun SearchResultGroup(
                             onClick = { onItemClick(item) },
                             onMenuClick = { onItemLongClick(item) },
                             onArtistClick = onArtistClick,
-                            modifier = Modifier.padding(horizontal = 8.dp),
                             isWide = isWide,
                         )
                     }
-                }
-            }
-        } else {
-            items.forEach { item ->
-                itemContainer(item) {
-                    SearchResultItem(
-                        item = item,
-                        currentSongId = currentSongId,
-                        isPlaying = isPlaying,
-                        onClick = { onItemClick(item) },
-                        onMenuClick = { onItemLongClick(item) },
-                        onArtistClick = onArtistClick,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        isWide = isWide,
-                    )
                 }
             }
         }
@@ -2126,7 +2138,6 @@ private fun SearchResultItem(
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     onArtistClick: ((String) -> Unit)? = null,
-    modifier: Modifier = Modifier,
     isWide: Boolean = false,
 ) {
     val isCurrentSong = item is SongItem && item.id == currentSongId
@@ -2138,7 +2149,6 @@ private fun SearchResultItem(
         onArtistClick = onArtistClick,
         isCurrent = isCurrentSong,
         isPlaying = isPlaying,
-        modifier = modifier,
         clickableMetadata = isWide,
     )
 }

@@ -24,10 +24,12 @@ import io.github.museakheeyyy.muse.shared.api.artwork.DirectCanvasProvider
 import io.github.museakheeyyy.muse.shared.api.artwork.animatedCoverCacheQuality
 import io.github.museakheeyyy.muse.shared.api.artwork.youtubeCanvasSeekPrerollMs
 import io.github.museakheeyyy.muse.shared.model.SongItem
+import io.github.museakheeyyy.muse.shared.network.OfflineModeDataSourceFactory
 import io.github.museakheeyyy.muse.shared.playback.SeekableMediaSource
 import io.github.museakheeyyy.muse.shared.settings.AnimatedCoverResolution
 import io.github.museakheeyyy.muse.shared.settings.MusicVideoQuality
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.settings.targetHeight
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.ui.theme.DefaultThemeColor
 import io.github.museakheeyyy.muse.shared.utils.canonicalArtworkUrl
@@ -102,10 +104,13 @@ class AndroidPlayerPlatformServices(
         primaryArtist: String?,
     ): String? = directCanvasProvider.getSpotifyCanvas(title, artist, durationMs, album, primaryArtist)
 
-    override fun musicVideoCanvasHints(song: SongItem): ContentHints =
+    override fun musicVideoCanvasHints(
+        song: SongItem,
+        quality: MusicVideoQuality,
+    ): ContentHints =
         song
             .toAndroidContentHints(wantVideo = true)
-            .copy(maxVideoHeight = androidVideoMaxHeight(MusicVideoQuality.AUTO, automaticVideoMaxHeight()))
+            .copy(maxVideoHeight = androidVideoMaxHeight(quality, quality.targetHeight ?: automaticVideoMaxHeight()))
             .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
 
     override suspend fun cachedAnimatedCover(
@@ -222,7 +227,7 @@ class AndroidPlayerPlatformServices(
         if (CanvasCache.isCachedUrl(url)) return url
         val key = animatedCanvasKey(songId, source, Settings.shared.animatedCoverResolution, tall)
         return try {
-            CanvasCache.get(context).preload(key, DefaultHttpDataSource.Factory(), url)?.url ?: url
+            CanvasCache.get(context).preload(key, OfflineModeDataSourceFactory(DefaultHttpDataSource.Factory()), url)?.url ?: url
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -70,6 +69,7 @@ import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.playback.retainPlaybackKeyFocus
+import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
 import io.github.museakheeyyy.muse.shared.utils.formatPlaybackPitch
 import io.github.museakheeyyy.muse.shared.utils.formatPlaybackSpeed
 import io.github.museakheeyyy.muse.shared.utils.parseTempoPitchInput
@@ -149,7 +149,7 @@ fun TempoPitchControls(
             },
         )
     }
-    Column(Modifier.verticalScroll(rememberScrollState())) {
+    Column(Modifier.verticalScrollWithDrag(rememberScrollState())) {
         TempoPitchSlider(
             label = speedLabel,
             value = speed,

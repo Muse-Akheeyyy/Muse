@@ -96,6 +96,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.AccountPickerList
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
+import io.github.museakheeyyy.muse.shared.ui.components.signInBlockedByOfflineMode
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.sanitizeDataSyncId
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
@@ -206,6 +207,7 @@ fun LoginScreen(
     onNavigateToTokenLogin: () -> Unit,
     isSwitchingChannel: Boolean = false,
 ) {
+    if (signInBlockedByOfflineMode(onNavigateBack)) return
     BlockScreenshots()
 
     val scope = rememberCoroutineScope()

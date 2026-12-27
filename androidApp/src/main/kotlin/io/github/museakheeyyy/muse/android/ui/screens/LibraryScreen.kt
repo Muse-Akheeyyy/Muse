@@ -159,7 +159,6 @@ import io.github.museakheeyyy.muse.shared.ui.screens.LibraryFilter
 import io.github.museakheeyyy.muse.shared.ui.screens.libraryAutoPlaylists
 import io.github.museakheeyyy.muse.shared.ui.screens.libraryContentText
 import io.github.museakheeyyy.muse.shared.ui.screens.rememberLibrarySearchScrollState
-import io.github.museakheeyyy.muse.shared.ui.theme.gridCellShape
 import io.github.museakheeyyy.muse.shared.ui.tv.TvTextField
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
@@ -321,7 +320,7 @@ fun LibraryScreen(
                 .playlistSongs(item.id)
                 .first()
                 .map { it.song.toSongItem() }
-                .fromPlaylist(item.id)
+                .fromPlaylist(item.id, item.title)
         }
         return loadMediaItemSongs(item)
     }
@@ -349,7 +348,7 @@ fun LibraryScreen(
         playNext: Boolean,
     ) {
         when {
-            item is PlaylistItem && !item.isLocal -> playerConnection?.queuePlaylist(item.id, playNext)
+            item is PlaylistItem && !item.isLocal -> playerConnection?.queuePlaylist(item.id, item.title, playNext)
             item is AlbumItem -> playerConnection?.queueAlbum(item.id, playNext)
             else -> withSongs(item) { songs -> playerConnection?.addToQueue(songs, playNext) }
         }
@@ -413,7 +412,7 @@ fun LibraryScreen(
     ) {
         scope.launch {
             val songs = runCatching { loadAutoPlaylistSongs(playlist.type) }.getOrDefault(emptyList())
-            if (songs.isNotEmpty()) action(songs)
+            if (songs.isNotEmpty()) action(songs.fromPlaylist(id = null, title = playlist.title))
         }
     }
 
@@ -522,6 +521,7 @@ fun LibraryScreen(
                     text = libraryContentText(),
                     items = uiState.items,
                     albumItems = uiState.albums,
+                    artistItems = uiState.artists,
                     downloadedItems = uiState.downloadedSongs,
                     downloadedAlbums = uiState.downloadedAlbums,
                     downloadedCollectionSongIds = uiState.downloadedCollectionSongIds,
@@ -594,7 +594,6 @@ fun LibraryScreen(
                                         Settings.shared.swipeToSong &&
                                         ((item is SongItem && !item.isUnavailable && !isGridView) || searchQuery.isNotBlank()) &&
                                         !isGuestPlaybackLocked,
-                                shape = gridCellShape(),
                                 content = content,
                             )
                         } else {

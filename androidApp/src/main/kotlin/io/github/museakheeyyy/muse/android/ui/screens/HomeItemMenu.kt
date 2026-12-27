@@ -48,6 +48,7 @@ import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.refetchSongMetadata
 import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
+import io.github.museakheeyyy.muse.shared.playback.queuePlaylist
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
@@ -128,7 +129,7 @@ internal fun HomeItemMenu(
         playNext: Boolean,
     ) {
         withCollectionSongs(item) { songs ->
-            playerConnection?.addToQueue(songs.fromPlaylist((item as? PlaylistItem)?.id), playNext)
+            playerConnection?.addToQueue(songs.fromPlaylist((item as? PlaylistItem)?.let { queuePlaylist(it.id, it.title) }), playNext)
         }
     }
 

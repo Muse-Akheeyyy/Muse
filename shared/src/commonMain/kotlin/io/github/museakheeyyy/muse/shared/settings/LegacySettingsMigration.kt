@@ -7,6 +7,8 @@ import io.github.museakheeyyy.muse.shared.constants.AnimatedCoverCacheSizeKey
 import io.github.museakheeyyy.muse.shared.constants.AnimatedCoverResolutionKey
 import io.github.museakheeyyy.muse.shared.constants.AppleMusicArtistVideoResolutionKey
 import io.github.museakheeyyy.muse.shared.constants.AppleMusicArtistVideosKey
+import io.github.museakheeyyy.muse.shared.constants.ArtistFilter
+import io.github.museakheeyyy.muse.shared.constants.ArtistFilterKey
 import io.github.museakheeyyy.muse.shared.constants.CanvasCacheSizeKey
 import io.github.museakheeyyy.muse.shared.constants.DensityScaleKey
 import io.github.museakheeyyy.muse.shared.constants.DownloadedCollectionSortDirectionKey
@@ -170,6 +172,7 @@ private val enumTypes =
         "libraryFilter" to LibraryFilterType.entries.map { it.name },
         "libraryContentSort" to LibraryContentSort.entries.map { it.name },
         AlbumFilterKey to AlbumFilter.entries.map { it.name },
+        ArtistFilterKey to ArtistFilter.entries.map { it.name },
         "playlistSongSort" to PlaylistSongSort.entries.map { it.name },
         "playlistSongSortDirection" to SortDirection.entries.map { it.name },
         DownloadedCollectionSortKey to CollectionSort.entries.map { it.name },

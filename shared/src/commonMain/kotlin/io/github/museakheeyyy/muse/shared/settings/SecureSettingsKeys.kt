@@ -6,6 +6,7 @@ import io.github.museakheeyyy.muse.shared.constants.DiscordPendingAuthSessionKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthKey
 import io.github.museakheeyyy.muse.shared.constants.LyricsOpenRouterOAuthSessionKey
 import io.github.museakheeyyy.muse.shared.constants.RemoteApiClientsKey
+import io.github.museakheeyyy.muse.shared.constants.SendspinCredentialsKey
 import io.github.museakheeyyy.muse.shared.constants.SonosphereTokenKey
 import io.github.museakheeyyy.muse.shared.constants.TealAppPasswordKey
 
@@ -41,4 +42,5 @@ internal val secureSettingsKeys =
         RemoteApiClientsKey,
         "listenTogetherPairedRoomCode",
         "spotifySession",
+        SendspinCredentialsKey,
     )

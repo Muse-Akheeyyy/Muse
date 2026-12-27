@@ -61,6 +61,7 @@ import io.github.museakheeyyy.muse.android.listentogether.AndroidListenTogetherM
 import io.github.museakheeyyy.muse.android.playback.AudioCacheManager
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
+import io.github.museakheeyyy.muse.android.playback.decodableVideoHeight
 import io.github.museakheeyyy.muse.android.playback.launchSystemEqualizer
 import io.github.museakheeyyy.muse.android.ui.component.rememberMetroEqProfilePicker
 import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissionGate
@@ -653,9 +654,10 @@ private fun VideoResolutionPage(
 ) {
     val selectableQualities =
         MusicVideoQuality.entries.filter { quality ->
-            quality.targetHeight == null ||
-                quality.targetHeight in availableHeights ||
-                quality.targetHeight == currentHeight
+            val height = quality.targetHeight
+            height == null ||
+                (height in availableHeights && height == decodableVideoHeight(height)) ||
+                height == currentHeight
         }
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),

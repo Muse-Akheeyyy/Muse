@@ -80,9 +80,12 @@ import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.integrations
 import io.github.museakheeyyy.muse.shared.generated.resources.listen_together
 import io.github.museakheeyyy.muse.shared.generated.resources.menu_history
+import io.github.museakheeyyy.muse.shared.generated.resources.offline_mode
 import io.github.museakheeyyy.muse.shared.generated.resources.settings
 import io.github.museakheeyyy.muse.shared.generated.resources.statistics
 import io.github.museakheeyyy.muse.shared.generated.resources.switch_youtube_channel
+import io.github.museakheeyyy.muse.shared.settings.OfflineMode
+import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -239,6 +242,7 @@ internal fun AccountMenuContent(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showOfflineModeDialog by remember { mutableStateOf(false) }
     val showHistory = onNavigateToHistory != null
     val statisticsVisible = showStatistics && onNavigateToStatistics != null
     val copyDiagnostics = rememberCopyAppDiagnostics(isSignedIn = isSignedIn)
@@ -300,6 +304,22 @@ internal fun AccountMenuContent(
                     color = colorScheme.onSurfaceVariant,
                 )
             }
+        }
+
+        AccountMenuGroup(Modifier.expressiveEntrance(1)) {
+            val offlineMode = Settings.shared.offlineMode
+            SettingsNavigationRow(
+                title = stringResource(Res.string.offline_mode),
+                subtitle = stringResource(offlineMode.label()).takeUnless { offlineMode == OfflineMode.OFF },
+                icon = MetrolistIcons.Outlined.CloudOff,
+                iconSize = 28.dp,
+                iconTint = colorScheme.primary,
+                trailingContent = null,
+                first = true,
+                last = true,
+                onClick = { showOfflineModeDialog = true },
+                focusModifier = focusModifier,
+            )
         }
 
         if (showHistory || statisticsVisible) {
@@ -391,6 +411,9 @@ internal fun AccountMenuContent(
         }
     }
 
+    PopupVisibility(visible = showOfflineModeDialog) {
+        OfflineModeDialog(onDismiss = { showOfflineModeDialog = false })
+    }
     PopupVisibility(visible = showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },

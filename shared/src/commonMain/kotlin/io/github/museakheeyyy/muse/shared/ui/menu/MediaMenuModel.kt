@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
+import io.github.museakheeyyy.muse.shared.db.entities.ArtistEntity
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.action_download
 import io.github.museakheeyyy.muse.shared.generated.resources.action_like
@@ -25,6 +26,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.add_to_queue
 import io.github.museakheeyyy.muse.shared.generated.resources.artists
 import io.github.museakheeyyy.muse.shared.generated.resources.block_artist
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
+import io.github.museakheeyyy.muse.shared.generated.resources.collaborate
 import io.github.museakheeyyy.muse.shared.generated.resources.delete_downloaded_episodes
 import io.github.museakheeyyy.muse.shared.generated.resources.delete_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.details
@@ -75,14 +77,18 @@ import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
+import io.github.museakheeyyy.muse.shared.model.canEdit
 import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
+import io.github.museakheeyyy.muse.shared.playlist.PlaylistCollaboration
 import io.github.museakheeyyy.muse.shared.settings.ArtistNameAliases
 import io.github.museakheeyyy.muse.shared.settings.HiddenHomeItems
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
+import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLibraryState
+import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.ui.components.AlertDialog
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.Material3MenuGroup
@@ -345,12 +351,13 @@ fun songMediaMenuModel(
             additional = listOfNotNull(detailsAction.takeUnless { isPlayerMenu }) + additionalActions,
         )
 
+    val displayedSong = SongMetadataState.displayed(song)
     return MediaMenuModel(
-        title = song.title,
-        subtitle = song.artists.displayNames(),
+        title = displayedSong.title,
+        subtitle = displayedSong.artists.displayNames(),
         subtitleLinks =
             artistLinksText(
-                song.artists,
+                displayedSong.artists,
                 onGoToArtist?.let { go ->
                     { id ->
                         go(id)
@@ -513,6 +520,7 @@ fun artistMediaMenuModel(
     val editArtistLabel = stringResource(Res.string.edit_artist)
     val unsubscribeLabel = stringResource(Res.string.unsubscribe)
     val subscribeLabel = stringResource(Res.string.subscribe)
+    val hasChannel = !ArtistEntity.isUnlinkedId(artist.id)
 
     return MediaMenuModel(
         title = artist.displayTitle,
@@ -523,7 +531,7 @@ fun artistMediaMenuModel(
         fallbackIcon = MetrolistIcons.Outlined.AccountCircle,
         artistId = artist.id,
         description = artist.description,
-        primaryActions = primaryActions(onDismiss, onPlay, onShuffle, onShare),
+        primaryActions = primaryActions(onDismiss, onPlay, onShuffle, onShare.takeIf { hasChannel }),
         actionGroups =
             listOf(
                 queueActions(onDismiss, onPlayNext, onAddToQueue),
@@ -539,7 +547,7 @@ fun artistMediaMenuModel(
                         )
                     },
                     PlayerMenuAction(MetrolistIcons.Outlined.Edit, editArtistLabel, onClick = { editingAlias = true }),
-                    onToggleSubscription?.let {
+                    onToggleSubscription?.takeIf { hasChannel }?.let {
                         action(
                             if (isSubscribed == true) MetrolistIcons.Outlined.NotificationsNone else MetrolistIcons.Outlined.AddAlert,
                             if (isSubscribed == true) unsubscribeLabel else subscribeLabel,
@@ -584,6 +592,8 @@ fun playlistMediaMenuModel(
 ): MediaMenuModel {
     val exportPlaylistLabel = stringResource(Res.string.export_playlist)
     val syncPlaylistAction = rememberPlaylistSyncAction(playlist, onDismiss)
+    val collaborateLabel = stringResource(Res.string.collaborate)
+    val canCollaborate = !playlist.isLocal && playlist.canEdit && GlobalYouTubeRepository.instance.canManagePlaylists()
     val selectSongsLabel = stringResource(Res.string.select_songs)
     val editPlaylistLabel = stringResource(Res.string.edit_playlist)
     val deletePlaylistLabel = stringResource(Res.string.delete_playlist)
@@ -626,6 +636,11 @@ fun playlistMediaMenuModel(
                     },
                     onEdit?.let {
                         action(MetrolistIcons.Outlined.Edit, editPlaylistLabel, onDismiss, it)
+                    },
+                    if (canCollaborate) {
+                        action(MetrolistIcons.Outlined.Group, collaborateLabel, onDismiss, { PlaylistCollaboration.manage(playlist) })
+                    } else {
+                        null
                     },
                     onDelete?.takeIf { onFavorite == null || playlist.isLocal || playlist.isEditable }?.let {
                         action(

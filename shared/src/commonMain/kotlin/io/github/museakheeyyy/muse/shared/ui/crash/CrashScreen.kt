@@ -3,6 +3,7 @@
 package io.github.museakheeyyy.muse.shared.ui.crash
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -77,6 +78,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.materialFocusOutline
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.tv.RequestTvFocus
 import io.github.museakheeyyy.muse.shared.ui.utils.setText
+import io.github.museakheeyyy.muse.shared.ui.utils.smoothWheelScroll
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -184,7 +186,7 @@ fun CrashScreen(
                     ) {
                         Column(Modifier.width(CrashSidePaneWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Column(
-                                Modifier.weight(1f).verticalScroll(pageScroll),
+                                Modifier.weight(1f).smoothWheelScroll(pageScroll, Orientation.Vertical).verticalScroll(pageScroll),
                                 verticalArrangement = Arrangement.spacedBy(16.dp),
                             ) {
                                 if (!hasBar) {
@@ -237,6 +239,7 @@ fun CrashScreen(
                         Modifier
                             .fillMaxSize()
                             .padding(padding)
+                            .smoothWheelScroll(pageScroll, Orientation.Vertical)
                             .verticalScroll(pageScroll)
                             .padding(horizontal = 16.dp)
                             .padding(bottom = 16.dp),

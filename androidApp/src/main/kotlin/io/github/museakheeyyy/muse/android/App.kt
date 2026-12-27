@@ -76,6 +76,7 @@ import io.github.museakheeyyy.muse.shared.discord.DiscordTokenStore
 import io.github.museakheeyyy.muse.shared.discord.observeDiscordInitialization
 import io.github.museakheeyyy.muse.shared.equalizer.EqualizerProfiles
 import io.github.museakheeyyy.muse.shared.listentogether.network.isAllowedListenTogetherServerUrl
+import io.github.museakheeyyy.muse.shared.network.cancelCallsInOfflineMode
 import io.github.museakheeyyy.muse.shared.playlist.PendingPlaylistAdds
 import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleSessions
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
@@ -219,6 +220,7 @@ class App :
                     Settings.shared.androidLastStorageAudit = 0L
                     Settings.shared.androidLastTrackedPlaylistSync = 0L
                 }
+                PlaybackNetworkStateStore.setOfflineMode(Settings.shared.offlineMode)
                 prepareSettings()
             }
         CoroutineScope(Dispatchers.Main.immediate).launch(start = CoroutineStart.UNDISPATCHED) {
@@ -227,6 +229,7 @@ class App :
                     restore = { preparation.await() },
                     start = {
                         finishInfrastructure()
+                        get<CoroutineScope>().launch(Dispatchers.IO) { cancelCallsInOfflineMode() }
                         withContext(Dispatchers.IO) {
                             playbackNetworkMonitor.start()
                             AppUpdateManager.ensureNotificationChannel(this@App)
@@ -287,6 +290,11 @@ class App :
                     refreshInstalledWidgetsTheme()
                 }
         }
+        // Both registrations wait on system services that can be slow while the app starts.
+        get<CoroutineScope>().launch(Dispatchers.IO) { registerSystemThemeListeners() }
+    }
+
+    private fun registerSystemThemeListeners() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             getSystemService(UiModeManager::class.java)?.addContrastChangeListener(mainExecutor) {
                 get<CoroutineScope>().launch { refreshInstalledWidgetsTheme() }
@@ -345,6 +353,7 @@ class App :
             accountEmail
             accountChannelHandle
             accountThumbnail
+            listenTogetherDesktopSession
         }
 
         val koinStart = SystemClock.elapsedRealtime()
