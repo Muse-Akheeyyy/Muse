@@ -1,3 +1,20 @@
+---v1.0.21
+# 🎧 Muse 1.0.21
+Synced with upstream through 27 December, with offline mode, collaborative playlists, steadier playback recovery and a faster player start.
+
+## ✨ What's new
+- 🛜 Offline mode keeps the app off mobile data, or off the internet entirely
+- 👥 Collaborative playlists: share a playlist with an invite link and edit it together
+- 🔀 Added songs play before the rest of the queue, shuffling spreads artists and albums out, and Mix now works in Liked songs
+- 📱 Control playback, the queue, library and downloads from the local API, and play to Sendspin speakers
+- ✍️ Import TTML lyrics files in the lyrics editor, and every artist with a saved song now appears on the Artists page
+
+## 🐛 Fixes
+- ⚡ Playback recovers from slow networks, stalled streams and cut-off downloads instead of stopping
+- 🎚️ Volume keys keep working after muting with the screen off, and the player follows fullscreen rotation
+- 📥 Backups can merge into your current library, and restored playlists no longer disappear
+- 🛠️ Widget, import and URL parsing crashes fixed; downloads switch clients when YouTube cuts a stream off
+
 ---v1.0.20
 # 🎧 Muse 1.0.20
 Synced with upstream through 26 December, with Mix song blending, better playlist imports, smoother playback and a steadier queue.

@@ -1,0 +1,7 @@
+Synced with upstream through 27 December.
+• Offline mode: stay off mobile data or the internet
+• Collaborative playlists with invite links
+• Play added songs before the queue; smarter shuffle
+• Mix in Liked songs, TTML lyric imports
+• Playback recovers from stalls and slow networks
+• Fixes for widgets, imports and volume keys
