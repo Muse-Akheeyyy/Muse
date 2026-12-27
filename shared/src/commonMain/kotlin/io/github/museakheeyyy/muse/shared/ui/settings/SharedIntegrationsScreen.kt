@@ -217,6 +217,7 @@ fun SharedIntegrationsScreen(
     val discordPresenceStrings = rememberDiscordPresenceStrings()
     val settingsHost =
         SharedSettingsHost(
+            platform = host.platform,
             onClose = host.onClose,
             title = stringResource(Res.string.integrations),
             bottomContentPadding = host.bottomContentPadding,

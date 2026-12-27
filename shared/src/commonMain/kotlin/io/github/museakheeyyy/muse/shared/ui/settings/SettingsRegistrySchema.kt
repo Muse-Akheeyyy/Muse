@@ -114,6 +114,7 @@ data class SettingsHostAction(
 )
 
 data class SharedSettingsHost(
+    val platform: SettingsPlatform,
     val onClose: () -> Unit,
     val onOpenArtist: (String) -> Unit = {},
     val title: String? = null,

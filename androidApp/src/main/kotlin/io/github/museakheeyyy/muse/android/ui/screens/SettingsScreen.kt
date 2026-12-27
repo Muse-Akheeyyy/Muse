@@ -106,6 +106,7 @@ import io.github.museakheeyyy.muse.shared.ui.settings.SettingsChoice
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsHostAction
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsHostChoice
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
+import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPlatform
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedSettingsHost
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedSettingsScreen
 import io.github.museakheeyyy.muse.shared.ui.settings.settingsHomeSections
@@ -414,6 +415,7 @@ fun SettingsScreen(
         SharedSettingsScreen(
             host =
                 SharedSettingsHost(
+                    platform = SettingsPlatform.ANDROID,
                     lyricsPreview = { modifier ->
                         val viewModel: PlayerViewModel = koinInject()
                         val castState = playerConnection?.castState?.collectAsState()?.value
