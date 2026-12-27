@@ -160,7 +160,6 @@ import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
 import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
@@ -202,7 +201,6 @@ import io.github.museakheeyyy.muse.shared.ui.tv.tvRevealWhole
 import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.measureAtLookaheadSize
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.turn

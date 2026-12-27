@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.museakheeyyy.muse.shared.constants.AlbumFilter
 import io.github.museakheeyyy.muse.shared.constants.ArtistFilter
@@ -85,7 +84,6 @@ import io.github.museakheeyyy.muse.shared.constants.GridTileSpacing
 import io.github.museakheeyyy.muse.shared.constants.currentGridCells
 import io.github.museakheeyyy.muse.shared.constants.gridTileColumns
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.display_density
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_downloaded
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_library
 import io.github.museakheeyyy.muse.shared.generated.resources.library_albums_liked_empty
@@ -120,7 +118,6 @@ import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItemKey
 import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItemType
 import io.github.museakheeyyy.muse.shared.settings.LibraryContentSort
 import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
-import io.github.museakheeyyy.muse.shared.settings.LibraryGridColumnsRange
 import io.github.museakheeyyy.muse.shared.settings.LibraryGridPinch
 import io.github.museakheeyyy.muse.shared.settings.LibrarySorting
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -144,14 +141,11 @@ import io.github.museakheeyyy.muse.shared.ui.components.SortSplitButton
 import io.github.museakheeyyy.muse.shared.ui.components.isAiLabeled
 import io.github.museakheeyyy.muse.shared.ui.components.libraryArtwork
 import io.github.museakheeyyy.muse.shared.ui.components.libraryCover
-import io.github.museakheeyyy.muse.shared.ui.components.menuAnchorSemantics
 import io.github.museakheeyyy.muse.shared.ui.components.rememberItemPlayback
 import io.github.museakheeyyy.muse.shared.ui.haptics.HapticEvent
 import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.icons.SongStatusIcons
-import io.github.museakheeyyy.muse.shared.ui.menu.ExpressiveSelectionMenu
-import io.github.museakheeyyy.muse.shared.ui.menu.trackPressPosition
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalRootContentActive
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalUseDesktopUi
@@ -161,7 +155,6 @@ import io.github.museakheeyyy.muse.shared.ui.player.staticConnectedLeadingButton
 import io.github.museakheeyyy.muse.shared.ui.player.staticConnectedTrailingButtonShapes
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.utils.containsNormalized
 import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import io.github.museakheeyyy.muse.shared.viewmodels.LibraryPresentation

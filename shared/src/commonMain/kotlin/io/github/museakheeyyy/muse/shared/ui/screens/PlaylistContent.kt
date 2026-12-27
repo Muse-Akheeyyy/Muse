@@ -82,7 +82,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.PlaylistHeaderActions
 import io.github.museakheeyyy.muse.shared.ui.components.ReorderMenu
 import io.github.museakheeyyy.muse.shared.ui.components.ScrollingAddButton
 import io.github.museakheeyyy.muse.shared.ui.components.SongListItem
-import io.github.museakheeyyy.muse.shared.ui.components.mediumCollectionArtworkSize
 import io.github.museakheeyyy.muse.shared.ui.components.rememberItemPlayback
 import io.github.museakheeyyy.muse.shared.ui.components.rememberScrollingFabState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberSongTempos

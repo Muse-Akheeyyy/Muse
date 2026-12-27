@@ -2,7 +2,6 @@ package io.github.museakheeyyy.muse.shared.model
 
 import androidx.compose.runtime.Immutable
 import io.github.museakheeyyy.muse.shared.api.PlaylistPage
-import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.utils.containsNormalized
 import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch

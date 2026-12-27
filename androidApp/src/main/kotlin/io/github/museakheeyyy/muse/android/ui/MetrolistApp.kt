@@ -14,10 +14,8 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -106,7 +104,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -127,7 +124,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -247,7 +243,6 @@ import io.github.museakheeyyy.muse.android.viewmodels.PlaybackViewModel
 import io.github.museakheeyyy.muse.android.widget.PlaylistWidgetReceiver
 import io.github.museakheeyyy.muse.shared.auth.AuthManager
 import io.github.museakheeyyy.muse.shared.auth.YouTubeSessionState
-import io.github.museakheeyyy.muse.shared.constants.MiniPlayerHeight
 import io.github.museakheeyyy.muse.shared.constants.ModernMiniPlayerBottomSpacing
 import io.github.museakheeyyy.muse.shared.constants.WideNavigationRailCollapsedWidth
 import io.github.museakheeyyy.muse.shared.constants.classicMiniPlayerHeight
@@ -266,7 +261,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.devtools_title
 import io.github.museakheeyyy.muse.shared.generated.resources.downloads
 import io.github.museakheeyyy.muse.shared.generated.resources.error
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_library
-import io.github.museakheeyyy.muse.shared.generated.resources.home
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_description
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_title
 import io.github.museakheeyyy.muse.shared.generated.resources.listen_together
@@ -292,7 +286,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.youtube_music
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_session_expired_message
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_session_expired_title
 import io.github.museakheeyyy.muse.shared.listentogether.parseListenTogetherInvitation
-import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.model.SearchFilter
 import io.github.museakheeyyy.muse.shared.model.SongItem
@@ -331,7 +324,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.SendspinPairingHost
 import io.github.museakheeyyy.muse.shared.ui.components.UnavailableSongSnackbar
-import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import io.github.museakheeyyy.muse.shared.ui.components.rememberBottomSheetState
 import io.github.museakheeyyy.muse.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
@@ -388,7 +380,6 @@ import io.github.museakheeyyy.muse.shared.utils.parseYouTubeStartPositionMs
 import io.github.museakheeyyy.muse.shared.utils.parseYouTubeUrl
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow

@@ -55,7 +55,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
-import java.io.IOException
 import kotlin.math.abs
 import kotlin.time.Clock
 

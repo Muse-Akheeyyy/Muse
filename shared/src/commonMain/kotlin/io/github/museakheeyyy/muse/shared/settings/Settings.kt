@@ -273,7 +273,6 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistSongSort
 import io.github.museakheeyyy.muse.shared.model.SortDirection
 import io.github.museakheeyyy.muse.shared.playback.SleepTimerDefaults
 import io.github.museakheeyyy.muse.shared.remoteapi.DEFAULT_REMOTE_API_PORT
-import io.github.museakheeyyy.muse.shared.update.ReleaseVersion
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkState
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.atomicfu.locks.SynchronizedObject

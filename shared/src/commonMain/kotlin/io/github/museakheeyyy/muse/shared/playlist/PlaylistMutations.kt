@@ -5,7 +5,6 @@ import io.github.museakheeyyy.muse.shared.api.YouTubeRepository
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistEntity
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistSongMap
-import io.github.museakheeyyy.muse.shared.db.upsertHistorySong
 import io.github.museakheeyyy.muse.shared.db.upsertHistorySongs
 import io.github.museakheeyyy.muse.shared.db.withDatabaseTransaction
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem

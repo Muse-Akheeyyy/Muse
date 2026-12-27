@@ -26,10 +26,6 @@ import io.github.museakheeyyy.muse.shared.settings.ResumeOnOpenMode
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.ui.components.mixingTitle
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
-import io.github.museakheeyyy.muse.shared.utils.formatPlaybackPitch
-import io.github.museakheeyyy.muse.shared.utils.formatPlaybackSpeed
-import io.github.museakheeyyy.muse.shared.utils.playbackPitchToSemitones
-import io.github.museakheeyyy.muse.shared.utils.semitonesToPlaybackPitch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt

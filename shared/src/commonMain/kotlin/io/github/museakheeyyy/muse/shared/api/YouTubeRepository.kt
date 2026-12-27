@@ -40,7 +40,6 @@ import io.github.museakheeyyy.muse.shared.api.musicvideo.parseAllMusicVideoCount
 import io.github.museakheeyyy.muse.shared.api.musicvideo.parseMusicVideoCounterpart
 import io.github.museakheeyyy.muse.shared.auth.YouTubeSessionState
 import io.github.museakheeyyy.muse.shared.auth.YouTubeSyncState
-import io.github.museakheeyyy.muse.shared.auth.invalidateYouTubeSession
 import io.github.museakheeyyy.muse.shared.auth.invalidateYouTubeSessionIfCurrent
 import io.github.museakheeyyy.muse.shared.auth.isDelegationInstallationOf
 import io.github.museakheeyyy.muse.shared.auth.isExpiredYouTubeSessionResponse

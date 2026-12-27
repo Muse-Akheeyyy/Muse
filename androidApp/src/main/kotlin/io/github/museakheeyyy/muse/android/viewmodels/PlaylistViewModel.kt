@@ -7,8 +7,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room3.immediateTransaction
-import androidx.room3.useWriterConnection
 import io.github.museakheeyyy.muse.shared.api.PlaylistNotFoundException
 import io.github.museakheeyyy.muse.shared.api.PlaylistPage
 import io.github.museakheeyyy.muse.shared.api.PlaylistSongAlreadyPresentException
@@ -20,7 +18,6 @@ import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.cacheRemotePlaylist
 import io.github.museakheeyyy.muse.shared.db.emptyHistoryPlaylist
 import io.github.museakheeyyy.muse.shared.db.entities.Playlist
-import io.github.museakheeyyy.muse.shared.db.entities.PlaylistEntity
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistSongMap
 import io.github.museakheeyyy.muse.shared.db.entities.toPlaylistItem
 import io.github.museakheeyyy.muse.shared.db.entities.toSongItem

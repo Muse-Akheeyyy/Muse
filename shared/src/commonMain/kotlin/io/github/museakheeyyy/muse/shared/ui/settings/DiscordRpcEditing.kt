@@ -65,7 +65,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.album
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.details
-import io.github.museakheeyyy.muse.shared.generated.resources.discord_activity_competing
 import io.github.museakheeyyy.muse.shared.generated.resources.discord_activity_name
 import io.github.museakheeyyy.muse.shared.generated.resources.discord_activity_playing
 import io.github.museakheeyyy.muse.shared.generated.resources.discord_activity_watching

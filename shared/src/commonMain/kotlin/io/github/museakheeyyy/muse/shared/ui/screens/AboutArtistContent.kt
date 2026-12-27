@@ -69,7 +69,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
@@ -89,7 +88,6 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.SuccessResult
 import io.github.museakheeyyy.muse.shared.api.lastfm.LastFM
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.about
 import io.github.museakheeyyy.muse.shared.generated.resources.artist_about_title
 import io.github.museakheeyyy.muse.shared.generated.resources.artist_lastfm_biography
 import io.github.museakheeyyy.muse.shared.generated.resources.artist_lastfm_listeners
@@ -112,7 +110,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.subscribers
 import io.github.museakheeyyy.muse.shared.generated.resources.total_views
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.ui.components.ExpandableText
-import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth

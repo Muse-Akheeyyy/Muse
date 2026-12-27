@@ -48,7 +48,6 @@ import io.github.museakheeyyy.muse.shared.playback.asManuallyAddedQueueItem
 import io.github.museakheeyyy.muse.shared.playback.randomShuffleStartIndex
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState

@@ -5,7 +5,6 @@
 package io.github.museakheeyyy.muse.shared.ui.mobile
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,12 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -33,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -62,12 +56,9 @@ import io.github.museakheeyyy.muse.shared.db.mostPlayedHistorySongs
 import io.github.museakheeyyy.muse.shared.db.refreshHistoryPlaylist
 import io.github.museakheeyyy.muse.shared.db.refreshUploadedSongs
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
-import io.github.museakheeyyy.muse.shared.generated.resources.delete
 import io.github.museakheeyyy.muse.shared.generated.resources.error
 import io.github.museakheeyyy.muse.shared.generated.resources.hide_from_library_local
-import io.github.museakheeyyy.muse.shared.generated.resources.library_empty
 import io.github.museakheeyyy.muse.shared.generated.resources.more_options
 import io.github.museakheeyyy.muse.shared.generated.resources.new_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.play
@@ -80,7 +71,6 @@ import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.model.CollectionMeta
 import io.github.museakheeyyy.muse.shared.model.CollectionSort
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
-import io.github.museakheeyyy.muse.shared.model.PlaylistSongSort
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.SortDirection
 import io.github.museakheeyyy.muse.shared.model.TopPlaylistPeriod
@@ -119,11 +109,9 @@ import io.github.museakheeyyy.muse.shared.ui.components.LibraryItemContainer
 import io.github.museakheeyyy.muse.shared.ui.components.LoadingScreen
 import io.github.museakheeyyy.muse.shared.ui.components.ModalBottomSheet
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistOrderControls
-import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.ScrollingAddButton
-import io.github.museakheeyyy.muse.shared.ui.components.SongListItem
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
 import io.github.museakheeyyy.muse.shared.ui.components.SongSwipeActions
 import io.github.museakheeyyy.muse.shared.ui.components.TopPlaylistOrderControls
@@ -160,7 +148,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock

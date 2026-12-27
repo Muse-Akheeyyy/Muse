@@ -51,7 +51,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.search_no_results
 import io.github.museakheeyyy.muse.shared.model.CollectionMeta
 import io.github.museakheeyyy.muse.shared.model.CollectionSort
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
-import io.github.museakheeyyy.muse.shared.model.PlaylistSongSort
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.SortDirection
 import io.github.museakheeyyy.muse.shared.model.defaultDirection

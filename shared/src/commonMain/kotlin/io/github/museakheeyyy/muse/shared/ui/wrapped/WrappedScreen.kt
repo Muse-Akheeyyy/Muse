@@ -185,8 +185,6 @@ import io.github.museakheeyyy.muse.shared.ui.statistics.StatisticsShareDialog
 import io.github.museakheeyyy.muse.shared.ui.statistics.epochRange
 import io.github.museakheeyyy.muse.shared.ui.statistics.rememberStatisticsFormatter
 import io.github.museakheeyyy.muse.shared.ui.statistics.statisticsDateRangeLabel
-import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
-import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.smoothWheelScroll
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog

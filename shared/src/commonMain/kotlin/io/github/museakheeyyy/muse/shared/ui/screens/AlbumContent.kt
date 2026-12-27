@@ -63,7 +63,6 @@ import io.github.museakheeyyy.muse.shared.ui.components.OtherVersionItem
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistHeaderActions
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistOrderControls
 import io.github.museakheeyyy.muse.shared.ui.components.SongListItem
-import io.github.museakheeyyy.muse.shared.ui.components.mediumCollectionArtworkSize
 import io.github.museakheeyyy.muse.shared.ui.components.rememberItemPlayback
 import io.github.museakheeyyy.muse.shared.ui.menu.onSecondaryClick
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptivePanes

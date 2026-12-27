@@ -31,7 +31,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -73,7 +72,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.blocked_artists_co
 import io.github.museakheeyyy.muse.shared.generated.resources.could_not_queue_download
 import io.github.museakheeyyy.muse.shared.generated.resources.disliked_song
 import io.github.museakheeyyy.muse.shared.generated.resources.download_not_found
-import io.github.museakheeyyy.muse.shared.generated.resources.equalizer
 import io.github.museakheeyyy.muse.shared.generated.resources.listen_together
 import io.github.museakheeyyy.muse.shared.generated.resources.music_video_quality_auto
 import io.github.museakheeyyy.muse.shared.generated.resources.music_video_quality_resolution
@@ -131,8 +129,6 @@ import io.github.museakheeyyy.muse.shared.ui.navigation.NavigationBackHandler
 import io.github.museakheeyyy.muse.shared.ui.navigation.acceptsInput
 import io.github.museakheeyyy.muse.shared.ui.navigation.blockInput
 import io.github.museakheeyyy.muse.shared.ui.navigation.rememberNavigationMotion
-import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
-import io.github.museakheeyyy.muse.shared.utils.formatPlaybackSpeed
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString

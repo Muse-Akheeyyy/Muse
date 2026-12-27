@@ -78,7 +78,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.account_user_icon
 import io.github.museakheeyyy.muse.shared.generated.resources.action_logout
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.integrations
-import io.github.museakheeyyy.muse.shared.generated.resources.listen_together
 import io.github.museakheeyyy.muse.shared.generated.resources.menu_history
 import io.github.museakheeyyy.muse.shared.generated.resources.offline_mode
 import io.github.museakheeyyy.muse.shared.generated.resources.settings
@@ -96,9 +95,7 @@ import io.github.museakheeyyy.muse.shared.ui.utils.rememberCopyAppDiagnostics
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
 import io.github.museakheeyyy.muse.shared.ui.utils.verticalScrollWithDrag
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Popup as PlatformPopup
 
 @Composable

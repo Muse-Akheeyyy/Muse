@@ -20,7 +20,6 @@ import io.github.museakheeyyy.muse.shared.db.entities.PlaylistEntity
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistSongMap
 import io.github.museakheeyyy.muse.shared.db.entities.toSongItem
 import io.github.museakheeyyy.muse.shared.db.historySyncIndex
-import io.github.museakheeyyy.muse.shared.db.upsertHistorySong
 import io.github.museakheeyyy.muse.shared.db.upsertHistorySongs
 import io.github.museakheeyyy.muse.shared.db.withDatabaseTransaction
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
