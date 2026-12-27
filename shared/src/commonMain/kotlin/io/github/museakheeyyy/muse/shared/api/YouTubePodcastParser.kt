@@ -4,7 +4,9 @@ import com.metrolist.innertubex.models.response.BrowseResponse
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.browseId
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.pageTitle
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.parseBrowseResponse
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.primarySectionList
 import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.runText
+import io.github.museakheeyyy.muse.shared.api.YouTubeResponseParser.secondarySectionList
 import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.model.EpisodeItem
 import io.github.museakheeyyy.muse.shared.model.PodcastItem
@@ -82,11 +84,13 @@ internal object YouTubePodcastParser {
             }
         }
 
+    /** Returns null when YouTube sends no page, as it does for hidden and deleted podcasts. */
     fun parsePodcast(
         response: BrowseResponse,
         podcastId: String,
         savedEpisodes: List<EpisodeItem>,
-    ): PodcastPage {
+    ): PodcastPage? {
+        if (response.primarySectionList() == null && response.secondarySectionList() == null) return null
         val parsed = parseBrowseResponse(response)
         val header = response.header
         val responsiveHeader =

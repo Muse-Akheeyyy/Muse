@@ -87,6 +87,7 @@ import io.github.museakheeyyy.muse.android.ui.utils.withAlbumSongs
 import io.github.museakheeyyy.muse.android.utils.copyToClipboard
 import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.android.viewmodels.SearchViewModel
+import io.github.museakheeyyy.muse.shared.api.podcastLoadErrorMessage
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.album_link
 import io.github.museakheeyyy.muse.shared.generated.resources.artist_link
@@ -94,7 +95,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.error_occurred
 import io.github.museakheeyyy.muse.shared.generated.resources.playlist_link
 import io.github.museakheeyyy.muse.shared.generated.resources.recognize_music
 import io.github.museakheeyyy.muse.shared.generated.resources.search_history_removal_failed
-import io.github.museakheeyyy.muse.shared.generated.resources.share
 import io.github.museakheeyyy.muse.shared.generated.resources.share_podcast
 import io.github.museakheeyyy.muse.shared.generated.resources.share_song
 import io.github.museakheeyyy.muse.shared.generated.resources.unable_to_load_podcast
@@ -111,6 +111,8 @@ import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.model.toSongItem
 import io.github.museakheeyyy.muse.shared.musiclink.MusicLinkTarget
 import io.github.museakheeyyy.muse.shared.musiclink.PendingPlaylistImport
+import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
+import io.github.museakheeyyy.muse.shared.playlist.PlaylistCollaboration
 import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository
 import io.github.museakheeyyy.muse.shared.state.SongLikeState
@@ -210,8 +212,8 @@ fun SearchScreen(
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
-                Toast.makeText(context, getString(Res.string.unable_to_load_podcast), Toast.LENGTH_SHORT).show()
+            } catch (failure: Exception) {
+                Toast.makeText(context, getString(failure.podcastLoadErrorMessage), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -309,6 +311,7 @@ fun SearchScreen(
 
             is YouTubeUrlParser.ParsedUrl.Playlist -> {
                 searchViewModel.shared.resetSearch()
+                PlaylistCollaboration.offerInvite(text)
                 navigator.navigate(Screen.Playlist(parsed.id))
                 true
             }
@@ -570,7 +573,8 @@ fun SearchScreen(
                                     if (songs.isEmpty()) {
                                         Toast.makeText(context, getString(Res.string.error_occurred), Toast.LENGTH_SHORT).show()
                                     } else {
-                                        playerConnection?.playQueue(songs, 0, "${item.title} Radio")
+                                        val title = "${item.title} Radio"
+                                        playerConnection?.playQueue(songs.fromPlaylist(id = null, title = title), 0, title)
                                     }
                                 }
                             }

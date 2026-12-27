@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -94,6 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 data class SharedIntegrationsHost(
+    val platform: SettingsPlatform,
     val onClose: () -> Unit,
     val bottomContentPadding: Dp = 0.dp,
     val initialPage: SettingsPageId? = null,
@@ -126,6 +126,7 @@ data class IntegrationPlaybackState(
     val isPlaying: Boolean = false,
     val playbackSpeed: Float = 1f,
     val isLoading: Boolean = false,
+    val playlistName: String? = null,
 )
 
 private var ScrobbleProvider.scrobbleEnabled: Boolean
@@ -217,6 +218,7 @@ fun SharedIntegrationsScreen(
     val discordPresenceStrings = rememberDiscordPresenceStrings()
     val settingsHost =
         SharedSettingsHost(
+            platform = host.platform,
             onClose = host.onClose,
             title = stringResource(Res.string.integrations),
             bottomContentPadding = host.bottomContentPadding,
@@ -930,6 +932,7 @@ internal fun buildDiscordActivity(
         basicBtn1Label = button1Default,
         basicBtn2Label = button2Default,
         unknownAlbum = unknownAlbum,
+        playlistName = playback.playlistName,
     )
 }
 

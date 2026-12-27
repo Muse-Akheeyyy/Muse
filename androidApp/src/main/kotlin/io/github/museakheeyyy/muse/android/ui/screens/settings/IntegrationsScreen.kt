@@ -29,6 +29,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.copied
 import io.github.museakheeyyy.muse.shared.ui.settings.IntegrationPlaybackState
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
+import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPlatform
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedIntegrationsHost
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedIntegrationsScreen
 import kotlinx.coroutines.delay
@@ -48,6 +49,7 @@ fun IntegrationsScreen(
     val playbackSpeed by playerConnection?.playbackSpeedFlow?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
     val isPlaying by playerConnection?.isPlaying?.collectAsState(initial = false) ?: remember { mutableStateOf(false) }
     val isLoading by playerConnection?.isPlaybackLoading?.collectAsState() ?: remember { mutableStateOf(false) }
+    val playlistName by playerConnection?.discordPlaylistName?.collectAsState() ?: remember { mutableStateOf(null) }
     val discordLoginInProgress = DiscordLoginFlow.isActive
     // From API 36 other devices cannot reach the remote API until the local network permission is granted.
     val localNetworkPermission = AndroidDeviceConnect.requiredLocalNetworkPermission()
@@ -71,6 +73,7 @@ fun IntegrationsScreen(
     SharedIntegrationsScreen(
         host =
             SharedIntegrationsHost(
+                platform = SettingsPlatform.ANDROID,
                 onClose = onNavigateBack,
                 bottomContentPadding = LocalMiniPlayerBottomInset.current,
                 initialPage = initialPage,
@@ -87,6 +90,7 @@ fun IntegrationsScreen(
                             isPlaying = isPlaying,
                             playbackSpeed = playbackSpeed,
                             isLoading = isLoading,
+                            playlistName = playlistName,
                         )
                     },
                 onStartDiscordLogin = { session ->

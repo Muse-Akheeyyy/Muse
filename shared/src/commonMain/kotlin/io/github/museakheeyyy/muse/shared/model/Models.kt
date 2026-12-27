@@ -2,7 +2,6 @@ package io.github.museakheeyyy.muse.shared.model
 
 import androidx.compose.runtime.Immutable
 import io.github.museakheeyyy.muse.shared.api.PlaylistPage
-import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.state.SongMetadataState
 import io.github.museakheeyyy.muse.shared.utils.containsNormalized
 import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
@@ -19,6 +18,13 @@ sealed class YTItem {
     open val libraryUpdatedAt: Long? get() = null
     open val isUnavailable: Boolean get() = false
 }
+
+/** The playlist a song was queued from. [id] is null for the built-in playlists and artist radios, which have only a name. */
+@Immutable
+data class QueuePlaylist(
+    val id: String?,
+    val title: String?,
+)
 
 @Immutable
 @Serializable
@@ -62,7 +68,7 @@ data class SongItem(
     override val isUnavailable: Boolean = false,
     val downloadedAt: Long? = null,
     // Only the local queue snapshot persists playback origin. It stays out of shared song payloads.
-    @Transient val queuePlaylistId: String? = null,
+    @Transient val queuePlaylist: QueuePlaylist? = null,
 ) : YTItem()
 
 val SongItem.artworkExplicitness: Boolean?

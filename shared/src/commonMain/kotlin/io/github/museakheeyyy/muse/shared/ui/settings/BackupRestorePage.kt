@@ -35,7 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.museakheeyyy.muse.shared.backup.AutoBackupFrequency
 import io.github.museakheeyyy.muse.shared.backup.BackupValidationException
-import io.github.museakheeyyy.muse.shared.backup.BackupValidationFailure
+import io.github.museakheeyyy.muse.shared.backup.messageResource
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup
 import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup_daily
@@ -46,20 +46,18 @@ import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup_m
 import io.github.museakheeyyy.muse.shared.generated.resources.automatic_backup_weekly
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_create_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_create_success
-import io.github.museakheeyyy.muse.shared.generated.resources.backup_invalid_data
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_restore_busy
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_restore_export_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_restore_import_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_sensitive_message
 import io.github.museakheeyyy.muse.shared.generated.resources.backup_sensitive_title
-import io.github.museakheeyyy.muse.shared.generated.resources.backup_too_large
-import io.github.museakheeyyy.muse.shared.generated.resources.backup_unsupported_database
-import io.github.museakheeyyy.muse.shared.generated.resources.backup_unsupported_format
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.create_backup
 import io.github.museakheeyyy.muse.shared.generated.resources.create_backup_countdown
 import io.github.museakheeyyy.muse.shared.generated.resources.foreign_import_desc
 import io.github.museakheeyyy.muse.shared.generated.resources.foreign_import_title
+import io.github.museakheeyyy.muse.shared.generated.resources.metrolist_merge_desc
+import io.github.museakheeyyy.muse.shared.generated.resources.metrolist_merge_title
 import io.github.museakheeyyy.muse.shared.generated.resources.restore_backup
 import io.github.museakheeyyy.muse.shared.generated.resources.restore_confirm_message
 import io.github.museakheeyyy.muse.shared.generated.resources.restore_confirm_title
@@ -186,13 +184,7 @@ fun BackupRestorePage(
 
                     BackupRestoreStatus.RESTORE_FAILED -> {
                         stringResource(
-                            when ((failure as? BackupValidationException)?.reason) {
-                                BackupValidationFailure.UNSUPPORTED_FORMAT -> Res.string.backup_unsupported_format
-                                BackupValidationFailure.UNSUPPORTED_DATABASE -> Res.string.backup_unsupported_database
-                                BackupValidationFailure.TOO_LARGE -> Res.string.backup_too_large
-                                BackupValidationFailure.INVALID_DATA -> Res.string.backup_invalid_data
-                                null -> Res.string.restore_failed
-                            },
+                            (failure as? BackupValidationException)?.reason?.messageResource() ?: Res.string.restore_failed,
                         )
                     }
                 }
@@ -216,8 +208,17 @@ fun BackupRestorePage(
             Text(stringResource(Res.string.restore_backup))
         }
         onImportForeign?.let { importForeign ->
-            Text(stringResource(Res.string.foreign_import_desc), style = MaterialTheme.typography.bodyMedium)
             foreignImportStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            Text(stringResource(Res.string.metrolist_merge_desc), style = MaterialTheme.typography.bodyMedium)
+            Button(
+                onClick = importForeign,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = status != BackupRestoreStatus.BUSY,
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Text(stringResource(Res.string.metrolist_merge_title))
+            }
+            Text(stringResource(Res.string.foreign_import_desc), style = MaterialTheme.typography.bodyMedium)
             Button(
                 onClick = importForeign,
                 modifier = Modifier.fillMaxWidth(),

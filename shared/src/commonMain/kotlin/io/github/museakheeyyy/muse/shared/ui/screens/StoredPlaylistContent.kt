@@ -51,7 +51,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.search_no_results
 import io.github.museakheeyyy.muse.shared.model.CollectionMeta
 import io.github.museakheeyyy.muse.shared.model.CollectionSort
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
-import io.github.museakheeyyy.muse.shared.model.PlaylistSongSort
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.SortDirection
 import io.github.museakheeyyy.muse.shared.model.defaultDirection
@@ -60,6 +59,8 @@ import io.github.museakheeyyy.muse.shared.model.indexOfPlaylistOccurrence
 import io.github.museakheeyyy.muse.shared.model.isReordering
 import io.github.museakheeyyy.muse.shared.model.presentCollection
 import io.github.museakheeyyy.muse.shared.model.sortedForLikedPlaylist
+import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
+import io.github.museakheeyyy.muse.shared.playback.mixingQueueOrigin
 import io.github.museakheeyyy.muse.shared.settings.ArtistNameAliases
 import io.github.museakheeyyy.muse.shared.settings.SavedPlaylistCollectionSorting
 import io.github.museakheeyyy.muse.shared.settings.SavedPlaylistSongSorting
@@ -149,6 +150,9 @@ fun StoredPlaylistContent(
     loadCompleteSongs: (suspend () -> List<SongItem>?)? = null,
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
+    /** The id Mix stores this collection under, when it can be mixed while it plays in its own order. */
+    mixingPlaylistId: String? = null,
+    onEditTransition: ((SongItem, SongItem) -> Unit)? = null,
     trackContainer: @Composable (SongItem, Boolean, @Composable () -> Unit) -> Unit = { _, _, content -> content() },
 ) {
     val isDownloadedCollection = id == "local:downloaded"
@@ -295,6 +299,9 @@ fun StoredPlaylistContent(
         rememberUpdatedState(collectionMetadata == null || collectionSort != CollectionSort.MOST_PLAYED || playCountsLoaded)
     val currentOrderedSongs = rememberUpdatedState(preparedSongs.value)
     val currentQuery = rememberUpdatedState(query)
+    val currentSongs = rememberUpdatedState(songs)
+    val inPlaylistOrder =
+        remember(mixingPlaylistId, displayedSongs, songs) { mixingQueueOrigin(mixingPlaylistId, displayedSongs, songs) != null }
 
     fun playCollection(
         song: SongItem? = null,
@@ -325,20 +332,22 @@ fun StoredPlaylistContent(
                 if (playback.explicitPlaybackGeneration != expectedGeneration) {
                     return@launch
                 }
-                val playable =
-                    (if (song == null) complete.filterForPlaylistSearch(currentQuery.value) else complete)
-                        .filterNot { it.isUnavailable }
+                val queue = if (song == null) complete.filterForPlaylistSearch(currentQuery.value) else complete
+                val playable = queue.filterNot { it.isUnavailable }.fromPlaylist(id = null, title = title)
                 if (shuffle) {
                     playback.shuffleQueueAtGeneration(expectedGeneration, playable)
                 } else {
                     val target = song?.let { playable.indexOfPlaylistOccurrence(it) } ?: 0
                     if (target in playable.indices) {
-                        playback.playQueueAtGeneration(expectedGeneration, playable, target)
+                        val origin = mixingQueueOrigin(mixingPlaylistId, queue, currentSongs.value)
+                        playback.playQueueAtGeneration(expectedGeneration, playable, target, mixingOrigin = origin)
                     }
                 }
             },
         )
     }
+
+    fun queuedSelection() = selectedSongs.fromPlaylist(id = null, title = title)
 
     PlaylistContent(
         isTrackSelected = { selection.isSelected(it.id) },
@@ -372,6 +381,8 @@ fun StoredPlaylistContent(
         onTrackMenuClick = { song, _ -> onTrackMenu(song) },
         searchQuery = query,
         onSearchQueryChange = { query = it },
+        mixingPlaylistId = mixingPlaylistId,
+        onEditTransition = onEditTransition.takeIf { inPlaylistOrder && !selection.active },
         onTrackLongClick = { song ->
             if (!reorderMode) {
                 selection.selectRange(song.id, displayedSongs.map { it.id })
@@ -384,17 +395,18 @@ fun StoredPlaylistContent(
                 selectedSongs = selectedSongs,
                 onPlay = {
                     pendingPlayState.cancel()
-                    selectedSongs.firstOrNull { !it.isUnavailable }?.let { playback.play(it, selectedSongs) }
+                    val queue = queuedSelection()
+                    queue.firstOrNull { !it.isUnavailable }?.let { playback.play(it, queue) }
                 },
                 onShuffle = {
                     pendingPlayState.cancel()
-                    playback.shuffleQueue(selectedSongs)
+                    playback.shuffleQueue(queuedSelection())
                 },
                 allSelected = selection.allSelected(displayedIds),
                 onDone = selection::exit,
                 onSelectAll = { selection.toggleAll(displayedIds) },
-                onPlayNext = { playback.playNext(selectedSongs) },
-                onAddToQueue = { playback.addToQueue(selectedSongs) },
+                onPlayNext = { playback.playNext(queuedSelection()) },
+                onAddToQueue = { playback.addToQueue(queuedSelection()) },
                 onDownload = { onDownload(selectedSongs) },
                 onAddToPlaylist = { onAddToPlaylist(selectedSongs) },
                 onRemove =

@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.museakheeyyy.muse.shared.ui.utils.filteredImageShader
-import io.github.museakheeyyy.muse.shared.ui.utils.markPixelsImmutable
+import io.github.museakheeyyy.muse.shared.ui.utils.finalizeMaskPixels
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -169,10 +169,10 @@ internal class ClusterMaskCache(
                 )
             }
         }
-        bmp.markPixelsImmutable()
-        glowBitmaps[idx] = bmp
+        val finalBmp = bmp.finalizeMaskPixels()
+        glowBitmaps[idx] = finalBmp
         glowScales[idx] = s
-        return bmp
+        return finalBmp
     }
 
     val pastTint = TintFilterCache()
@@ -232,10 +232,10 @@ internal class ClusterMaskCache(
                 )
             }
         }
-        bmp.markPixelsImmutable()
-        bitmaps[idx] = bmp
+        val finalBmp = bmp.finalizeMaskPixels()
+        bitmaps[idx] = finalBmp
         scales[idx] = s
-        return bmp
+        return finalBmp
     }
 
     private companion object {

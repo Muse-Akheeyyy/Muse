@@ -75,24 +75,23 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.museakheeyyy.muse.shared.constants.AlbumFilter
+import io.github.museakheeyyy.muse.shared.constants.ArtistFilter
 import io.github.museakheeyyy.muse.shared.constants.GridRowSpacing
 import io.github.museakheeyyy.muse.shared.constants.GridScreenPadding
 import io.github.museakheeyyy.muse.shared.constants.GridTileSpacing
 import io.github.museakheeyyy.muse.shared.constants.currentGridCells
 import io.github.museakheeyyy.muse.shared.constants.gridTileColumns
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.display_density
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_downloaded
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_library
 import io.github.museakheeyyy.muse.shared.generated.resources.library_albums_liked_empty
+import io.github.museakheeyyy.muse.shared.generated.resources.library_artists_subscribed_empty
 import io.github.museakheeyyy.muse.shared.generated.resources.library_load_failed
 import io.github.museakheeyyy.muse.shared.generated.resources.liked
-import io.github.museakheeyyy.muse.shared.generated.resources.playlist_direction_ascending
-import io.github.museakheeyyy.muse.shared.generated.resources.playlist_direction_descending
 import io.github.museakheeyyy.muse.shared.generated.resources.song_count
+import io.github.museakheeyyy.muse.shared.generated.resources.subscribed
 import io.github.museakheeyyy.muse.shared.generated.resources.try_again
 import io.github.museakheeyyy.muse.shared.generated.resources.you
 import io.github.museakheeyyy.muse.shared.model.AlbumItem
@@ -119,7 +118,6 @@ import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItemKey
 import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItemType
 import io.github.museakheeyyy.muse.shared.settings.LibraryContentSort
 import io.github.museakheeyyy.muse.shared.settings.LibraryFilterType
-import io.github.museakheeyyy.muse.shared.settings.LibraryGridColumnsRange
 import io.github.museakheeyyy.muse.shared.settings.LibraryGridPinch
 import io.github.museakheeyyy.muse.shared.settings.LibrarySorting
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -143,14 +141,11 @@ import io.github.museakheeyyy.muse.shared.ui.components.SortSplitButton
 import io.github.museakheeyyy.muse.shared.ui.components.isAiLabeled
 import io.github.museakheeyyy.muse.shared.ui.components.libraryArtwork
 import io.github.museakheeyyy.muse.shared.ui.components.libraryCover
-import io.github.museakheeyyy.muse.shared.ui.components.menuAnchorSemantics
 import io.github.museakheeyyy.muse.shared.ui.components.rememberItemPlayback
 import io.github.museakheeyyy.muse.shared.ui.haptics.HapticEvent
 import io.github.museakheeyyy.muse.shared.ui.haptics.rememberMetrolistHaptics
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.icons.SongStatusIcons
-import io.github.museakheeyyy.muse.shared.ui.menu.ExpressiveSelectionMenu
-import io.github.museakheeyyy.muse.shared.ui.menu.trackPressPosition
 import io.github.museakheeyyy.muse.shared.ui.navigation.AdaptiveWidthBreakpoint
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalRootContentActive
 import io.github.museakheeyyy.muse.shared.ui.navigation.LocalUseDesktopUi
@@ -165,6 +160,7 @@ import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import io.github.museakheeyyy.muse.shared.viewmodels.LibraryPresentation
 import io.github.museakheeyyy.muse.shared.viewmodels.LibraryPresentationInput
 import kotlinx.coroutines.flow.distinctUntilChanged
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.DragGestureDetector
@@ -282,6 +278,7 @@ fun LibraryContent(
     onSearchDescendingChange: (Boolean) -> Unit = {},
     presentation: LibraryPresentation = remember { LibraryPresentation() },
     albumItems: List<AlbumItem>? = null,
+    artistItems: List<ArtistItem>? = null,
     downloadedItems: List<SongItem> = emptyList(),
     downloadedAlbums: List<AlbumItem> = emptyList(),
     downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
@@ -304,6 +301,10 @@ fun LibraryContent(
         when (effectiveFilter) {
             LibraryFilter.ALBUMS -> {
                 albumItems ?: items
+            }
+
+            LibraryFilter.ARTISTS -> {
+                artistItems ?: items
             }
 
             LibraryFilter.DOWNLOADED -> {
@@ -343,6 +344,7 @@ fun LibraryContent(
         }
     val searchMatches = contentMatchedSongs.takeIf { effectiveFilter == null || effectiveFilter == LibraryFilter.TRACKS }.orEmpty()
     val showsLikedAlbums = effectiveFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
+    val showsSubscribedArtists = effectiveFilter == LibraryFilter.ARTISTS && Settings.shared.artistFilter == ArtistFilter.LIKED
     val orderableItems =
         remember(items, contentItems, effectiveSortType) {
             if (effectiveSortType == LibrarySortType.MANUAL) {
@@ -368,7 +370,9 @@ fun LibraryContent(
     }
     val reorderEnabled = effectiveSortType == LibrarySortType.MANUAL && searchQuery.isBlank()
     val artistAliases =
-        if (effectiveSortType == LibrarySortType.NAME && (effectiveFilter == null || effectiveFilter == LibraryFilter.ARTISTS)) {
+        if ((effectiveSortType == LibrarySortType.NAME || searchQuery.isNotBlank()) &&
+            (effectiveFilter == null || effectiveFilter == LibraryFilter.ARTISTS)
+        ) {
             ArtistNameAliases.aliases
         } else {
             emptyMap()
@@ -686,6 +690,10 @@ fun LibraryContent(
                                                     stringResource(Res.string.library_albums_liked_empty)
                                                 }
 
+                                                showsSubscribedArtists -> {
+                                                    stringResource(Res.string.library_artists_subscribed_empty)
+                                                }
+
                                                 else -> {
                                                     text.empty
                                                 }
@@ -815,8 +823,8 @@ private fun LibraryHeader(
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val filterOptions =
         when {
-            selectedFilter == LibraryFilter.ALBUMS -> {
-                listOf(LibraryFilter.ALBUMS)
+            selectedFilter == LibraryFilter.ALBUMS || selectedFilter == LibraryFilter.ARTISTS -> {
+                listOf(selectedFilter)
             }
 
             selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts -> {
@@ -841,22 +849,27 @@ private fun LibraryHeader(
             trailingContent = {
                 if (selectedFilter == LibraryFilter.ALBUMS) {
                     AlbumFilter.entries.forEach { filter ->
-                        ExpressiveFilterChip(
+                        LibrarySourceChip(
+                            label =
+                                when (filter) {
+                                    AlbumFilter.LIKED -> Res.string.liked
+                                    AlbumFilter.LIBRARY -> Res.string.filter_library
+                                },
                             selected = Settings.shared.albumFilter == filter,
                             onClick = { Settings.shared.albumFilter = filter },
-                            label = {
-                                Text(
-                                    text =
-                                        stringResource(
-                                            when (filter) {
-                                                AlbumFilter.LIKED -> Res.string.liked
-                                                AlbumFilter.LIBRARY -> Res.string.filter_library
-                                            },
-                                        ),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 1,
-                                )
-                            },
+                        )
+                    }
+                }
+                if (selectedFilter == LibraryFilter.ARTISTS) {
+                    ArtistFilter.entries.forEach { filter ->
+                        LibrarySourceChip(
+                            label =
+                                when (filter) {
+                                    ArtistFilter.LIKED -> Res.string.subscribed
+                                    ArtistFilter.LIBRARY -> Res.string.filter_library
+                                },
+                            selected = Settings.shared.artistFilter == filter,
+                            onClick = { Settings.shared.artistFilter = filter },
                         )
                     }
                 }
@@ -950,6 +963,19 @@ private fun LibraryHeader(
             }
         }
     }
+}
+
+@Composable
+private fun LibrarySourceChip(
+    label: StringResource,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    ExpressiveFilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 1) },
+    )
 }
 
 private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
@@ -1357,7 +1383,7 @@ internal fun prepareLibraryItems(
         if (query.isBlank()) {
             visibleItems
         } else {
-            visibleItems.filterForLibrarySearch(query) + contentMatchedSongs.filterForLibrary(filter, hiddenItemKeys)
+            visibleItems.filterForLibrarySearch(query, artistAliases) + contentMatchedSongs.filterForLibrary(filter, hiddenItemKeys)
         }
     val groupedMatches =
         if (filter == LibraryFilter.DOWNLOADED) {

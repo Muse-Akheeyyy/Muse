@@ -49,6 +49,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.retry
 import io.github.museakheeyyy.muse.shared.playlistimport.awaitProviderCredentials
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
+import io.github.museakheeyyy.muse.shared.ui.components.signInBlockedByOfflineMode
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.utils.BlockScreenshots
 import org.jetbrains.compose.resources.StringResource
@@ -76,6 +77,7 @@ internal fun <Credentials> ProviderLoginShell(
     onWebViewError: (WebResourceError, WebResourceRequest) -> Unit = { _, _ -> },
     onWebViewDisposed: () -> Unit = {},
 ) {
+    if (signInBlockedByOfflineMode(onNavigateBack)) return
     BlockScreenshots()
     val loginError = stringResource(loginErrorRes)
     val currentOnCredentials by rememberUpdatedState(onCredentials)

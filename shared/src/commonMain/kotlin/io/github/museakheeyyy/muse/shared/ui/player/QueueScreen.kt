@@ -8,7 +8,6 @@
 package io.github.museakheeyyy.muse.shared.ui.player
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -34,12 +33,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -172,6 +169,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicato
 import io.github.museakheeyyy.muse.shared.ui.components.LocalPlayerAppColorScheme
 import io.github.museakheeyyy.muse.shared.ui.components.PlayerMenuAction
 import io.github.museakheeyyy.muse.shared.ui.components.ReorderMenu
+import io.github.museakheeyyy.muse.shared.ui.components.SwipeActionBackground
 import io.github.museakheeyyy.muse.shared.ui.components.aiLabeledIds
 import io.github.museakheeyyy.muse.shared.ui.components.animateCurrentSongColors
 import io.github.museakheeyyy.muse.shared.ui.components.animatedCurrentSongArtworkShape
@@ -194,6 +192,7 @@ import io.github.museakheeyyy.muse.shared.ui.tv.TvReorderScrollTarget
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
+import io.github.museakheeyyy.muse.shared.ui.utils.derivedInset
 import io.github.museakheeyyy.muse.shared.ui.utils.queueVerticalBlur
 import io.github.museakheeyyy.muse.shared.ui.utils.turn
 import io.github.museakheeyyy.muse.shared.utils.Logger
@@ -464,7 +463,8 @@ fun QueueScreen(
     }
     val canControlPlayback = state.canControlPlayback && !isListenTogetherGuest
     val showReorderHandleSpace = !isTv && isUnlocked && canControlPlayback
-    val navigationBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val systemBars = playerSystemBars()
+    val navigationBarBottomPadding = derivedInset(systemBars) { systemBars.getBottom(this).toDp() }
     val allTracks = remember(state.tracks, state.suggestedTracks) { state.tracks + state.suggestedTracks }
     val queueSelectionActions =
         if (hasSelection) {
@@ -1358,52 +1358,15 @@ private fun QueueTrackSwipeToDismissBox(
                         SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
                         SwipeToDismissBoxValue.Settled -> Alignment.Center
                     }
-                val backgroundColor by animateColorAsState(
-                    targetValue =
-                        if (isThresholdReached) {
-                            MaterialTheme.colorScheme.errorContainer
-                        } else {
-                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
-                        },
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                    label = "swipeBackgroundColor",
+                SwipeActionBackground(
+                    icon = MetrolistIcons.Outlined.Delete,
+                    contentDescription = stringResource(Res.string.delete),
+                    alignment = alignment,
+                    isThresholdReached = isThresholdReached,
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.fillMaxSize(),
                 )
-                val iconColor by animateColorAsState(
-                    targetValue =
-                        if (isThresholdReached) {
-                            MaterialTheme.colorScheme.onErrorContainer
-                        } else {
-                            MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
-                        },
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                    label = "swipeIconColor",
-                )
-                val iconScaleState =
-                    animateFloatAsState(
-                        targetValue = if (isThresholdReached) 1.2f else 0.9f,
-                        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        label = "swipeIconScale",
-                    )
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(backgroundColor)
-                            .padding(horizontal = 20.dp),
-                    contentAlignment = alignment,
-                ) {
-                    Icon(
-                        imageVector = MetrolistIcons.Outlined.Delete,
-                        contentDescription = stringResource(Res.string.delete),
-                        tint = iconColor,
-                        modifier =
-                            Modifier.graphicsLayer {
-                                val scale = iconScaleState.value
-                                scaleX = scale
-                                scaleY = scale
-                            },
-                    )
-                }
             }
         },
         enableDismissFromStartToEnd = enableStartToEnd,

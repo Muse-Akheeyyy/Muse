@@ -3,7 +3,13 @@ package io.github.museakheeyyy.muse.shared.backup
 import io.github.museakheeyyy.muse.shared.db.DATABASE_VERSION
 import io.github.museakheeyyy.muse.shared.db.MIGRATION_44_45_DATA_SQL
 import io.github.museakheeyyy.muse.shared.db.MIGRATION_45_46_SQL
+import io.github.museakheeyyy.muse.shared.generated.resources.Res
+import io.github.museakheeyyy.muse.shared.generated.resources.backup_invalid_data
+import io.github.museakheeyyy.muse.shared.generated.resources.backup_too_large
+import io.github.museakheeyyy.muse.shared.generated.resources.backup_unsupported_database
+import io.github.museakheeyyy.muse.shared.generated.resources.backup_unsupported_format
 import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.StringResource
 
 @Serializable
 data class BackupManifest(
@@ -58,6 +64,14 @@ object BackupArchiveLimits {
 }
 
 enum class BackupValidationFailure { UNSUPPORTED_FORMAT, UNSUPPORTED_DATABASE, TOO_LARGE, INVALID_DATA }
+
+internal fun BackupValidationFailure.messageResource(): StringResource =
+    when (this) {
+        BackupValidationFailure.UNSUPPORTED_FORMAT -> Res.string.backup_unsupported_format
+        BackupValidationFailure.UNSUPPORTED_DATABASE -> Res.string.backup_unsupported_database
+        BackupValidationFailure.TOO_LARGE -> Res.string.backup_too_large
+        BackupValidationFailure.INVALID_DATA -> Res.string.backup_invalid_data
+    }
 
 class BackupValidationException(
     val reason: BackupValidationFailure,

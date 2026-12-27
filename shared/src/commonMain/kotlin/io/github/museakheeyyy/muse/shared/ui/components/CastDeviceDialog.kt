@@ -54,6 +54,8 @@ import io.github.museakheeyyy.muse.shared.generated.resources.cast_unsupported_s
 import io.github.museakheeyyy.muse.shared.generated.resources.dlna
 import io.github.museakheeyyy.muse.shared.generated.resources.fcast
 import io.github.museakheeyyy.muse.shared.generated.resources.google_cast
+import io.github.museakheeyyy.muse.shared.generated.resources.sendspin
+import io.github.museakheeyyy.muse.shared.generated.resources.sendspin_server
 import io.github.museakheeyyy.muse.shared.generated.resources.sonos
 import io.github.museakheeyyy.muse.shared.generated.resources.volume
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -185,6 +187,8 @@ internal fun protocolName(protocol: CastProtocol): String =
             CastProtocol.GOOGLE_CAST -> Res.string.google_cast
             CastProtocol.DLNA -> Res.string.dlna
             CastProtocol.SONOS -> Res.string.sonos
+            CastProtocol.SENDSPIN -> Res.string.sendspin
+            CastProtocol.SENDSPIN_SERVER -> Res.string.sendspin_server
         },
     )
 

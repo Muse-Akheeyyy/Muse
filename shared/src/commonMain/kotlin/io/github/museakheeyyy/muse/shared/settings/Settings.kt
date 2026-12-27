@@ -20,6 +20,7 @@ import io.github.museakheeyyy.muse.shared.auth.hasSupportedYouTubeAuthCookie
 import io.github.museakheeyyy.muse.shared.backup.AutoBackupFrequency
 import io.github.museakheeyyy.muse.shared.constants.ActiveLyricsAboveArtworkKey
 import io.github.museakheeyyy.muse.shared.constants.ActiveLyricsTextPositionKey
+import io.github.museakheeyyy.muse.shared.constants.AddToQueueBeforeUpcomingKey
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistCacheKey
 import io.github.museakheeyyy.muse.shared.constants.AiSlopBlocklistUpdatedAtKey
 import io.github.museakheeyyy.muse.shared.constants.AlbumFilter
@@ -46,9 +47,13 @@ import io.github.museakheeyyy.muse.shared.constants.AppleMusicArtistCacheJsonKey
 import io.github.museakheeyyy.muse.shared.constants.AppleMusicArtistImagesKey
 import io.github.museakheeyyy.muse.shared.constants.AppleMusicArtistVideoResolutionKey
 import io.github.museakheeyyy.muse.shared.constants.AppleMusicArtistVideosKey
+import io.github.museakheeyyy.muse.shared.constants.ArtistFilter
+import io.github.museakheeyyy.muse.shared.constants.ArtistFilterKey
 import io.github.museakheeyyy.muse.shared.constants.ArtistNameAliasesJsonKey
 import io.github.museakheeyyy.muse.shared.constants.AudioBoostDbKey
 import io.github.museakheeyyy.muse.shared.constants.AudioOffloadFailedBuildKey
+import io.github.museakheeyyy.muse.shared.constants.AudioOutputDeviceKey
+import io.github.museakheeyyy.muse.shared.constants.AudioOutputDeviceNameKey
 import io.github.museakheeyyy.muse.shared.constants.AudioTrackPlaybackParamsKey
 import io.github.museakheeyyy.muse.shared.constants.AutoBackupEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.AutoBackupFrequencyKey
@@ -167,6 +172,7 @@ import io.github.museakheeyyy.muse.shared.constants.MusicMembershipKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoCacheJsonKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoPlaybackEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.MusicVideoQualityKey
+import io.github.museakheeyyy.muse.shared.constants.OfflineModeKey
 import io.github.museakheeyyy.muse.shared.constants.PauseOnMuteKey
 import io.github.museakheeyyy.muse.shared.constants.PendingContinuePlaybackKey
 import io.github.museakheeyyy.muse.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
@@ -204,6 +210,7 @@ import io.github.museakheeyyy.muse.shared.constants.ResumeOnBluetoothConnectKey
 import io.github.museakheeyyy.muse.shared.constants.ResumeOnOpenModeKey
 import io.github.museakheeyyy.muse.shared.constants.ScrobblingEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.SeekDurationSecondsKey
+import io.github.museakheeyyy.muse.shared.constants.SendspinCredentialsKey
 import io.github.museakheeyyy.muse.shared.constants.SentryEnabledKey
 import io.github.museakheeyyy.muse.shared.constants.ShowBottomNavHomeKey
 import io.github.museakheeyyy.muse.shared.constants.ShowBottomNavLibraryKey
@@ -266,7 +273,6 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistSongSort
 import io.github.museakheeyyy.muse.shared.model.SortDirection
 import io.github.museakheeyyy.muse.shared.playback.SleepTimerDefaults
 import io.github.museakheeyyy.muse.shared.remoteapi.DEFAULT_REMOTE_API_PORT
-import io.github.museakheeyyy.muse.shared.update.ReleaseVersion
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkState
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -547,9 +553,19 @@ class Settings(
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
+    private var storedOfflineMode by preference(OfflineModeKey, OfflineMode.OFF)
+    var offlineMode: OfflineMode
+        get() = storedOfflineMode
+        set(value) {
+            storedOfflineMode = value
+            PlaybackNetworkStateStore.setOfflineMode(value)
+        }
+
     var automixMobileData by preference(AutomixMobileDataKey, false)
     var audioOffloadFailedBuild by preference(AudioOffloadFailedBuildKey, "")
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
+    var audioOutputDevice by preference(AudioOutputDeviceKey, "")
+    var audioOutputDeviceName by preference(AudioOutputDeviceNameKey, "")
     var skipSilence by preference(false)
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
@@ -901,6 +917,7 @@ class Settings(
     var deviceConnectPairedDevices by preference("")
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
     var deviceConnectServerPort by preference(DeviceConnectServerPortKey, 0)
+    var sendspinCredentials by preference(SendspinCredentialsKey, "")
 
     var remoteApiEnabled by preference(RemoteApiEnabledKey, false)
     var remoteApiMcpEnabled by preference(RemoteApiMcpEnabledKey, false)
@@ -920,6 +937,7 @@ class Settings(
 
     var disableLoadMoreWhenRepeatAll by preference(false)
     var preventDuplicateTracksInQueue by preference(false)
+    var addToQueueBeforeUpcoming by preference(AddToQueueBeforeUpcomingKey, true)
     var innerTubeCookie by preference("")
     var isQueueLocked by preference(true)
     var playerConfigRemoteJson by preference("")
@@ -976,6 +994,7 @@ class Settings(
     )
     var libraryContentSort by preference(LibraryContentSort.RECENTLY_ADDED)
     var albumFilter by preference(AlbumFilterKey, AlbumFilter.LIKED)
+    var artistFilter by preference(ArtistFilterKey, ArtistFilter.LIKED)
     var libraryManualOrder by preference(LibraryManualOrderKey, "")
     var playlistPickerSort by preference(PlaylistPickerSortKey, PlaylistPickerSort.LIBRARY)
     var playlistPickerSortDirection by preference(PlaylistPickerSortDirectionKey, SortDirection.ASCENDING)
@@ -1590,6 +1609,7 @@ class Settings(
                 setOf(
                     "listenTogetherPairedRoomCode",
                     "deviceConnectPairedDevices",
+                    SendspinCredentialsKey,
                     RemoteApiClientsKey,
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
@@ -1609,6 +1629,7 @@ class Settings(
                     KeepDownloadedPlaylistsJsonKey,
                     MixedPlaylistsJsonKey,
                     AutomixMobileDataKey,
+                    OfflineModeKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,
                     AudioOffloadFailedBuildKey,
@@ -1636,6 +1657,8 @@ class Settings(
                     MetroEasterEggUnlockedKey,
                     DevtoolsPlaybackClientKey,
                     DevtoolsBenchmarkClientsKey,
+                    AudioOutputDeviceKey,
+                    AudioOutputDeviceNameKey,
                     "playbackClientHealthJson",
                     "appleMusicArtistCacheJson",
                     LastFmArtistCacheJsonKey,

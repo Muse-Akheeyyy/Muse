@@ -63,7 +63,7 @@ import io.github.museakheeyyy.muse.android.ui.screens.settings.StorageSettingsSc
 import io.github.museakheeyyy.muse.android.ui.screens.settings.UpdateDetailsScreen
 import io.github.museakheeyyy.muse.android.ui.screens.settings.UpdatesScreen
 import io.github.museakheeyyy.muse.android.update.AppUpdateManager
-import io.github.museakheeyyy.muse.android.update.AppUpdateState
+import io.github.museakheeyyy.muse.android.update.pendingRelease
 import io.github.museakheeyyy.muse.android.utils.AppFontManager
 import io.github.museakheeyyy.muse.android.utils.AppIcon
 import io.github.museakheeyyy.muse.android.utils.IconUtils
@@ -106,6 +106,7 @@ import io.github.museakheeyyy.muse.shared.ui.settings.SettingsChoice
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsHostAction
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsHostChoice
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
+import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPlatform
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedSettingsHost
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedSettingsScreen
 import io.github.museakheeyyy.muse.shared.ui.settings.settingsHomeSections
@@ -150,6 +151,7 @@ fun SettingsScreen(
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val appUpdateState by AppUpdateManager.state.collectAsState()
+    val updateAvailable = appUpdateState.pendingRelease != null
     val configuration = LocalConfiguration.current
     var availableAppIcons by remember(context, configuration) {
         mutableStateOf(listOf(AppIcon.fromPreference(SharedPreferences.shared.appIcon)))
@@ -413,6 +415,7 @@ fun SettingsScreen(
         SharedSettingsScreen(
             host =
                 SharedSettingsHost(
+                    platform = SettingsPlatform.ANDROID,
                     lyricsPreview = { modifier ->
                         val viewModel: PlayerViewModel = koinInject()
                         val castState = playerConnection?.castState?.collectAsState()?.value
@@ -440,16 +443,12 @@ fun SettingsScreen(
                             )
                         },
                     updateSummary =
-                        if (
-                            appUpdateState is AppUpdateState.Available ||
-                            appUpdateState is AppUpdateState.Downloading ||
-                            appUpdateState is AppUpdateState.Downloaded ||
-                            (appUpdateState as? AppUpdateState.Error)?.release != null
-                        ) {
+                        if (updateAvailable) {
                             stringResource(Res.string.settings_updates_available_description)
                         } else {
                             stringResource(Res.string.updates_no_updates)
                         },
+                    updateAvailable = updateAvailable,
                     availablePages = availablePages,
                     initialPage = initialPage,
                     externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
@@ -549,11 +548,13 @@ fun SettingsScreen(
                                 }
 
                                 SettingsPageId.UPDATES -> {
-                                    UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                                    if (BuildConfig.UPDATER_ENABLED) {
+                                        UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                                    }
                                 }
 
                                 SettingsPageId.UPDATE_DETAILS -> {
-                                    UpdateDetailsScreen(onNavigateBack = onBack)
+                                    if (BuildConfig.UPDATER_ENABLED) UpdateDetailsScreen(onNavigateBack = onBack)
                                 }
 
                                 SettingsPageId.ABOUT -> {

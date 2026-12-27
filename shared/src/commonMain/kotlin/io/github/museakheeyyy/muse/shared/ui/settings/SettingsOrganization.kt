@@ -5,10 +5,12 @@ import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.queue
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_home_library
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_home_library_description
+import io.github.museakheeyyy.muse.shared.generated.resources.settings_mix_description
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_more_options
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_navigation_gestures
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_navigation_gestures_description
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_queue_description
+import io.github.museakheeyyy.muse.shared.ui.components.mixingTitle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -29,6 +31,13 @@ internal fun organizeSettingsRegistry(registry: SettingsUiRegistry): SettingsUiR
             stringResource(Res.string.settings_queue_description),
             moreSettings,
             groupIds = setOf("queue"),
+        ).withSubpage(
+            SettingsPageId.PLAYER,
+            SettingsPageId.PLAYER_MIX,
+            mixingTitle(),
+            stringResource(Res.string.settings_mix_description),
+            moreSettings,
+            groupIds = setOf("mix"),
         ).withSubpage(
             SettingsPageId.CONTENT,
             SettingsPageId.CONTENT_HOME,

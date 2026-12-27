@@ -10,7 +10,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -556,8 +554,8 @@ fun SpeedDialGridItem(
         ) {
             if (item is SongItem) {
                 SongStatusBadges(item)
-            } else if (item is AlbumItem && item.isExplicit) {
-                ExplicitBadge()
+            } else if (item is AlbumItem) {
+                AlbumStatusBadges(item)
             }
             Text(
                 text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,

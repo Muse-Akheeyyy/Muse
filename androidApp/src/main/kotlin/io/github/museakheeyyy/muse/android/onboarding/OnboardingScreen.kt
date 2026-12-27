@@ -64,6 +64,7 @@ import io.github.museakheeyyy.muse.shared.ui.onboarding.OnboardingPageContent
 import io.github.museakheeyyy.muse.shared.ui.onboarding.OnboardingPreferences
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsHostChoice
 import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
+import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPlatform
 import io.github.museakheeyyy.muse.shared.ui.settings.SharedSettingsHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -356,6 +357,7 @@ internal fun OnboardingScreen(
                     page = targetPage,
                     host =
                         SharedSettingsHost(
+                            platform = SettingsPlatform.ANDROID,
                             onClose = {},
                             availablePages = setOf(SettingsPageId.LYRICS_AI_TRANSLATION, SettingsPageId.LYRICS_ROMANIZATION),
                             hostChoices = mapOf(SettingsHostChoice.APP_LANGUAGE to languages),

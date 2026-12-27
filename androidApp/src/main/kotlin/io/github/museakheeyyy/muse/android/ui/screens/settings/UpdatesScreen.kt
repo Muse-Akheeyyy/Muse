@@ -64,6 +64,7 @@ import io.github.museakheeyyy.muse.android.update.PrivilegedAccess
 import io.github.museakheeyyy.muse.android.update.UpdateFailure
 import io.github.museakheeyyy.muse.android.update.UpdateInstallMethod
 import io.github.museakheeyyy.muse.android.update.formatReleaseAge
+import io.github.museakheeyyy.muse.android.update.pendingRelease
 import io.github.museakheeyyy.muse.android.utils.startActivitySafely
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.action_download
@@ -102,7 +103,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.crash_updates_vers
 import io.github.museakheeyyy.muse.shared.generated.resources.general
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_notification_access_summary
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_release_overview
-import io.github.museakheeyyy.muse.shared.generated.resources.settings_share_apk_summary
 import io.github.museakheeyyy.muse.shared.generated.resources.settings_share_site_summary
 import io.github.museakheeyyy.muse.shared.generated.resources.update_pending
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_auto_check
@@ -140,8 +140,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.updates_release_da
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_release_unavailable
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_retry
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_root_unavailable
-import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_apk
-import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_apk_error
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_app
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_share_site
 import io.github.museakheeyyy.muse.shared.generated.resources.updates_shizuku_denied
@@ -162,8 +160,6 @@ import io.github.museakheeyyy.muse.shared.update.followsNightlyUpdates
 import io.github.museakheeyyy.muse.shared.utils.FileSizeUnits
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
 import io.github.museakheeyyy.muse.shared.utils.formatFileSize
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -376,7 +372,7 @@ private fun statusItem(
     state: AppUpdateState,
     onClick: () -> Unit,
 ): SettingsSubScreenItem {
-    val pending = state.release != null
+    val pending = state.pendingRelease != null
     return SettingsSubScreenItem(
         title = stringResource(Res.string.updates_title),
         description =
@@ -405,16 +401,6 @@ private fun statusItem(
         onClick = onClick,
     )
 }
-
-private val AppUpdateState.release: GitHubRelease?
-    get() =
-        when (this) {
-            is AppUpdateState.Available -> release
-            is AppUpdateState.Downloading -> release
-            is AppUpdateState.Downloaded -> release
-            is AppUpdateState.Error -> release
-            else -> null
-        }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -487,7 +473,7 @@ fun UpdateDetailsScreen(
     }
 
     val current = state
-    val release = current.release
+    val release = current.pendingRelease
     val downloading = current is AppUpdateState.Downloading
     val installing = (current as? AppUpdateState.Downloaded)?.installing == true
     val title =
@@ -707,7 +693,8 @@ fun UpdateDetailsScreen(
                 }
 
                 val installFailure = (current as? AppUpdateState.Error)?.takeIf { it.failure == UpdateFailure.INSTALL }
-                val installDetail = installFailure?.errorMessage?.takeIf { it.isNotBlank() }
+                val installDetail =
+                    (installFailure?.errorMessage ?: (current as? AppUpdateState.Downloaded)?.installError)?.takeIf { it.isNotBlank() }
                 when {
                     installDetail != null -> {
                         Text(

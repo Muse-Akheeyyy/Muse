@@ -8,10 +8,8 @@ package io.github.museakheeyyy.muse.android.ui.component
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import io.github.museakheeyyy.muse.android.LocalIsGuestPlaybackLocked
-import io.github.museakheeyyy.muse.shared.ui.theme.ComponentShapes
 import io.github.museakheeyyy.muse.shared.ui.components.SwipeGestureHandler as SharedSwipeGestureHandler
 
 @Composable
@@ -22,7 +20,6 @@ fun SwipeGestureHandler(
     enabled: Boolean = true,
     removeOnSwipeLeft: Boolean = false,
     enableSwipeRight: Boolean = true,
-    shape: Shape = ComponentShapes.CardShape,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -37,7 +34,6 @@ fun SwipeGestureHandler(
         enabled = enabled && !isGuest,
         removeOnSwipeLeft = removeOnSwipeLeft,
         enableSwipeRight = enableSwipeRight,
-        shape = shape,
         content = content,
     )
 }

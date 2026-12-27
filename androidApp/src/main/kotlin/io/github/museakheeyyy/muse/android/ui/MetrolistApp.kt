@@ -14,10 +14,8 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,7 +30,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -107,7 +104,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -128,7 +124,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -175,6 +170,7 @@ import io.github.museakheeyyy.muse.android.deviceconnect.AndroidDeviceConnect
 import io.github.museakheeyyy.muse.android.extensions.findActivity
 import io.github.museakheeyyy.muse.android.listentogether.AndroidListenTogetherManager
 import io.github.museakheeyyy.muse.android.locale.AppLocale
+import io.github.museakheeyyy.muse.android.playback.AndroidApiDownloads
 import io.github.museakheeyyy.muse.android.playback.AndroidPlaybackController
 import io.github.museakheeyyy.muse.android.playback.ListenTogetherPlaybackRequest
 import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
@@ -247,7 +243,6 @@ import io.github.museakheeyyy.muse.android.viewmodels.PlaybackViewModel
 import io.github.museakheeyyy.muse.android.widget.PlaylistWidgetReceiver
 import io.github.museakheeyyy.muse.shared.auth.AuthManager
 import io.github.museakheeyyy.muse.shared.auth.YouTubeSessionState
-import io.github.museakheeyyy.muse.shared.constants.MiniPlayerHeight
 import io.github.museakheeyyy.muse.shared.constants.ModernMiniPlayerBottomSpacing
 import io.github.museakheeyyy.muse.shared.constants.WideNavigationRailCollapsedWidth
 import io.github.museakheeyyy.muse.shared.constants.classicMiniPlayerHeight
@@ -266,7 +261,6 @@ import io.github.museakheeyyy.muse.shared.generated.resources.devtools_title
 import io.github.museakheeyyy.muse.shared.generated.resources.downloads
 import io.github.museakheeyyy.muse.shared.generated.resources.error
 import io.github.museakheeyyy.muse.shared.generated.resources.filter_library
-import io.github.museakheeyyy.muse.shared.generated.resources.home
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_description
 import io.github.museakheeyyy.muse.shared.generated.resources.lastfm_session_expired_title
 import io.github.museakheeyyy.muse.shared.generated.resources.listen_together
@@ -292,13 +286,13 @@ import io.github.museakheeyyy.muse.shared.generated.resources.youtube_music
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_session_expired_message
 import io.github.museakheeyyy.muse.shared.generated.resources.youtube_session_expired_title
 import io.github.museakheeyyy.muse.shared.listentogether.parseListenTogetherInvitation
-import io.github.museakheeyyy.muse.shared.model.ArtistTiny
 import io.github.museakheeyyy.muse.shared.model.BuiltinPlaylist
 import io.github.museakheeyyy.muse.shared.model.SearchFilter
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.musiclink.parseExternalMusicLink
 import io.github.museakheeyyy.muse.shared.playback.LocalPlayerSession
 import io.github.museakheeyyy.muse.shared.playback.PlaybackSnackbarEvents
+import io.github.museakheeyyy.muse.shared.playlist.PlaylistCollaboration
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportProgressCard
 import io.github.museakheeyyy.muse.shared.playlistimport.PlaylistImportStatusManager
 import io.github.museakheeyyy.muse.shared.remoteapi.RemoteApiHost
@@ -323,12 +317,13 @@ import io.github.museakheeyyy.muse.shared.ui.components.DynamicNotificationPill
 import io.github.museakheeyyy.muse.shared.ui.components.EXPANDED_ANCHOR
 import io.github.museakheeyyy.muse.shared.ui.components.HomeTitle
 import io.github.museakheeyyy.muse.shared.ui.components.LocalDownloadedSongIds
+import io.github.museakheeyyy.muse.shared.ui.components.PlaylistCollaborationDialogs
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistSaveFeedback
 import io.github.museakheeyyy.muse.shared.ui.components.PlaylistSnackbarHost
 import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
+import io.github.museakheeyyy.muse.shared.ui.components.SendspinPairingHost
 import io.github.museakheeyyy.muse.shared.ui.components.UnavailableSongSnackbar
-import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import io.github.museakheeyyy.muse.shared.ui.components.rememberBottomSheetState
 import io.github.museakheeyyy.muse.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
@@ -376,6 +371,7 @@ import io.github.museakheeyyy.muse.shared.ui.settings.SettingsPageId
 import io.github.museakheeyyy.muse.shared.ui.theme.resolveThemeSeedColor
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.LocalMouseScrollFactors
+import io.github.museakheeyyy.muse.shared.ui.utils.derivedInset
 import io.github.museakheeyyy.muse.shared.utils.BlockScreenshots
 import io.github.museakheeyyy.muse.shared.utils.WHITESPACE_REGEX
 import io.github.museakheeyyy.muse.shared.utils.extractListenTogetherRoomCode
@@ -384,7 +380,6 @@ import io.github.museakheeyyy.muse.shared.utils.parseYouTubeStartPositionMs
 import io.github.museakheeyyy.muse.shared.utils.parseYouTubeUrl
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
@@ -494,6 +489,7 @@ fun MetrolistApp(
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
         val deviceConnectState by AndroidDeviceConnect.manager.state.collectAsState()
+        SendspinPairingHost()
         DeviceConnectPairingHost(
             state = deviceConnectState,
             onApprovePairing = AndroidDeviceConnect.manager::approvePairing,
@@ -754,7 +750,12 @@ fun MetrolistApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
-        RemoteApiHost(database, playbackController)
+        RemoteApiHost(
+            database,
+            playbackController,
+            remember(database, downloadManager) { AndroidApiDownloads(database, downloadManager) },
+            koinInject(),
+        )
         val downloadedSongIds by
             remember(database) {
                 database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
@@ -765,6 +766,7 @@ fun MetrolistApp(
         HiddenHomeItemsSnackbar(snackbarHostState)
         UnavailableSongSnackbar(snackbarHostState)
         YouTubeSyncSnackbar(snackbarHostState)
+        PlaylistCollaborationDialogs(database)
         LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
         listenTogetherManager?.let { manager ->
             ListenTogetherGlobalEvents(manager) { snackbarHostState.showSnackbar(it) }
@@ -830,9 +832,13 @@ fun MetrolistApp(
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
             shouldUseDesktopMiniPlayer(useDesktopUi, LocalConfiguration.current.smallestScreenWidthDp, Settings.shared.miniPlayerType)
-        val captionHeight = WindowInsets.captionBar.getTop(LocalDensity.current)
-        val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
-        val hasDesktopCaption = shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionHeight, useDesktopLayout, statusBarHeight)
+        val captionBar = WindowInsets.captionBar
+        val statusBars = WindowInsets.statusBars
+        val captionHeight = derivedInset(captionBar) { captionBar.getTop(this) }
+        val hasDesktopCaption =
+            derivedInset(captionBar, statusBars, useDesktopLayout) {
+                shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionBar.getTop(this), useDesktopLayout, statusBars.getTop(this))
+            }
         // A remote reaches the rail and the mini player only through the page's edge, so TV pages always keep the rail.
         val shouldShowNavigationBar =
             isAndroidTv ||
@@ -895,20 +901,22 @@ fun MetrolistApp(
         }
 
         // Reserve navigation space while system bars return from immersive playback.
-        val navigationBarBottomPadding = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding()
+        val stableNavigationBars = WindowInsets.navigationBarsIgnoringVisibility
+        val navigationBarBottomPadding = derivedInset(stableNavigationBars) { stableNavigationBars.getBottom(this).toDp() }
         var navigationBarContentInset by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
         var floatingNavBarHeight by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
-        val nonImeSafeBottom =
-            WindowInsets.systemBars
-                .union(WindowInsets.displayCutout)
-                .asPaddingValues()
-                .calculateBottomPadding()
+        val systemBars = WindowInsets.systemBars
+        val displayCutout = WindowInsets.displayCutout
+        val mandatoryGestures = WindowInsets.mandatorySystemGestures
         val safeBottomPadding =
-            maxOf(
-                navigationBarBottomPadding,
-                nonImeSafeBottom,
-                WindowInsets.mandatorySystemGestures.asPaddingValues().calculateBottomPadding(),
-            )
+            derivedInset(stableNavigationBars, systemBars, displayCutout, mandatoryGestures) {
+                maxOf(
+                    stableNavigationBars.getBottom(this),
+                    systemBars.getBottom(this),
+                    displayCutout.getBottom(this),
+                    mandatoryGestures.getBottom(this),
+                ).toDp()
+            }
         val navigationVisibilityProgress =
             animateFloatAsState(
                 targetValue = if (shouldShowNavigationBar) 1f else 0f,
@@ -1274,6 +1282,9 @@ fun MetrolistApp(
                         ) {
                             pendingOpenPlayer = false
                             if (hasMedia) playerBottomSheetState.collapseSoft()
+                        }
+                        if (destination != null) {
+                            PlaylistCollaboration.offerInvite((destination as? IncomingDestination.Playlist)?.link)
                         }
                         when (destination) {
                             null -> {}
@@ -2413,6 +2424,7 @@ sealed class IncomingDestination {
 
     data class Playlist(
         val id: String,
+        val link: String? = null,
     ) : IncomingDestination()
 
     data class AutoPlaylist(
@@ -2491,10 +2503,14 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
         }
 
         MainActivity.ACTION_UPDATES -> {
-            IncomingDestination.Updates(
-                installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
-                attemptToken = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT),
-            )
+            if (BuildConfig.UPDATER_ENABLED) {
+                IncomingDestination.Updates(
+                    installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
+                    attemptToken = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT),
+                )
+            } else {
+                null
+            }
         }
 
         MainActivity.ACTION_LOGIN -> {
@@ -2533,7 +2549,7 @@ private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
         }
 
         is YouTubeUrlParser.ParsedUrl.Playlist -> {
-            return IncomingDestination.Playlist(parsed.id)
+            return IncomingDestination.Playlist(parsed.id, link = rawUri)
         }
 
         is YouTubeUrlParser.ParsedUrl.Album -> {
@@ -2889,15 +2905,24 @@ fun getEntryProvider(
             )
         }
 
+        // State saved by a standard build can restore these screens in the foss build that replaced it.
         entry<Screen.Updates>(metadata = navTabMetadata) {
-            UpdatesScreen(
-                onNavigateBack = { navigator.goBack() },
-                onOpenDetails = { navigator.navigate(Screen.UpdateDetails) },
-            )
+            if (BuildConfig.UPDATER_ENABLED) {
+                UpdatesScreen(
+                    onNavigateBack = { navigator.goBack() },
+                    onOpenDetails = { navigator.navigate(Screen.UpdateDetails) },
+                )
+            } else {
+                LaunchedEffect(Unit) { navigator.goBack() }
+            }
         }
 
         entry<Screen.UpdateDetails>(metadata = navTabMetadata) {
-            UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
+            if (BuildConfig.UPDATER_ENABLED) {
+                UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
+            } else {
+                LaunchedEffect(Unit) { navigator.goBack() }
+            }
         }
 
         entry<Screen.LastFm>(metadata = navTabMetadata) {

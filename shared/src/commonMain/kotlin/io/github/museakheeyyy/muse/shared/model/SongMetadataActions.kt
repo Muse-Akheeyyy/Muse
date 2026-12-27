@@ -3,7 +3,6 @@ package io.github.museakheeyyy.muse.shared.model
 import io.github.museakheeyyy.muse.shared.api.musicvideo.MusicVideoResolver
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.daos.SongCustomMetadata
-import io.github.museakheeyyy.muse.shared.db.entities.SongEntity
 import io.github.museakheeyyy.muse.shared.db.storeSongArtists
 import io.github.museakheeyyy.muse.shared.db.withDatabaseTransaction
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTubeRepository

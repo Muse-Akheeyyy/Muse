@@ -121,6 +121,7 @@ import androidx.compose.ui.unit.sp
 import io.github.museakheeyyy.muse.shared.constants.CarouselItemCornerRadius
 import io.github.museakheeyyy.muse.shared.constants.CarouselItemSize
 import io.github.museakheeyyy.muse.shared.constants.CarouselItemSpacing
+import io.github.museakheeyyy.muse.shared.db.entities.ArtistEntity
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.about
 import io.github.museakheeyyy.muse.shared.generated.resources.action_like
@@ -159,15 +160,16 @@ import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.settings.displayTitle
+import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.BlurredArtworkBackground
 import io.github.museakheeyyy.muse.shared.ui.components.CollectionPreviews
 import io.github.museakheeyyy.muse.shared.ui.components.ExplicitBadge
 import io.github.museakheeyyy.muse.shared.ui.components.FittingText
 import io.github.museakheeyyy.muse.shared.ui.components.ItemStatusBadges
+import io.github.museakheeyyy.muse.shared.ui.components.LikedBadge
 import io.github.museakheeyyy.muse.shared.ui.components.ListItemTitle
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.SectionTitle
@@ -180,6 +182,7 @@ import io.github.museakheeyyy.muse.shared.ui.components.animatedCurrentSongArtwo
 import io.github.museakheeyyy.muse.shared.ui.components.carouselArtworkShape
 import io.github.museakheeyyy.muse.shared.ui.components.currentSongSemantics
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.components.rememberCurrentSongArtworkRotation
 import io.github.museakheeyyy.muse.shared.ui.components.squareArtworkSlot
@@ -198,6 +201,7 @@ import io.github.museakheeyyy.muse.shared.ui.tv.tvRevealWhole
 import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.measureAtLookaheadSize
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.turn
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
@@ -305,7 +309,7 @@ fun ArtistScreen(
                 headerWindowInsets = headerWindowInsets,
                 isSubscribed = isSubscribed,
                 subscribeSuccessCount = subscribeSuccessCount,
-                showSubscribe = showSubscribe,
+                showSubscribe = showSubscribe && !ArtistEntity.isUnlinkedId(artistId),
                 onSubscribeClick = onSubscribeClick,
                 onUnblockClick = onUnblockClick,
                 description = description,
@@ -1282,7 +1286,7 @@ private fun ArtistHeader(
                     } else {
                         ButtonGroup(
                             overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
-                            modifier = Modifier.weight(1f, fill = false),
+                            modifier = Modifier.weight(1f, fill = false).measureAtLookaheadSize(),
                             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -1686,6 +1690,7 @@ private fun ArtistSectionContent(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (AlbumLikeState.isLikedAsState(release.id)) LikedBadge()
                         if (release.isExplicit) ExplicitBadge()
                         listOfNotNull(release.type, release.year).joinToString(" • ").takeIf(String::isNotBlank)?.let {
                             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1973,11 +1978,13 @@ private fun ArtistWideSpotlightSection(
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 val meta = artistMetadata(latestRelease.type, latestRelease.year)
-                                if (latestRelease.isExplicit || meta.isNotBlank()) {
+                                val isLiked = AlbumLikeState.isLikedAsState(latestRelease.id)
+                                if (isLiked || latestRelease.isExplicit || meta.isNotBlank()) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
+                                        if (isLiked) LikedBadge()
                                         if (latestRelease.isExplicit) ExplicitBadge()
                                         Text(
                                             text = meta,

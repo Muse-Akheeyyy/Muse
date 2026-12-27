@@ -12,19 +12,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,16 +35,13 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.museakheeyyy.muse.shared.api.lyrics.LyricsUtils
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.copied
 import io.github.museakheeyyy.muse.shared.generated.resources.copy
 import io.github.museakheeyyy.muse.shared.generated.resources.edit
-import io.github.museakheeyyy.muse.shared.generated.resources.edit_lyrics
 import io.github.museakheeyyy.muse.shared.generated.resources.lyrics_offset
 import io.github.museakheeyyy.muse.shared.generated.resources.lyrics_romanization_show_original
 import io.github.museakheeyyy.muse.shared.generated.resources.lyrics_romanize_title
@@ -58,14 +51,12 @@ import io.github.museakheeyyy.muse.shared.generated.resources.no_provider_result
 import io.github.museakheeyyy.muse.shared.generated.resources.offset_ms
 import io.github.museakheeyyy.muse.shared.generated.resources.open_lyrics_settings
 import io.github.museakheeyyy.muse.shared.generated.resources.refetch
-import io.github.museakheeyyy.muse.shared.generated.resources.save
 import io.github.museakheeyyy.muse.shared.generated.resources.sources
 import io.github.museakheeyyy.muse.shared.model.LyricsProviderResult
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.previewAspectRatio
 import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.settings.displayNames
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveSwitch
 import io.github.museakheeyyy.muse.shared.ui.components.Material3MenuGroup
@@ -101,19 +92,19 @@ fun LyricsMenu(
     onWebSearch: ((String) -> Boolean)? = null,
     onCopied: (() -> Unit)? = null,
 ) {
+    val platform = LocalPlayerPlatform.current
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
 
     var editorSong by remember { mutableStateOf(song.id to song.title) }
-    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
     var showProviderDialog by rememberSaveable { mutableStateOf(false) }
     var showSearchDialog by rememberSaveable { mutableStateOf(false) }
 
     val queryTitle = lyricsUiState.queryTitle ?: song.title
     val queryArtist = lyricsUiState.queryArtist ?: song.artists.joinToString { it.name }
-    var editText by rememberSaveable(
-        stateSaver = TextFieldValue.Saver,
-    ) { mutableStateOf(TextFieldValue(lyricsUiState.rawLyrics.orEmpty())) }
+    // Word-timed lyrics can exceed the size limit of Android's saved state.
+    var editText by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val copiedMessage = stringResource(Res.string.copied)
     val romanizeAsMain = Settings.shared.isLyricsRomanizationActive && Settings.shared.lyricsRomanizeAsMain
@@ -129,12 +120,13 @@ fun LyricsMenu(
         LyricsEditorScreen(
             songId = editorSong.first,
             songTitle = editorSong.second,
-            rawLyrics = editText.text,
+            rawLyrics = editText,
             onChanged = onLyricsChanged,
             onDismiss = {
                 showEditDialog = false
                 onDismiss()
             },
+            rememberFilePicker = { onPicked -> platform.rememberLyricsFilePicker(onPicked) },
         )
     }
 
@@ -173,7 +165,7 @@ fun LyricsMenu(
         )
     }
 
-    LocalPlayerPlatform.current.ModalSheet(onDismissRequest = onDismiss) {
+    platform.ModalSheet(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier
@@ -196,7 +188,7 @@ fun LyricsMenu(
                             icon = MetrolistIcons.Outlined.Edit,
                             title = stringResource(Res.string.edit),
                             onClick = {
-                                editText = TextFieldValue(LyricsUtils.lyricsForEditing(lyricsUiState.rawLyrics, lyricsUiState.lyrics))
+                                editText = LyricsUtils.lyricsForEditing(lyricsUiState.rawLyrics, lyricsUiState.lyrics)
                                 editorSong = song.id to song.title
                                 showEditDialog = true
                             },

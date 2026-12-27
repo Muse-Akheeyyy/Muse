@@ -12,11 +12,15 @@ Keep Foundation compatible with the UI version selected by Navigation3. Mixing t
 
 ## Retained versions
 
-- The vendored libopus revision stays on **a8b2545eec71e0f53ecead2d583e7b6baa42684d**. It already includes commits after the latest stable [v1.6.1](https://github.com/xiph/opus/releases/tag/v1.6.1). A move to another development revision needs decoder validation rather than an automatic version bump.
+- Compose WebView stays on **io.github.kdroidfilter:composewebview:1.0.0-beta-02**. Its maintained replacement is **dev.nucleusframework:nucleus.webview:3.0.9**. The [migration guide](https://nucleusframework.dev/md/en/migrate/from-compose-native-webview.md) requires Tao-hosted views and provides no Swing host. Metrolist still uses Swing windows outside native Wayland, along with Wry source builds and Native Image metadata. Migrating requires replacing those hosts and verifying login on each desktop platform.
+- FFmpeg bindings stay on **8.1.2-1.5.14**, the [latest published JavaCPP preset](https://repo.maven.apache.org/maven2/org/bytedeco/ffmpeg/maven-metadata.xml). [Upstream FFmpeg 9.1](https://ffmpeg.org/download.html#releases) needs matching generated JNI bindings. Ordinary Maven builds still use the preset's 8.1.2 natives; CI builds use the compatible 8.1.4 source patch. The Windows ARM64 fallback uses a checksum-pinned 8.1.4 build and JNI libraries generated from the same JavaCPP 1.5.14 preset classes. Do not change FFmpeg library majors independently of the bindings.
+- The vendored libopus revision stays on **a8b2545eec71e0f53ecead2d583e7b6baa42684d**. It already includes commits after the latest stable [v1.6.1](https://github.com/xiph/opus/releases/tag/v1.6.1). Its CMake package version is pinned to the revision's `1.6.1-85-ga8b2545e` description so shallow clones produce the same version without relying on local tags. Update that version when changing the submodule revision. The app ships the library's BSD notice as `files/licenses/opus/LICENSE`, a copy of the submodule's `COPYING`. A move to another development revision needs decoder validation rather than an automatic version bump.
 
 ## Upstream limitations
 
 Navigation3 1.3.0-alpha07 still performs the unchecked z-index lookup behind `NavDisplayZIndexFallback`. Keep that transform until an upstream release fixes it. `androidApp/build.gradle.kts` rewrites `NavDisplay` so a scene without a recorded z-index animates as z-index 0; without it, navigation crashes with `There is no key AnimatedSceneKey`.
+
+Kotlin 2.5 includes the [fix for Gradle's `KotlinNativeBundleArtifactsTypes` deprecation](https://github.com/gradle/gradle/issues/39685). The build keeps Kotlin 2.5's safe default for common-source incremental compilation. See [build performance](build-performance.md#local-edit-regression-in-kotlin-25).
 
 Kotlin 2.5's unused-result diagnostics use explicit unnamed locals where validation, cleanup or callbacks intentionally discard a result. Android SDK setup and Opus toolchain installation use the [Android CLI](https://developer.android.com/tools/agents/android-cli/commands/sdk.md.txt) instead of deprecated `sdkmanager` calls.
 

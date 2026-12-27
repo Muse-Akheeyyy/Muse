@@ -36,6 +36,8 @@ The workflow needs the repository secrets `KEYSTORE_BASE64` (base64 of
 `.github/actions/prepare-android-signing` writes the keystore for the build, and
 "Require signing" fails the run when they are missing.
 
+Release APKs omit AGP's `version-control-info.textproto`. A commit that changes only store metadata or docs therefore builds the same APK as the release tag, and the F-Droid recipe can point at it.
+
 The release identity is `CN=Muse`, SHA-256
 `d20fabd4249aa38e3bc3182ffc2da2e734c1156f89af3e3e8fcde2a48c9b6418`. Every published
 build must use it: changing the key breaks in-place updates. The keystore is backed up

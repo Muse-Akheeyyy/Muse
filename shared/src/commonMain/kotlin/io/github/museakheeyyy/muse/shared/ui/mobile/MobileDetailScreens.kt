@@ -3,7 +3,6 @@
 package io.github.museakheeyyy.muse.shared.ui.mobile
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.museakheeyyy.muse.shared.api.PlaylistNotFoundException
 import io.github.museakheeyyy.muse.shared.api.playlistSongs
+import io.github.museakheeyyy.muse.shared.api.podcastLoadErrorMessage
 import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.cacheRemotePlaylist
 import io.github.museakheeyyy.muse.shared.db.cachedRemotePlaylistSections
@@ -52,9 +52,7 @@ import io.github.museakheeyyy.muse.shared.model.AlbumItem
 import io.github.museakheeyyy.muse.shared.model.AlbumPage
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.ArtistPageResult
-import io.github.museakheeyyy.muse.shared.model.EpisodeItem
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
-import io.github.museakheeyyy.muse.shared.model.PlaylistSongSort
 import io.github.museakheeyyy.muse.shared.model.PodcastPage
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
@@ -71,6 +69,7 @@ import io.github.museakheeyyy.muse.shared.model.withPlayedUpdate
 import io.github.museakheeyyy.muse.shared.model.withSavedUpdate
 import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
 import io.github.museakheeyyy.muse.shared.playback.fullArtistShelfQueue
+import io.github.museakheeyyy.muse.shared.playback.queuePlaylist
 import io.github.museakheeyyy.muse.shared.playlist.PlaylistChanges
 import io.github.museakheeyyy.muse.shared.playlist.addSongToStoredPlaylist
 import io.github.museakheeyyy.muse.shared.playlist.moveSongInStoredPlaylist
@@ -121,6 +120,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.TimeSource
 
@@ -453,7 +453,7 @@ internal fun MobilePlaylistScreen(
     onArtistClick: (String) -> Unit,
     onMoreOptions: (PlaylistItem) -> Unit,
     onEdit: (PlaylistItem) -> Unit,
-    onSongMenu: (SongItem) -> Unit,
+    onSongMenu: (song: SongItem, playlistTitle: String) -> Unit,
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
     onSwipeFeedback: (String) -> Unit,
@@ -768,7 +768,7 @@ internal fun MobilePlaylistScreen(
                     content,
                     ->
                     SongSwipeActions(
-                        song.fromPlaylist(playlistId.takeUnless { isSuggestion }),
+                        song.fromPlaylist(queuePlaylist(playlistId, playlist.title).takeUnless { isSuggestion }),
                         onSwipeFeedback,
                         enabled = !reorderMode && !selection.active,
                         onRemoveFromPlaylist =
@@ -871,13 +871,14 @@ internal fun MobilePlaylistScreen(
                 text = playlistContentText(),
                 onPlayAll = {
                     withPlaybackSongs { ordered ->
-                        val queue = ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId)
+                        val queue = ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId, playlist.title)
                         queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                     }
                 },
                 onShuffle = {
                     withPlaybackSongs { ordered ->
-                        playbackController.shuffleQueue(ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId))
+                        playbackController
+                            .shuffleQueue(ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId, playlist.title))
                     }
                 },
                 onMoreOptions = { onMoreOptions(playlist) },
@@ -888,7 +889,7 @@ internal fun MobilePlaylistScreen(
                     } else {
                         withPlaybackSongs { queue ->
                             val target = queue.indexOfPlaylistOccurrence(song)
-                            if (target >= 0) playbackController.playQueue(queue.fromPlaylist(playlistId), target)
+                            if (target >= 0) playbackController.playQueue(queue.fromPlaylist(playlistId, playlist.title), target)
                         }
                     }
                 },
@@ -901,11 +902,11 @@ internal fun MobilePlaylistScreen(
                         selectedCount = selectedSongs.size,
                         selectedSongs = selectedSongs,
                         onPlay = {
-                            val queue = selectedSongs.fromPlaylist(playlistId)
+                            val queue = selectedSongs.fromPlaylist(playlistId, playlist.title)
                             queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                         },
                         onShuffle = {
-                            playbackController.shuffleQueue(selectedSongs.fromPlaylist(playlistId))
+                            playbackController.shuffleQueue(selectedSongs.fromPlaylist(playlistId, playlist.title))
                         },
                         allSelected = selection.allSelected(displayedKeys),
                         onDone = selection::exit,
@@ -918,8 +919,8 @@ internal fun MobilePlaylistScreen(
                                 )
                             }
                         },
-                        onPlayNext = { playbackController.playNext(selectedSongs.fromPlaylist(playlistId)) },
-                        onAddToQueue = { playbackController.addToQueue(selectedSongs.fromPlaylist(playlistId)) },
+                        onPlayNext = { playbackController.playNext(selectedSongs.fromPlaylist(playlistId, playlist.title)) },
+                        onAddToQueue = { playbackController.addToQueue(selectedSongs.fromPlaylist(playlistId, playlist.title)) },
                         onDownload = { onDownload(selectedSongs) },
                         onAddToPlaylist = { onAddToPlaylist(selectedSongs) },
                         onRemove =
@@ -950,7 +951,7 @@ internal fun MobilePlaylistScreen(
                         } else {
                             IconButton(
                                 modifier = Modifier.navigationPopupSource(),
-                                onClick = { onSongMenu(song) },
+                                onClick = { onSongMenu(song, playlist.title) },
                                 enabled = !reorderMode,
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
@@ -959,7 +960,7 @@ internal fun MobilePlaylistScreen(
                         }
                     }
                 },
-                onTrackMenuClick = { song, _ -> onSongMenu(song) },
+                onTrackMenuClick = { song, _ -> onSongMenu(song, playlist.title) },
                 onBackClick = onBack,
                 onArtistClick = onArtistClick,
                 currentSongId = playbackState.currentSongId,
@@ -987,7 +988,6 @@ internal fun MobilePodcastScreen(
     bottomContentPadding: Dp = 0.dp,
 ) {
     val scope = rememberCoroutineScope()
-    val errorText = stringResource(Res.string.unable_to_load_podcast)
     val podcastSaveError = stringResource(Res.string.unable_to_update_podcast)
     val episodeSaveError = stringResource(Res.string.error_occurred)
     val playbackState by remember(playbackController) {
@@ -996,7 +996,7 @@ internal fun MobilePodcastScreen(
     var page by remember(podcastId) { mutableStateOf<PodcastPage?>(null) }
     var isLoading by remember(podcastId) { mutableStateOf(true) }
     var isSaving by remember(podcastId) { mutableStateOf(false) }
-    var loadFailed by remember(podcastId) { mutableStateOf(false) }
+    var loadError by remember(podcastId) { mutableStateOf<StringResource?>(null) }
     var reloadKey by remember(podcastId) { mutableIntStateOf(0) }
 
     val blockedVersion by BlockedContent.version.collectAsState()
@@ -1009,16 +1009,16 @@ internal fun MobilePodcastScreen(
 
     LaunchedEffect(podcastId, reloadKey) {
         isLoading = true
-        loadFailed = false
+        loadError = null
         try {
             val loaded = GlobalYouTubeRepository.instance.getPodcast(podcastId, page?.takeIf { it.continuation != null })
             page = loaded
-            loadFailed = loaded == null || loaded.continuation != null
+            if (loaded == null || loaded.continuation != null) loadError = Res.string.unable_to_load_podcast
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {
             Logger.w("MobilePodcastScreen", "Podcast load failed: ${t::class.simpleName}")
-            loadFailed = true
+            loadError = t.podcastLoadErrorMessage
         } finally {
             isLoading = false
         }
@@ -1042,7 +1042,7 @@ internal fun MobilePodcastScreen(
         page = currentPage,
         isLoading = isLoading,
         isSaving = isSaving,
-        error = errorText.takeIf { loadFailed },
+        error = loadError?.let { stringResource(it) },
         onBackClick = onBack,
         onChannelClick = onChannelClick,
         onRetry = { reloadKey++ },

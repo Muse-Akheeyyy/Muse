@@ -7,8 +7,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room3.immediateTransaction
-import androidx.room3.useWriterConnection
 import io.github.museakheeyyy.muse.shared.api.PlaylistNotFoundException
 import io.github.museakheeyyy.muse.shared.api.PlaylistPage
 import io.github.museakheeyyy.muse.shared.api.PlaylistSongAlreadyPresentException
@@ -20,7 +18,6 @@ import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.cacheRemotePlaylist
 import io.github.museakheeyyy.muse.shared.db.emptyHistoryPlaylist
 import io.github.museakheeyyy.muse.shared.db.entities.Playlist
-import io.github.museakheeyyy.muse.shared.db.entities.PlaylistEntity
 import io.github.museakheeyyy.muse.shared.db.entities.PlaylistSongMap
 import io.github.museakheeyyy.muse.shared.db.entities.toPlaylistItem
 import io.github.museakheeyyy.muse.shared.db.entities.toSongItem
@@ -71,12 +68,15 @@ import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateS
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -192,9 +192,15 @@ class PlaylistViewModel(
             if (presentationOptions.value == options) {
                 sourceIndices = loaded.sourceIndices
                 _presentation.value = loaded.presentation
-                preparedSongs = loaded.songs
-                preparedOptions = options
-                preparedMetadataRevision = metadataRevision
+                if (hasMore && options.requiresCompletePlaylist()) {
+                    preparedSongs = null
+                    preparedOptions = null
+                    preparedMetadataRevision = -1L
+                } else {
+                    preparedSongs = loaded.songs
+                    preparedOptions = options
+                    preparedMetadataRevision = metadataRevision
+                }
             }
             _isLoading.value = false
         }
@@ -212,10 +218,11 @@ class PlaylistViewModel(
             combine(
                 snapshotFlow { Triple(_songs.value, presentationOptions.value, _page.value?.hasMore == true) },
                 SongMetadataState.revision,
-            ) { (songs, options, hasMore), revision ->
-                PlaylistPresentationInput(songs, options, hasMore, revision)
-            }.collectLatest { (songs, options, hasMore, revision) ->
-                if (hasMore && options.requiresCompletePlaylist()) {
+                PlaybackNetworkStateStore.state.map { it.connected }.distinctUntilChanged(),
+            ) { (songs, options, hasMore), revision, connected ->
+                PlaylistPresentationInput(songs, options, hasMore, revision, connected)
+            }.collectLatest { (songs, options, hasMore, revision, connected) ->
+                if (hasMore && options.requiresCompletePlaylist() && connected) {
                     _isLoadingMore.value = true
                     try {
                         playlistLoadJob?.join()
@@ -227,7 +234,7 @@ class PlaylistViewModel(
                     } finally {
                         _isLoadingMore.value = false
                     }
-                    return@collectLatest
+                    if (_page.value?.hasMore != true) return@collectLatest
                 }
                 if (songs === preparedSongs && options == preparedOptions && revision == preparedMetadataRevision) return@collectLatest
                 val (prepared, indices) =
@@ -475,6 +482,7 @@ class PlaylistViewModel(
 
     private suspend fun completePage(): List<SongItem> {
         val initial = _page.value?.takeIf { it.hasMore } ?: return _songs.value
+        check(PlaybackNetworkStateStore.current.connected) { "Playlist pages need a connection" }
         val page =
             withContext(Dispatchers.IO) {
                 repositoryProvider().completePlaylistPage(initial, applyContentFilters = false)
@@ -488,12 +496,23 @@ class PlaylistViewModel(
         return _songs.value
     }
 
-    fun withAllSongs(action: suspend (List<SongItem>) -> Unit) {
+    /** Every song, or the loaded ones while offline, so playback never waits for a page that cannot arrive. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun allSongsOrLoadedOffline(): List<SongItem> =
+        PlaybackNetworkStateStore.state
+            .map { it.connected }
+            .distinctUntilChanged()
+            .mapLatest { connected -> if (connected) mutationMutex.withLock { completePage() } else _songs.value }
+            .first()
+
+    fun withAllSongs(
+        allowPartialWhenOffline: Boolean = false,
+        action: suspend (List<SongItem>) -> Unit,
+    ) {
         viewModelScope.launch {
             _isLoadingMore.value = true
             try {
-                val songs = mutationMutex.withLock { completePage() }
-                action(songs)
+                action(if (allowPartialWhenOffline) allSongsOrLoadedOffline() else mutationMutex.withLock { completePage() })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -509,14 +528,14 @@ class PlaylistViewModel(
         options: PlaylistPresentationOptions,
     ): Boolean =
         displayed === _presentation.value && preparedOptions == options && preparedSongs === _songs.value &&
-            !(_page.value?.hasMore == true && options.requiresCompletePlaylist())
+            !(_page.value?.hasMore == true && options.requiresCompletePlaylist() && PlaybackNetworkStateStore.current.connected)
 
     fun withPlaybackSongs(
         options: PlaylistPresentationOptions,
         action: suspend (List<SongItem>, PlaylistPage?) -> Unit,
     ) {
         if (options.requiresCompletePlaylist()) {
-            withAllSongs { action(it, null) }
+            withAllSongs(allowPartialWhenOffline = true) { action(it, null) }
         } else {
             val (songs, page) = Snapshot.withMutableSnapshot { _songs.value to _page.value }
             viewModelScope.launch {
@@ -1176,9 +1195,10 @@ private data class PlaylistPresentationInput(
     val options: PlaylistPresentationOptions,
     val hasMore: Boolean,
     val revision: Long,
+    val connected: Boolean,
 )
 
-private fun PlaylistPresentationOptions.requiresCompletePlaylist(): Boolean = !reorder && sort != PlaylistSongSort.ORIGINAL
+internal fun PlaylistPresentationOptions.requiresCompletePlaylist(): Boolean = !reorder && sort != PlaylistSongSort.ORIGINAL
 
 internal fun findPlaylistSongMap(
     song: SongItem,

@@ -48,6 +48,10 @@ jobs:
           python3 scripts/test_hooks.py
           python3 -m unittest discover -s .github/tests
           python3 scripts/test_update_ai_models.py
+      - name: Check store descriptions
+        if: github.event_name == 'pull_request'
+        # The checked-out merge commit's first parent is the base branch.
+        run: python3 scripts/check_store_listings.py HEAD^1
 
   android:
     name: Android

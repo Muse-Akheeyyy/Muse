@@ -46,6 +46,7 @@ import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.model.ArtistPageResult
 import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
+import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
 import io.github.museakheeyyy.muse.shared.playback.fullArtistShelfQueue
 import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.Settings
@@ -251,7 +252,7 @@ fun ArtistScreenHost(
                     if (songs.isEmpty()) {
                         Toast.makeText(context, playbackErrorText, Toast.LENGTH_SHORT).show()
                     } else {
-                        playerConnection?.playQueue(songs, 0, artist.title)
+                        playerConnection?.playQueue(songs.fromPlaylist(id = null, title = artist.title), 0, artist.title)
                     }
                 }
             }

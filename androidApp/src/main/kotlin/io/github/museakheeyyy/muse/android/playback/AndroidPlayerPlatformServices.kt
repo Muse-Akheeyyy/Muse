@@ -9,9 +9,6 @@ import android.content.res.Configuration
 import android.widget.Toast
 import androidx.media3.datasource.DefaultHttpDataSource
 import coil3.ImageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
 import com.metrolist.innertubex.extraction.ContentHints
 import io.github.museakheeyyy.muse.android.R
 import io.github.museakheeyyy.muse.android.ui.player.CanvasCache
@@ -24,13 +21,14 @@ import io.github.museakheeyyy.muse.shared.api.artwork.DirectCanvasProvider
 import io.github.museakheeyyy.muse.shared.api.artwork.animatedCoverCacheQuality
 import io.github.museakheeyyy.muse.shared.api.artwork.youtubeCanvasSeekPrerollMs
 import io.github.museakheeyyy.muse.shared.model.SongItem
+import io.github.museakheeyyy.muse.shared.network.OfflineModeDataSourceFactory
 import io.github.museakheeyyy.muse.shared.playback.SeekableMediaSource
 import io.github.museakheeyyy.muse.shared.settings.AnimatedCoverResolution
 import io.github.museakheeyyy.muse.shared.settings.MusicVideoQuality
 import io.github.museakheeyyy.muse.shared.settings.Settings
+import io.github.museakheeyyy.muse.shared.settings.targetHeight
 import io.github.museakheeyyy.muse.shared.state.GlobalYouTube
 import io.github.museakheeyyy.muse.shared.ui.theme.DefaultThemeColor
-import io.github.museakheeyyy.muse.shared.utils.canonicalArtworkUrl
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerArtworkColors
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerPlatformServices
 import io.github.museakheeyyy.muse.shared.viewmodels.PlayerViewModel.MusicVideoCanvas
@@ -38,11 +36,9 @@ import io.github.museakheeyyy.muse.shared.youtube.extraction.models.automaticVid
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class AndroidPlayerPlatformServices(
     private val context: Context,
@@ -102,10 +98,13 @@ class AndroidPlayerPlatformServices(
         primaryArtist: String?,
     ): String? = directCanvasProvider.getSpotifyCanvas(title, artist, durationMs, album, primaryArtist)
 
-    override fun musicVideoCanvasHints(song: SongItem): ContentHints =
+    override fun musicVideoCanvasHints(
+        song: SongItem,
+        quality: MusicVideoQuality,
+    ): ContentHints =
         song
             .toAndroidContentHints(wantVideo = true)
-            .copy(maxVideoHeight = androidVideoMaxHeight(MusicVideoQuality.AUTO, automaticVideoMaxHeight()))
+            .copy(maxVideoHeight = androidVideoMaxHeight(quality, quality.targetHeight ?: automaticVideoMaxHeight()))
             .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
 
     override suspend fun cachedAnimatedCover(
@@ -222,7 +221,7 @@ class AndroidPlayerPlatformServices(
         if (CanvasCache.isCachedUrl(url)) return url
         val key = animatedCanvasKey(songId, source, Settings.shared.animatedCoverResolution, tall)
         return try {
-            CanvasCache.get(context).preload(key, DefaultHttpDataSource.Factory(), url)?.url ?: url
+            CanvasCache.get(context).preload(key, OfflineModeDataSourceFactory(DefaultHttpDataSource.Factory()), url)?.url ?: url
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

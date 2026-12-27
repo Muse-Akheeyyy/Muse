@@ -38,7 +38,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -68,9 +67,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleStartEffect
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.util.UnstableApi
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -80,6 +76,7 @@ import io.github.museakheeyyy.muse.android.playback.LocalPlayerConnection
 import io.github.museakheeyyy.muse.android.playback.SongDownloadManager
 import io.github.museakheeyyy.muse.android.ui.component.AdaptiveModalBottomSheet
 import io.github.museakheeyyy.muse.android.ui.component.SwipeGestureHandler
+import io.github.museakheeyyy.muse.android.ui.component.TransitionEditorSheet
 import io.github.museakheeyyy.muse.android.ui.download.rememberDownloadPermissionGate
 import io.github.museakheeyyy.muse.android.ui.menu.CollectionExportDialog
 import io.github.museakheeyyy.muse.android.ui.menu.PlaylistMenu
@@ -89,6 +86,7 @@ import io.github.museakheeyyy.muse.android.utils.launchSafely
 import io.github.museakheeyyy.muse.android.utils.readPlaylistCover
 import io.github.museakheeyyy.muse.android.utils.shareText
 import io.github.museakheeyyy.muse.android.viewmodels.PlaylistViewModel
+import io.github.museakheeyyy.muse.android.viewmodels.requiresCompletePlaylist
 import io.github.museakheeyyy.muse.shared.api.PlaylistRemovalFailedException
 import io.github.museakheeyyy.muse.shared.api.YouTubeRepository
 import io.github.museakheeyyy.muse.shared.api.playlistRecommendationBatch
@@ -96,7 +94,6 @@ import io.github.museakheeyyy.muse.shared.db.MusicDatabase
 import io.github.museakheeyyy.muse.shared.db.isHistoryPlaylistId
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
 import io.github.museakheeyyy.muse.shared.generated.resources.action_cannot_be_undone
-import io.github.museakheeyyy.muse.shared.generated.resources.add
 import io.github.museakheeyyy.muse.shared.generated.resources.back
 import io.github.museakheeyyy.muse.shared.generated.resources.cancel
 import io.github.museakheeyyy.muse.shared.generated.resources.choose_from_library
@@ -126,7 +123,7 @@ import io.github.museakheeyyy.muse.shared.generated.resources.save
 import io.github.museakheeyyy.muse.shared.generated.resources.share_playlist
 import io.github.museakheeyyy.muse.shared.generated.resources.suggestions
 import io.github.museakheeyyy.muse.shared.model.PlaylistPresentationOptions
-import io.github.museakheeyyy.muse.shared.model.PlaylistSongSort
+import io.github.museakheeyyy.muse.shared.model.QueuePlaylist
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.canEdit
 import io.github.museakheeyyy.muse.shared.model.filterForPlaylistSearch
@@ -141,6 +138,7 @@ import io.github.museakheeyyy.muse.shared.playback.automix.Automix
 import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
 import io.github.museakheeyyy.muse.shared.playback.mixingPlaylistKey
 import io.github.museakheeyyy.muse.shared.playback.mixingQueueOrigin
+import io.github.museakheeyyy.muse.shared.playback.queuePlaylist
 import io.github.museakheeyyy.muse.shared.playlist.PlaylistPartiallyUpdatedException
 import io.github.museakheeyyy.muse.shared.settings.HiddenLibraryItems
 import io.github.museakheeyyy.muse.shared.settings.MixedPlaylists
@@ -163,14 +161,10 @@ import io.github.museakheeyyy.muse.shared.ui.components.PopupContent
 import io.github.museakheeyyy.muse.shared.ui.components.PopupVisibility
 import io.github.museakheeyyy.muse.shared.ui.components.SongSelectionControls
 import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
-import io.github.museakheeyyy.muse.shared.ui.components.rememberModalSheetState
 import io.github.museakheeyyy.muse.shared.ui.components.withoutAiLabeled
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.menu.mixingMenuActions
-import io.github.museakheeyyy.muse.shared.ui.mixing.TransitionDiscardGuard
-import io.github.museakheeyyy.muse.shared.ui.mixing.TransitionEditor
 import io.github.museakheeyyy.muse.shared.ui.mixing.TransitionEditorTarget
-import io.github.museakheeyyy.muse.shared.ui.mixing.TransitionPreviewHost
 import io.github.museakheeyyy.muse.shared.ui.navigation.navigationPopupSource
 import io.github.museakheeyyy.muse.shared.ui.screens.PlaylistContent
 import io.github.museakheeyyy.muse.shared.ui.screens.playlistContentText
@@ -179,6 +173,7 @@ import io.github.museakheeyyy.muse.shared.ui.selection.rememberSelectionState
 import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.utils.ArtworkPrefetchWindow
 import io.github.museakheeyyy.muse.shared.utils.ShareUrls
+import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -246,7 +241,7 @@ fun PlaylistScreen(
     var showMenu by remember { mutableStateOf(false) }
     val addToPlaylist = LocalPlaylistAdder.current
     var exportSongs by remember { mutableStateOf<List<SongItem>?>(null) }
-    var selectedSongForMenu by remember { mutableStateOf<Pair<SongItem, String?>?>(null) }
+    var selectedSongForMenu by remember { mutableStateOf<Pair<SongItem, QueuePlaylist?>?>(null) }
     var showAddSongSheet by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -525,7 +520,9 @@ fun PlaylistScreen(
         showRenameDialog = false
     }
     // Observe options during composition so control changes also schedule this effect.
-    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true })
+    val network by PlaybackNetworkStateStore.state.collectAsState()
+    // While online, the rest of the playlist loads first and gets sorted as a whole.
+    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true && network.connected })
     val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, playbackValues.orEmpty())
     SideEffect {
         viewModel.presentationOptions.value = presentationOptions
@@ -537,6 +534,7 @@ fun PlaylistScreen(
 
     fun occurrenceKey(song: SongItem): String = song.playlistOccurrenceKey(viewModel.sourceIndices[song] ?: 0)
 
+    val queuePlaylist = queuePlaylist(playlistId, playlistInfo?.title)
     val mixingOrigin =
         playlistInfo?.id?.let {
             mixingQueueOrigin(
@@ -564,11 +562,12 @@ fun PlaylistScreen(
             if (displayedSongs.isNotEmpty()) {
                 playerConnection
                     ?.playQueue(
-                        displayedSongs.fromPlaylist(playlistId),
+                        displayedSongs.fromPlaylist(queuePlaylist),
                         index ?: 0,
                         title,
                         finite = true,
-                        playlistPage = page.takeIf { searchQuery.isBlank() },
+                        // Later pages arrive in the original order, so a sorted queue must not load them.
+                        playlistPage = page.takeIf { searchQuery.isBlank() && !presentationOptions.requiresCompletePlaylist() },
                         mixingOrigin = mixingOrigin,
                     )
             }
@@ -589,7 +588,7 @@ fun PlaylistScreen(
             if (startIndex in queue.indices && generation == playerConnection.explicitPlaybackGeneration) {
                 playerConnection
                     .playQueue(
-                        queue.fromPlaylist(playlistId),
+                        queue.fromPlaylist(queuePlaylist),
                         startIndex,
                         title,
                         finite = true,
@@ -615,7 +614,7 @@ fun PlaylistScreen(
         val generation = playerConnection?.reserveExplicitPlaybackGeneration() ?: return
         val options = presentationOptions
         val title = playlistInfo?.title
-        viewModel.withAllSongs { all ->
+        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
             val queue =
                 withContext(
                     Dispatchers.Default,
@@ -628,7 +627,7 @@ fun PlaylistScreen(
                     ).songs
                 }
             if (queue.isNotEmpty() && generation == playerConnection.explicitPlaybackGeneration) {
-                playerConnection.shuffleQueue(queue.fromPlaylist(playlistId), title, finite = true)
+                playerConnection.shuffleQueue(queue.fromPlaylist(queuePlaylist), title, finite = true)
             }
         }
     }
@@ -733,13 +732,13 @@ fun PlaylistScreen(
         SongSelectionControls(
             selectedCount = selectedSongs.size,
             selectedSongs = selectedSongs,
-            onPlay = { playerConnection?.playQueue(selectedSongs.fromPlaylist(playlistId), 0, playlistInfo?.title, finite = true) },
-            onShuffle = { playerConnection?.shuffleQueue(selectedSongs.fromPlaylist(playlistId), playlistInfo?.title, finite = true) },
+            onPlay = { playerConnection?.playQueue(selectedSongs.fromPlaylist(queuePlaylist), 0, playlistInfo?.title, finite = true) },
+            onShuffle = { playerConnection?.shuffleQueue(selectedSongs.fromPlaylist(queuePlaylist), playlistInfo?.title, finite = true) },
             allSelected = selection.allSelected(displayedKeys),
             onDone = selection::exit,
             onSelectAll = { selection.toggleAll(displayedKeys) },
-            onPlayNext = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(playlistId), playNext = true) },
-            onAddToQueue = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(playlistId)) },
+            onPlayNext = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(queuePlaylist), playNext = true) },
+            onAddToQueue = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(queuePlaylist)) },
             onDownload = { downloadSongs(selectedSongs) },
             onAddToPlaylist = { addToPlaylist(selectedSongs) },
             onRemove =
@@ -882,7 +881,7 @@ fun PlaylistScreen(
                         }
                     },
                     onTrackMenuClick = { song, index ->
-                        selectedSongForMenu = song to playlistId.takeIf { index < displayedSongs.size }
+                        selectedSongForMenu = song to queuePlaylist.takeIf { index < displayedSongs.size }
                     },
                     onTrackLongClick = { song ->
                         if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
@@ -958,7 +957,7 @@ fun PlaylistScreen(
                         mixingOrigin?.takeIf { mixedPlaylistId != null && !selection.active }?.let { origin ->
                             { from, to -> editingTransition = listOf(origin, from.id, to.id, occurrenceKey(from), occurrenceKey(to)) }
                         },
-                    canMix = playlistInfo != null,
+                    mixingPlaylistId = playlistInfo?.id,
                     reorderMode = reorderMode,
                     onArtistClick = onArtistClick,
                     onReorder = { from, to -> viewModel.moveDisplayedSong(from, to, selectedSongs) },
@@ -1020,7 +1019,7 @@ fun PlaylistScreen(
                             { song, _ ->
                                 IconButton(
                                     modifier = Modifier.navigationPopupSource(),
-                                    onClick = { selectedSongForMenu = song to playlistId },
+                                    onClick = { selectedSongForMenu = song to queuePlaylist },
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
@@ -1031,7 +1030,7 @@ fun PlaylistScreen(
                             }
                         },
                     trackContainer = { song, isSuggestion, content ->
-                        val queuePlaylistId = playlistId.takeUnless { isSuggestion }
+                        val swipedSong = song.fromPlaylist(queuePlaylist.takeUnless { isSuggestion })
                         val canRemove =
                             !isSuggestion && isEditablePlaylist && !reorderMode && Settings.shared.swipeToRemoveSong
                         SwipeGestureHandler(
@@ -1039,10 +1038,10 @@ fun PlaylistScreen(
                                 if (canRemove) {
                                     viewModel.removeSong(song)
                                 } else {
-                                    playerConnection?.addToQueue(song.fromPlaylist(queuePlaylistId))
+                                    playerConnection?.addToQueue(swipedSong)
                                 }
                             },
-                            onSwipeRight = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylistId), playNext = true) },
+                            onSwipeRight = { playerConnection?.addToQueue(swipedSong, playNext = true) },
                             enabled =
                                 playerConnection != null && !reorderMode && !selection.active && (canRemove || Settings.shared.swipeToSong),
                             removeOnSwipeLeft = canRemove,
@@ -1075,7 +1074,6 @@ fun PlaylistScreen(
         }
 
         editingTransition?.let { ids ->
-            val guard = rememberSaveable(ids, saver = TransitionDiscardGuard.Saver) { TransitionDiscardGuard() }
             // Restore only the same adjacent playable occurrences once the playlist has loaded.
             val resolved =
                 remember(ids, mixedPlaylistId, mixingOrigin, displayedSongs) {
@@ -1102,61 +1100,7 @@ fun PlaylistScreen(
                     TransitionEditorTarget(origin, displayedSongs[index], to)
                 }
 
-            fun close() {
-                editingTransition = null
-            }
-
-            // A refresh can separate the pair while the sheet has unsaved edits.
-            var retained by remember(ids) { mutableStateOf<TransitionEditorTarget?>(null) }
-            LaunchedEffect(ids, resolved) {
-                if (retained == null) {
-                    retained = resolved
-                } else if (resolved == null) {
-                    guard.request(::close)
-                }
-            }
-            val target = retained ?: return@let
-            // A swipe, Back or the scrim would hide the sheet before asking, so unsaved edits keep it open.
-            val sheetState =
-                rememberModalSheetState(SheetValue.Hidden) { value ->
-                    val keepOpen = value == SheetValue.Hidden && guard.hasUnsavedEdits
-                    if (keepOpen) guard.request(::close)
-                    !keepOpen
-                }
-            val lifecycle = LocalLifecycleOwner.current.lifecycle
-            val previewHost =
-                remember(playerConnection, lifecycle) {
-                    playerConnection?.let { connection ->
-                        TransitionPreviewHost(
-                            source = connection::mixPreviewSource,
-                            volume = connection.mixPreviewVolume,
-                            pausePlayback = {
-                                lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && connection.pauseForMixPreview()
-                            },
-                            playbackStarts = connection.mixPreviewPlaybackStarts,
-                            analyzeFirst = connection::analyzeMixingFirst,
-                            stopAnalyzingFirst = connection::stopAnalyzingMixingFirst,
-                        )
-                    }
-                }
-            LifecycleStartEffect(previewHost) {
-                onStopOrDispose { previewHost?.suspendPreview() }
-            }
-            // Wider than a default sheet so tablets get the editor's side-by-side layout.
-            AdaptiveModalBottomSheet(
-                onDismissRequest = { guard.request(::close) },
-                sheetState = sheetState,
-                sheetMaxWidth = 840.dp,
-            ) {
-                TransitionEditor(
-                    playlistId = target.playlistId,
-                    from = target.from,
-                    to = target.to,
-                    guard = guard,
-                    onClose = ::close,
-                    previewHost = previewHost,
-                )
-            }
+            TransitionEditorSheet(ids, resolved, onClose = { editingTransition = null })
         }
 
         playlistInfo?.let { playlist ->
@@ -1198,25 +1142,25 @@ fun PlaylistScreen(
                         context.shareText(ShareUrls.playlist(playlist.id), sharePlaylistText)
                     },
                     onPlayNext = {
-                        viewModel.withAllSongs { all ->
+                        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
                             all
                                 .sortedForPlaylist(
                                     sortType,
                                     sortDirection,
                                     playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                 ).filterForPlaylistSearch(searchQuery)
-                                .let { playerConnection?.addToQueue(it.fromPlaylist(playlistId), playNext = true) }
+                                .let { playerConnection?.addToQueue(it.fromPlaylist(queuePlaylist), playNext = true) }
                         }
                     },
                     onAddToQueue = {
-                        viewModel.withAllSongs { all ->
+                        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
                             all
                                 .sortedForPlaylist(
                                     sortType,
                                     sortDirection,
                                     playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                 ).filterForPlaylistSearch(searchQuery)
-                                .let { playerConnection?.addToQueue(it.fromPlaylist(playlistId)) }
+                                .let { playerConnection?.addToQueue(it.fromPlaylist(queuePlaylist)) }
                         }
                     },
                     onEdit =
@@ -1435,14 +1379,14 @@ fun PlaylistScreen(
             )
         }
 
-        PopupContent(selectedSongForMenu) { (song, queuePlaylistId) ->
+        PopupContent(selectedSongForMenu) { (song, queuePlaylist) ->
             SongMenu(
                 song = song,
                 isLiked = SongLikeState.isLikedAsState(song.id),
                 onDismiss = { selectedSongForMenu = null },
                 onStartRadio = { playerConnection?.startRadio(song) },
-                onPlayNext = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylistId), playNext = true) },
-                onAddToQueue = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylistId)) },
+                onPlayNext = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylist), playNext = true) },
+                onAddToQueue = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylist)) },
                 onLike = { SongLikeState.toggleLike(song) },
                 onDownload = { downloadSongs(listOf(song)) },
                 onGoToAlbum = song.album?.id?.let { albumId -> { onAlbumClick(albumId) } },

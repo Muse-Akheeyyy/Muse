@@ -120,19 +120,21 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                 checked = settings.blockScreenshots,
             ) { settings.blockScreenshots = it }
         }
-        group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
-            if (host.crashReportingAvailable) {
-                switch(
-                    id = "sentry",
-                    title = stringResource(Res.string.sentry_reporting),
-                    description = stringResource(Res.string.sentry_reporting_desc),
-                    checked = settings.sentryEnabled,
-                ) {
-                    host.onSettingChanged(SettingsChangeEffect.SENTRY, it)
+        if (host.crashReportingAvailable || host.platform != SettingsPlatform.ANDROID || host.privacyDiagnosticActions.isNotEmpty()) {
+            group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
+                if (host.crashReportingAvailable) {
+                    switch(
+                        id = "sentry",
+                        title = stringResource(Res.string.sentry_reporting),
+                        description = stringResource(Res.string.sentry_reporting_desc),
+                        checked = settings.sentryEnabled,
+                    ) {
+                        host.onSettingChanged(SettingsChangeEffect.SENTRY, it)
+                    }
                 }
-            }
-            host.privacyDiagnosticActions.forEach { item ->
-                action(item.id, item.title, item.description, enabled = item.enabled, onClick = item.onClick)
+                host.privacyDiagnosticActions.forEach { item ->
+                    action(item.id, item.title, item.description, enabled = item.enabled, onClick = item.onClick)
+                }
             }
         }
         group("blocklists", stringResource(Res.string.privacy_blocklists)) {

@@ -1,140 +1,40 @@
 package io.github.museakheeyyy.muse.android.playback
 
-import android.accessibilityservice.AccessibilityServiceInfo
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.ConnectivityManager
-import android.os.Binder
-import android.os.Bundle
-import android.os.IBinder
-import android.os.SystemClock
-import android.view.accessibility.AccessibilityManager
-import androidx.compose.runtime.snapshotFlow
-import androidx.core.app.NotificationManagerCompat
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.session.CommandButton
-import androidx.media3.session.DefaultMediaNotificationProvider
-import androidx.media3.session.LibraryResult
-import androidx.media3.session.MediaConstants
-import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import androidx.media3.session.SessionCommand
-import androidx.media3.session.SessionError
-import androidx.media3.session.SessionResult
-import com.google.common.collect.ImmutableList
-import com.google.common.util.concurrent.Futures
-import com.google.common.util.concurrent.ListenableFuture
-import com.metrolist.innertubex.extraction.AudioQuality
-import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.innertubex.sabr.SabrVideoVariant
-import com.metrolist.innertubex.sabr.findSabrProtocolException
-import io.github.museakheeyyy.muse.android.MainActivity
 import io.github.museakheeyyy.muse.android.R
-import io.github.museakheeyyy.muse.android.cast.AndroidMdnsCastDiscovery
-import io.github.museakheeyyy.muse.android.constants.MediaSessionConstants
-import io.github.museakheeyyy.muse.android.deviceconnect.AndroidDeviceConnect
-import io.github.museakheeyyy.muse.android.listentogether.AndroidListenTogetherManager
 import io.github.museakheeyyy.muse.android.models.PersistPlayerState
-import io.github.museakheeyyy.muse.android.models.PersistRadioQueueChip
-import io.github.museakheeyyy.muse.android.models.PlaybackPersistenceWriter
-import io.github.museakheeyyy.muse.android.models.playbackPersistenceJson
-import io.github.museakheeyyy.muse.android.ui.GlobalPlaybackNetworkMonitor
-import io.github.museakheeyyy.muse.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
-import io.github.museakheeyyy.muse.android.widget.MetrolistWidgetManager
-import io.github.museakheeyyy.muse.android.widget.MusicWidgetReceiver
-import io.github.museakheeyyy.muse.android.widget.WIDGET_COMMAND_TOKEN
 import io.github.museakheeyyy.muse.shared.BuildConfig
 import io.github.museakheeyyy.muse.shared.api.PlaylistPage
-import io.github.museakheeyyy.muse.shared.api.lastfm.LastFM
-import io.github.museakheeyyy.muse.shared.cast.CastDevice
-import io.github.museakheeyyy.muse.shared.cast.CastError
-import io.github.museakheeyyy.muse.shared.cast.CastMedia
-import io.github.museakheeyyy.muse.shared.cast.JvmCastManager
-import io.github.museakheeyyy.muse.shared.cast.shouldHandleCastPlaybackEnd
-import io.github.museakheeyyy.muse.shared.db.MusicDatabase
-import io.github.museakheeyyy.muse.shared.deviceconnect.DcPlaybackAction
-import io.github.museakheeyyy.muse.shared.deviceconnect.DcPlaybackCommand
-import io.github.museakheeyyy.muse.shared.deviceconnect.DcSyncError
-import io.github.museakheeyyy.muse.shared.discord.DiscordActivityBuilder
-import io.github.museakheeyyy.muse.shared.discord.DiscordDefaults
-import io.github.museakheeyyy.muse.shared.discord.DiscordRpcManager
-import io.github.museakheeyyy.muse.shared.discord.PresenceStatus
-import io.github.museakheeyyy.muse.shared.discord.resolveDiscordButtonLabel
-import io.github.museakheeyyy.muse.shared.model.RadioQueueChip
 import io.github.museakheeyyy.muse.shared.model.SongItem
-import io.github.museakheeyyy.muse.shared.model.canSwitchToMusicVideo
 import io.github.museakheeyyy.muse.shared.model.isPodcast
 import io.github.museakheeyyy.muse.shared.model.isVideoSong
-import io.github.museakheeyyy.muse.shared.model.previewThumbnailUrl
 import io.github.museakheeyyy.muse.shared.model.withDownloadsPlayable
 import io.github.museakheeyyy.muse.shared.playback.MusicQueue
 import io.github.museakheeyyy.muse.shared.playback.MusicQueueSnapshot
 import io.github.museakheeyyy.muse.shared.playback.PlaybackCrossfadeState
-import io.github.museakheeyyy.muse.shared.playback.PlaybackFailure
-import io.github.museakheeyyy.muse.shared.playback.PlaybackFailureCategory
-import io.github.museakheeyyy.muse.shared.playback.PlaybackFailureClassifier
-import io.github.museakheeyyy.muse.shared.playback.PlaybackRecoveryAction
-import io.github.museakheeyyy.muse.shared.playback.PlaybackRecoveryBudget
-import io.github.museakheeyyy.muse.shared.playback.PlaybackRecoveryPolicy
-import io.github.museakheeyyy.muse.shared.playback.QueuePlaybackRequest
-import io.github.museakheeyyy.muse.shared.playback.SleepTimerController
-import io.github.museakheeyyy.muse.shared.playback.findPlaybackHttpStatusCode
 import io.github.museakheeyyy.muse.shared.playback.isAutoMixQueueSource
 import io.github.museakheeyyy.muse.shared.playback.isRecommendationGeneratedQueueSource
 import io.github.museakheeyyy.muse.shared.playback.isRecommendedQueueSource
-import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleManager
-import io.github.museakheeyyy.muse.shared.scrobble.ScrobbleSessions
 import io.github.museakheeyyy.muse.shared.settings.AutomotiveSongPlaybackMode
-import io.github.museakheeyyy.muse.shared.settings.BlockedContent
 import io.github.museakheeyyy.muse.shared.settings.MusicVideoQuality
 import io.github.museakheeyyy.muse.shared.settings.Settings
-import io.github.museakheeyyy.muse.shared.state.SongLikeState
 import io.github.museakheeyyy.muse.shared.youtube.extraction.models.toContentHints
-import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventKind
-import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackEventLog
-import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackResource
-import io.github.museakheeyyy.muse.shared.youtube.playback.StreamResolver
-import io.github.museakheeyyy.muse.shared.youtube.playback.toPlaybackLogDetails
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.guava.future
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.getString
-import org.koin.android.ext.android.inject
-import org.koin.core.component.KoinComponent
-import timber.log.Timber
-import java.io.IOException
-import java.net.InetAddress
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
-import io.github.museakheeyyy.muse.shared.generated.resources.Res as SharedRes
-import io.github.museakheeyyy.muse.shared.generated.resources.shuffle as sharedShuffle
-import io.github.museakheeyyy.muse.shared.generated.resources.start_radio as sharedStartRadio
 
 internal const val NEXT_TRACK_PRELOAD_DELAY_MS = 1_500L
 internal const val NEXT_TRACK_PRELOAD_SETTLE_DELAY_MS = 250L
@@ -466,7 +366,7 @@ internal fun androidVideoMaxHeight(
     if (quality == MusicVideoQuality.AUTO) {
         resolvedMaxHeight?.coerceAtMost(ANDROID_AUTO_VIDEO_MAX_HEIGHT)
     } else {
-        resolvedMaxHeight
+        resolvedMaxHeight?.let(::decodableVideoHeight)
     }
 
 /** SABR pacing understates capacity; only stalls step down, to at most half the current bitrate. */

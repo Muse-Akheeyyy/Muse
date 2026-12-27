@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -70,7 +69,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
@@ -90,7 +88,6 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.SuccessResult
 import io.github.museakheeyyy.muse.shared.api.lastfm.LastFM
 import io.github.museakheeyyy.muse.shared.generated.resources.Res
-import io.github.museakheeyyy.muse.shared.generated.resources.about
 import io.github.museakheeyyy.muse.shared.generated.resources.artist_about_title
 import io.github.museakheeyyy.muse.shared.generated.resources.artist_lastfm_biography
 import io.github.museakheeyyy.muse.shared.generated.resources.artist_lastfm_listeners
@@ -113,10 +110,10 @@ import io.github.museakheeyyy.muse.shared.generated.resources.subscribers
 import io.github.museakheeyyy.muse.shared.generated.resources.total_views
 import io.github.museakheeyyy.muse.shared.model.ArtistItem
 import io.github.museakheeyyy.muse.shared.ui.components.ExpandableText
-import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.loadingShimmer
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
 import io.github.museakheeyyy.muse.shared.ui.navigation.ContentMaxWidth
+import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.utils.Logger
 import io.github.museakheeyyy.muse.shared.utils.parseAudienceCount
@@ -545,7 +542,7 @@ fun AboutArtistContent(
                         val galleryHeight = maxHeight - 32.dp - bottomContentPadding
                         Row(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize()) {
                             Column(Modifier.width(GALLERY_MAX_WIDTH).padding(vertical = 16.dp)) { Gallery(galleryHeight) }
-                            LazyColumn(
+                            DragScrollableColumn(
                                 Modifier.weight(1f).fillMaxHeight(),
                                 contentPadding = PaddingValues(bottom = 32.dp + bottomContentPadding),
                                 userScrollEnabled = galleryInteractive,
@@ -554,7 +551,7 @@ fun AboutArtistContent(
                             }
                         }
                     } else {
-                        LazyColumn(
+                        DragScrollableColumn(
                             Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(bottom = 32.dp + bottomContentPadding),
                             userScrollEnabled = galleryInteractive,

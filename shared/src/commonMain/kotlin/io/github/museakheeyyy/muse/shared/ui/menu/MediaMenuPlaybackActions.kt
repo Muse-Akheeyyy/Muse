@@ -6,6 +6,7 @@ import io.github.museakheeyyy.muse.shared.model.PlaylistItem
 import io.github.museakheeyyy.muse.shared.model.SongItem
 import io.github.museakheeyyy.muse.shared.model.YTItem
 import io.github.museakheeyyy.muse.shared.playback.fromPlaylist
+import io.github.museakheeyyy.muse.shared.playback.queuePlaylist
 import io.github.museakheeyyy.muse.shared.ui.playback.PlaybackController
 import kotlinx.coroutines.CancellationException
 
@@ -15,7 +16,8 @@ class MediaMenuPlaybackActions(
     private val withSongs: ((List<SongItem>) -> Unit) -> Unit,
     private val resetArtistShuffle: Boolean = false,
 ) {
-    private fun playableSongs(songs: List<SongItem>) = songs.filterNot { it.isUnavailable }.fromPlaylist((item as? PlaylistItem)?.id)
+    private fun playableSongs(songs: List<SongItem>) =
+        songs.filterNot { it.isUnavailable }.fromPlaylist((item as? PlaylistItem)?.let { queuePlaylist(it.id, it.title) })
 
     fun play() = withSongs { songs -> play(playableSongs(songs), shuffle = false) }
 

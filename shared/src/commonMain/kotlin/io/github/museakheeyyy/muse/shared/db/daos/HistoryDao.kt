@@ -8,6 +8,7 @@ import androidx.room3.Query
 import androidx.room3.RawQuery
 import androidx.room3.RoomRawQuery
 import androidx.room3.Transaction
+import io.github.museakheeyyy.muse.shared.db.EpisodeName
 import io.github.museakheeyyy.muse.shared.db.HistoryArtistCredit
 import io.github.museakheeyyy.muse.shared.db.HistoryBucket
 import io.github.museakheeyyy.muse.shared.db.HistoryCatalogNames
@@ -19,7 +20,9 @@ import io.github.museakheeyyy.muse.shared.db.HistorySongCount
 import io.github.museakheeyyy.muse.shared.db.HistoryStatGroup
 import io.github.museakheeyyy.muse.shared.db.HistorySyncRow
 import io.github.museakheeyyy.muse.shared.db.HistoryTotals
+import io.github.museakheeyyy.muse.shared.db.IS_EPISODE_SONG
 import io.github.museakheeyyy.muse.shared.db.LastPlay
+import io.github.museakheeyyy.muse.shared.db.LocalPlay
 import io.github.museakheeyyy.muse.shared.db.entities.Event
 import io.github.museakheeyyy.muse.shared.db.entities.EventWithSong
 import io.github.museakheeyyy.muse.shared.db.entities.HistoryProvenance
@@ -46,6 +49,9 @@ interface HistoryDao {
 
     @RawQuery
     suspend fun lastPlays(query: RoomRawQuery): List<LastPlay>
+
+    @Query("SELECT songId, timestamp AS playedAt FROM event WHERE source != 'YOUTUBE' AND songId IN (:songIds)")
+    suspend fun localPlays(songIds: List<String>): List<LocalPlay>
 
     @RawQuery
     suspend fun historySongCounts(query: RoomRawQuery): List<HistorySongCount>
@@ -87,6 +93,12 @@ interface HistoryDao {
         """,
     )
     suspend fun excludedHistorySnapshotNames(): List<HistorySnapshotNames>
+
+    @Query(
+        "SELECT DISTINCT s.title AS title, a.name AS artist FROM song s JOIN song_artist_map m ON m.songId = s.id " +
+            "JOIN artist a ON a.id = m.artistId WHERE $IS_EPISODE_SONG",
+    )
+    suspend fun episodeNames(): List<EpisodeName>
 
     @Query(
         "SELECT m.songId, a.id, a.name, a.thumbnailUrl FROM song_artist_map m JOIN artist a ON a.id = m.artistId WHERE m.artistId IN (:ids) AND EXISTS (SELECT 1 FROM event e WHERE e.songId = m.songId AND e.timestamp BETWEEN :sinceMs AND :untilMs)",

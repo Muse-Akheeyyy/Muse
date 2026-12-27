@@ -143,18 +143,21 @@ import io.github.museakheeyyy.muse.shared.generated.resources.statistics_plays_l
 import io.github.museakheeyyy.muse.shared.generated.resources.statistics_time
 import io.github.museakheeyyy.muse.shared.generated.resources.wrapped
 import io.github.museakheeyyy.muse.shared.generated.resources.wrapped_short
+import io.github.museakheeyyy.muse.shared.state.AlbumLikeState
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.AiBadge
 import io.github.museakheeyyy.muse.shared.ui.components.CollapsingTopAppBar
 import io.github.museakheeyyy.muse.shared.ui.components.DropdownMenu
 import io.github.museakheeyyy.muse.shared.ui.components.ExpressiveFilterChip
 import io.github.museakheeyyy.muse.shared.ui.components.HeaderPlaybackButtons
+import io.github.museakheeyyy.muse.shared.ui.components.LikedBadge
 import io.github.museakheeyyy.muse.shared.ui.components.LoadingScreen
 import io.github.museakheeyyy.muse.shared.ui.components.RefreshIndicator
 import io.github.museakheeyyy.muse.shared.ui.components.ScrollingFabState
 import io.github.museakheeyyy.muse.shared.ui.components.focusOutline
 import io.github.museakheeyyy.muse.shared.ui.components.images.AsyncImage
 import io.github.museakheeyyy.muse.shared.ui.components.isAiLabeled
+import io.github.museakheeyyy.muse.shared.ui.components.isLikedAsState
 import io.github.museakheeyyy.muse.shared.ui.components.rememberScrollingFabState
 import io.github.museakheeyyy.muse.shared.ui.components.withStaticCorners
 import io.github.museakheeyyy.muse.shared.ui.icons.MetrolistIcons
@@ -183,6 +186,7 @@ import io.github.museakheeyyy.muse.shared.ui.tv.tvRowActions
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableColumn
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselCaption
 import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
+import io.github.museakheeyyy.muse.shared.ui.utils.measureAtLookaheadSize
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.segmentedGroupShape
 import io.github.museakheeyyy.muse.shared.ui.utils.toPolygonShape
@@ -633,7 +637,7 @@ private fun PeriodButtons(
         val labels = StatisticsPeriod.entries.map { periodLabel(it) }
         ButtonGroup(
             overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
-            modifier = Modifier.selectableGroup(),
+            modifier = Modifier.selectableGroup().measureAtLookaheadSize(),
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         ) {
             StatisticsPeriod.entries.forEachIndexed { index, period ->
@@ -908,6 +912,8 @@ private fun StatisticsSubtitle(
     val aiLabeled = item.id.startsWith("track:") && isAiLabeled(item.id.removePrefix("track:"))
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+        val albumId = item.album?.id
+        if (albumId != null && AlbumLikeState.isLikedAsState(albumId)) LikedBadge(Modifier.padding(end = 4.dp))
         Text(
             item.subtitle,
             maxLines = 1,
@@ -1061,7 +1067,7 @@ private fun StatisticsCarousel(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(CarouselItemCornerRadius))
+                        .clip(RoundedCornerShape(topStart = CarouselItemCornerRadius, topEnd = CarouselItemCornerRadius))
                         .carouselScroll(carouselState, carouselFling),
                 contentPadding = PaddingValues(0.dp),
             ) { index ->
