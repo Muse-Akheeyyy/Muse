@@ -49,6 +49,8 @@ class CollectAndroidApksTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.metadata(root, "fossRelease", ["universal"])
+            with zipfile.ZipFile(root / "androidApp-universal-fossRelease.apk", "w") as archive:
+                archive.writestr("classes.dex", b"Lio/github/museakheeyyy/muse/android/App;")
             collect(root, root / "dist", "14.0.0-rc0", "foss")
             self.assertEqual({"Muse-foss.apk"}, {path.name for path in (root / "dist").iterdir()})
 
