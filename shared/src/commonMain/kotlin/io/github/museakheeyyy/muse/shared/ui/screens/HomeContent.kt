@@ -105,7 +105,6 @@ import io.github.museakheeyyy.muse.shared.settings.Settings
 import io.github.museakheeyyy.muse.shared.settings.displayName
 import io.github.museakheeyyy.muse.shared.ui.LocalIsTv
 import io.github.museakheeyyy.muse.shared.ui.components.ContainedLoadingIndicator
-import io.github.museakheeyyy.muse.shared.ui.components.DesktopHorizontalScrollControls
 import io.github.museakheeyyy.muse.shared.ui.components.GenreCard
 import io.github.museakheeyyy.muse.shared.ui.components.SectionTitle
 import io.github.museakheeyyy.muse.shared.ui.components.SpeedDialGrid
