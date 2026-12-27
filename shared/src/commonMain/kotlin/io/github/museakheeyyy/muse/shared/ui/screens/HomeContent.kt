@@ -124,7 +124,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.carouselScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.viewmodels.HomePaginationTrigger
 import io.github.museakheeyyy.muse.shared.viewmodels.HomeViewModel.HomeUiState
 import io.github.museakheeyyy.muse.shared.youtube.playback.PlaybackNetworkStateStore

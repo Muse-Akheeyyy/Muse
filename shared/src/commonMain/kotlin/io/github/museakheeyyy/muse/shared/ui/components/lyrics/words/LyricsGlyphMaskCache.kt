@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.museakheeyyy.muse.shared.ui.utils.filteredImageShader
 import io.github.museakheeyyy.muse.shared.ui.utils.finalizeMaskPixels
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min

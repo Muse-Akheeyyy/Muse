@@ -172,7 +172,6 @@ import io.github.museakheeyyy.muse.shared.ui.utils.forLazyRow
 import io.github.museakheeyyy.muse.shared.ui.utils.rememberGalleryFlingBehavior
 import io.github.museakheeyyy.muse.shared.ui.utils.supportsNativeBlur
 import io.github.museakheeyyy.muse.shared.utils.formatDuration
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.monthlyAudienceText
 import io.github.museakheeyyy.muse.shared.utils.withoutPlaybackCountLabel
 import io.github.museakheeyyy.muse.shared.viewmodels.SearchPresentation

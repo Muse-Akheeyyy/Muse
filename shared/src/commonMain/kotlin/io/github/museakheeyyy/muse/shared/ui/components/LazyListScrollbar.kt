@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 

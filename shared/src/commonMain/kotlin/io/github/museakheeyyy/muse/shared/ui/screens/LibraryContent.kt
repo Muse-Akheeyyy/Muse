@@ -163,7 +163,6 @@ import io.github.museakheeyyy.muse.shared.ui.tv.tvFocusHighlight
 import io.github.museakheeyyy.muse.shared.ui.utils.DragScrollableGrid
 import io.github.museakheeyyy.muse.shared.ui.utils.desktopArrowScroll
 import io.github.museakheeyyy.muse.shared.utils.containsNormalized
-import io.github.museakheeyyy.muse.shared.utils.isDesktop
 import io.github.museakheeyyy.muse.shared.utils.normalizeForSearch
 import io.github.museakheeyyy.muse.shared.viewmodels.LibraryPresentation
 import io.github.museakheeyyy.muse.shared.viewmodels.LibraryPresentationInput
