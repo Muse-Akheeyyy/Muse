@@ -86,5 +86,3 @@ fastlane/metadata/android/en-US/images/phoneScreenshots/ios/
 scripts/build_windows_launcher/
 scripts/build_windows_signing.ps1
 scripts/ios_entitlements.py
-shared/src/commonMain/kotlin/io/github/museakheeyyy/muse/shared/ui/utils/DesktopArrowScroll.kt
-shared/src/commonMain/kotlin/io/github/museakheeyyy/muse/shared/ui/utils/LookaheadSize.kt
