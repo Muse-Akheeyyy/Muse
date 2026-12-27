@@ -93,6 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 data class SharedIntegrationsHost(
+    val platform: SettingsPlatform,
     val onClose: () -> Unit,
     val bottomContentPadding: Dp = 0.dp,
     val initialPage: SettingsPageId? = null,
